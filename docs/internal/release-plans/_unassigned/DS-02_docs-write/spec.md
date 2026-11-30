@@ -4,7 +4,7 @@ title: "Docs write: create or expand one documentation page of one kind, with re
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-25
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -22,10 +22,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-11-24 by claude (Opus 5.5), initial draft
+**Last updated:** 2026-11-25 by claude (Opus 5.5), D3 added from the Codex review
 **Linked plan:** not yet planned
-**Open questions:** 2 (D1 and D2, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 1
+**Open questions:** 3 (D1 to D3, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
+**Revisions:** 2
 
 ### Acceptance Criteria Fulfillment
 
@@ -142,6 +142,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | Date | Author | Type | Description |
 |---|---|---|---|
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
+| 2026-11-25 | claude (Opus 5.5) | added | D3 (how an expansion that needs a second page is handled), from the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 
 ## Sources & Evidence
 
@@ -162,6 +163,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 |----|-------|------------|--------|---------|
 | D1 | Whether the write mode commits | (none) | Open | (none) |
 | D2 | Which pages get the cold reader | (none) | Open | (none) |
+| D3 | How an expansion that needs a second page is handled | (none) | Open | (none) |
 
 ### D1: Whether the write mode commits (Open)
 
@@ -203,6 +205,31 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 * **Option C:** only on request.
 
 **Recommendation.** Option B. The five questions are a quick start's test, and an explanation page cannot answer "what do I run first".
+
+---
+
+> **Maintainer decision:** _(pending)_
+>
+> * **Status:** Open
+> * **Choice:** (none)
+> * **Reasoning:** (none)
+> * **Decided by / date:** (none)
+
+### D3: How an expansion that needs a second page is handled (Open)
+
+**Summary.** AC-2 allows one changed page plus one link, but AC-3 sends content of another kind to a separate page, which makes two changed pages.
+
+**Context.** The Codex adversarial review of 2026-11-25 (F6 in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`) found the conflict. A request such as "add the new flags and a how-to for them" carries content of two kinds. Example 2 avoids the conflict only by leaving the how-to page unexpanded.
+
+**Desired outcome.** Each run stays small enough to review, and a request with two kinds of content is not left half done.
+
+**Options / approaches.**
+
+* **Option A:** a split is one run that may change exactly two pages, the expanded page and the page of the other kind, plus their links. The report names both pages.
+* **Option B:** a split is two runs. The first run writes its own kind and records the other kind as a follow-up gap.
+* **Option C:** the run refuses a request that carries two kinds, and says how to split it.
+
+**Recommendation.** Option A. The two pages belong to one request and are reviewed together, and the checker still holds each page to one kind.
 
 ---
 

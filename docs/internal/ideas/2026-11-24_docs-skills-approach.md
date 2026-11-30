@@ -62,15 +62,18 @@ Each mode follows the repository's checker pattern: one facts script, one checke
 
 ## How this relates to the decision page
 
-The Toolchain Decision Sitting page of 2026-11-22 carries DOC-1 (where documentation auditing lives) and DOC-2 (a skill that writes the documents). Its DOC-1 recommendation, extend `plab-audit --lens=docs` and build no skill, was written before the maintainer asked for these specs. DS-01's D1 now carries the page's choices beside a one-skill option the page never offered. A reply on the page maps to DS-01 D1 as follows:
+The Toolchain Decision Sitting page of 2026-11-22 carries DOC-1 (where documentation auditing lives) and DOC-2 (a skill that writes the documents). Its DOC-1 recommendation, extend `plab-audit --lens=docs` and build no skill, was written before the maintainer asked for these specs. DS-01's D1 now carries the page's choices beside a one-skill option the page never offered. A reply on the page approves only the capabilities it names, so it maps to DS-01 D1 as follows. No card on the page covered curating and updating, so a reply there never approves DS-03 (docs refresh), which needs its own yes.
 
-| Reply on the decision page | DS-01 D1 option |
-|---|---|
-| DOC-1 A with DOC-2 A (lens only; decide on a writer later) | D |
-| DOC-1 A with DOC-2 B (lens for planning; build a writer now) | C |
-| DOC-1 B or C (a planning skill, or all three skills) | B |
-| DOC-1 D (not now) | D1 deferred |
-| None: option A, one `plab-docs` skill with three modes | A, the recommendation | No card on the page covered curating and updating; DS-03 fills that gap.
+| Reply on the decision page | What it approves | DS-01 D1 |
+|---|---|---|
+| DOC-1 A with DOC-2 A (lens only; decide on a writer later) | The lens extension only | D |
+| DOC-1 A with DOC-2 B (lens for planning; build a writer now) | The lens extension and DS-02 (docs write) | C, without refresh until it gets its own yes |
+| DOC-1 B (a planning skill) | DS-01 (docs plan) only | Still open between A and B; write and refresh undecided |
+| DOC-1 C (all three skills) | Plan, write and refresh as separate skills | B |
+| DOC-1 D (not now) | Nothing | D1 deferred |
+| No card: option A, one `plab-docs` skill with three modes | Plan, write and refresh in one skill | A, the recommendation |
+
+Corrected on 2026-11-25. The first version mapped DOC-1 B to three skills and DOC-1 A with DOC-2 B to an option that includes refresh, which turned a narrow reply into approval of more than it named. The Codex review of 2026-11-25 found the error; see `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`.
 
 ## The open questions, in one place
 
