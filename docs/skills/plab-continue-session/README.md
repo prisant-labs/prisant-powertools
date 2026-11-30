@@ -279,6 +279,7 @@ mode: choose
 - Surfaces age warnings (7+ days) and branch mismatches before acting
 - Never blends multiple logs together; one log per invocation. When several sessions are waiting it lists them so you can choose, then resumes exactly the one you pick
 - The reconciliation step (Phase 3) never mutates repository state: no `pull`, `merge`, `checkout`, `reset`, or `push` runs there, only a non-pruning fetch and read-only log/status/diff commands
+- Never asks you for a session title; derives one from the work you chose and sets it at most once, in the Claude desktop app only
 
 ---
 

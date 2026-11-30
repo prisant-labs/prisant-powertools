@@ -132,7 +132,7 @@ So:
 Ask the user: "Resume with the named immediate next action, or pick something else?"
 
 - **Resume:** proceed with the action named in the continuation prompt.
-- **Pick something else:** stop here. The user takes over from this state.
+- **Pick something else:** stop here. The user takes over from this state. Once the user names the other work, still run Phase 6's "Title the session" step for that work, before acting on it; if they name none, set no title.
 - **Read more context:** open the log file for the user to inspect, then ask again.
 
 Never auto-execute the continuation prompt without explicit user confirmation. The prompt is a recommendation, not a command.
@@ -143,7 +143,7 @@ When the user confirms resumption, do not narrate "I'll continue from where we l
 
 #### Title the session
 
-Once the user has answered Phase 5, give this session a title that names the work it is taking up, so a sidebar of resumed sessions does not read "next steps" every time. The app titles a session from its first prompt, and for a resume that prompt is only this skill's command.
+Once the user has answered Phase 5, and before the first call that acts on their answer, give this session a title that names the work it is taking up, so a sidebar of resumed sessions does not read "next steps" every time. The app titles a session from its first prompt, and for a resume that prompt is only this skill's command.
 
 1. **Derive the title yourself; never ask the user for one.** On "Resume", take it from the immediate next action, with the log's `summary` for context. When the user picks something else, take it from what they named. Do not title from the past session's summary alone: the title names this session's work.
 2. **Shape it for a sidebar.** Use 3 to 7 words and at most 50 characters, with the distinguishing words first. Leave out any shared prefix ("Resume:", "Continue", "Next steps", the skill name, the repository name), because a prefix every resumed session shares hides the words that tell them apart. Keep an ID only with its handle ("RL-01 P4 release workflow", not "RL-01 P4"). Use no em or en dashes.

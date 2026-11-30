@@ -57,7 +57,7 @@ Finds the session handoffs nobody has taken up, asks which to resume when there 
 | Property | Value |
 |---|---|
 | Default behavior | List the waiting sessions and ask when several are waiting, otherwise take the one, reconcile it against the repository, display resumption context led by what changed, confirm before acting, then title the session from the chosen work (Claude desktop app only) |
-| Output | **None.** The output is the displayed context and the act of starting the named next action |
+| Output | **No files.** The output is the displayed context, a derived session title in the Claude desktop app, and the act of starting the chosen work |
 | Scripts | `list-candidates.py`, `reconcile.py`, plus `test-list-candidates.py` and `test-reconcile.py` |
 | Setup required | Python 3 on PATH and a readable session-log store. Reconciliation runs one non-pruning fetch, with a 20-second timeout |
 | References | 4 files |

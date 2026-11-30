@@ -201,6 +201,7 @@ TITLE_STEP_RULES = {
     "the step exists in Phase 6": "#### Title the session",
     "the model derives the title": "Derive the title yourself; never ask the user for one.",
     "the title names this session's work": "the title names this session's work",
+    "titled before acting": "before the first call that acts on their answer",
     "no shared prefix": "Leave out any shared prefix",
     "the desktop tool, on this session": 'call it with `session_id: "self"`',
     "one call only": "Make exactly one call per resume.",
