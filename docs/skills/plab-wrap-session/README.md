@@ -35,7 +35,7 @@ Once a month closes, `--organize` files its logs into a `YYYY-MM/` subfolder. Ne
 
 ### Parallel and long-idle sessions
 
-Each log records which session wrote it (`session-id:`) and when that session began (`session-start:`), both read from the Claude Code transcript. The wrap carries Waiting on You and Parked items from the log you resumed from, or else from the newest log, and records which in `carried-from:`. When the session began with `/plab-continue-session`, the wrap passes the resumed log's name to `derive-log-facts.py` as `--resumed-from`; a name the script cannot find falls back to the newest log, and the digest says `resumed-from-not-found` so the fallback is visible. When another session wrote a log while this one was running, the wrap names that log in its Summary as parallel work and never proposes archiving it, and `/plab-continue-session` still offers that session's handoff. Codex logs have no transcript lookup, so they omit the session fields and behave as before.
+Each log records which session wrote it (`session-id:`) and when that session began (`session-start:`), both read from the Claude Code transcript. The wrap carries Waiting on You and Parked items from the log you resumed from, or else from the newest log, and records which in `carried-from:`. When the session began with `/plab-continue-session`, the wrap passes the resumed log's name to `derive-log-facts.py` as `--resumed-from`; a name the script cannot find falls back to the newest log, and the digest says `resumed-from-not-found` so the fallback is visible. The same resume also adds `resumed-from-outcome:`, which records whether the resumed plan survived (see YAML Frontmatter below). When another session wrote a log while this one was running, the wrap names that log in its Summary as parallel work and never proposes archiving it, and `/plab-continue-session` still offers that session's handoff. Codex logs have no transcript lookup, so they omit the session fields and behave as before.
 
 A parallel log appears in the Summary as one sentence naming it by file name, for example: "While this session ran, another session wrote `2026-11-11_15-20_claude_readme-list-layout-shipped.md`; its Waiting on You items were carried into this log." The second clause appears only when that parallel log was also the carry-forward source.
 
@@ -275,7 +275,16 @@ Every log carries YAML frontmatter in three tiers: Tier 1 in every log, Tier 2 a
 
 `decisions-count` is filled in by the agent once the Decisions Made section is drafted, then checked mechanically by `check-log.py` before the wrap is done, rather than shipping as an uncorrected model estimate.
 
-**Did the resumed plan survive?** Since 1.12.0, a session that began with `/plab-continue-session` records one more field, `resumed-from-outcome`, beside `resumed-from`. Its value is `fulfilled` when the resumed log's next action was done, `superseded` when circumstances changed and the plan was rightly dropped, or `ignored` when the session went its own way without engaging it. A session with no resume writes neither field. That is all it is: one line per log, with no dashboard or digest behind it. A run of `ignored` values across logs is the signal that the handoffs are not being used.
+**Did the resumed plan survive?** Since 1.12.0, a session that began with `/plab-continue-session` records one more field, `resumed-from-outcome`, beside `resumed-from`. Its value is `fulfilled` when the resumed log's next action was done, `superseded` when circumstances changed and the plan was rightly dropped, or `ignored` when the session went its own way without engaging it. A session with no resume writes neither field. The wrapping agent chooses the value from the evidence it already gathers for the log, such as the commits and the work list, and commits to the closest of the three: there is no fourth value for a mixed outcome. You do not run anything to get it. That is all it is: one line per log, with no dashboard or digest behind it, and no skill reads it yet. A run of `ignored` values across logs is the signal that the handoffs are not being used.
+
+A resumed log's frontmatter carries the pair like this:
+
+```yaml
+resumed-from: 2026-11-25_21-36_claude_listing-date-v0151-release.md
+resumed-from-outcome: fulfilled
+```
+
+When the Log Self-Check's `session-fields` gate reports a finding such as `resumed-from is set, so resumed-from-outcome must be one of fulfilled, superseded, ignored; it is missing`, the log carries one of the two fields without the other, or a value outside the three. Add the missing field, or remove the stray one if the session did not begin with `/plab-continue-session`, then run `check-log.py` on the log again.
 
 ### Session Types
 

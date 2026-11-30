@@ -170,7 +170,7 @@ These two skills bracket a coding session:
 
 Together, they make agent / human handoff reliable across context resets. A session that was wrapped with a strong continuation prompt resumes cold without re-reading the entire log.
 
-The verbose-by-default continuation prompt rule (plab-wrap-session v1.1.0+) means every wrap produces a self-contained handoff. `/plab-continue-session` surfaces any stated objection (when a wrapping agent emitted a lighter prompt with a reason) so the user knows the gap exists before resuming. Since 1.2.0, the resumption display leads with the log's Waiting on You list, surfaces any hygiene proposals declined at wrap time, and hands the consumed log's filename forward so the next wrap records it in `resumed-from:` frontmatter.
+The verbose-by-default continuation prompt rule (plab-wrap-session v1.1.0+) means every wrap produces a self-contained handoff. `/plab-continue-session` surfaces any stated objection (when a wrapping agent emitted a lighter prompt with a reason) so the user knows the gap exists before resuming. Since 1.2.0, the resumption display leads with the log's Waiting on You list, surfaces any hygiene proposals declined at wrap time, and hands the consumed log's filename forward so the next wrap records it in `resumed-from:` frontmatter. Since `plab-wrap-session` 1.12.0, that wrap also records `resumed-from-outcome:` (`fulfilled`, `superseded` or `ignored`), whether the plan this skill displayed survived the session. This skill writes no file and does not read the outcome field.
 
 ---
 
