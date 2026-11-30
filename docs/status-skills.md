@@ -17,7 +17,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-current-status` | 1.1.1 | **Explicit only** | `[<byline>] [--no-fetch]` | `_local/_status/YYYY-MM-DD_<model>_<byline>.md` (gitignored) |
 | `plab-project-pulse` | 1.1.1 | **Explicit only** | `[--quick\|--week] [--date YYYY-MM-DD] [--config <path>] [--digest <file>] [--out <dir>]` | `<output_dir>/YYYY-MM-DD/`, private, outside any repository or ignored by it |
 | `plab-usage-audit` | 1.1.1 | **Explicit only** | `[--date YYYY-MM-DD] [--config <path>] [--digest <file>] [--out <dir>]` | `<output_dir>/YYYY-MM-DD_claude-usage/`; a tracked folder only when the settings allow it |
-| `plab-continue-session` | 1.7.1 | Auto + explicit | `[--log <path>]` | Nothing. Displays context only |
+| `plab-continue-session` | 1.8.0 | Auto + explicit | `[--log <path>]` | Nothing. Displays context only |
 | `plab-guide` | 2.2.3 | Auto + explicit | `<topic-or-repo-url> [--type repo-url\|tool\|concept] [--out <dir>] [--force]` | `_output/plab-guide/` |
 | `plab-init-project` | 1.3.1 | **Explicit only** | `[--profile minimal\|standard\|public] [--type ...] [--dry-run]` | The target repository root |
 | `plab-release-plan` | 1.6.2 | **Explicit only** | `--create \| --promote \| --demote \| --update \| --gate` | `docs/internal/release-plans/plan_NN_<slug>/` |
@@ -50,13 +50,13 @@ The most-used skill in the plugin. Writes a structured session log and hands off
 
 One call to `derive-log-facts.py` gathers the frontmatter facts, this session's id and start, the Waiting on You items of the log it carries from (the resumed log, or else the newest), the logs another session wrote while this one ran, and the detection results of a pre-wrap hygiene sweep across five checks (remote divergence, working tree, release state, documentation drift, session-log store). The agent judges that output and drafts numbered proposals, runs four auto actions (a pruning fetch first), writes the log, and runs one call to `check-log.py` as the Log Self-Check, which since 1.11.1 also fails a log whose date or file name carries the session's start time instead of the wrap's, and since 1.12.0 a log that carries `resumed-from` and `resumed-from-outcome` apart, or an outcome other than `fulfilled`, `superseded` or `ignored`. It then sends a closing summary in the conversation, copied from the log: what was accomplished and what comes next in priority order. In the same message it asks every proposal in one batch, amends the log with the answers, and runs `check-log.py` again. It runs the two existing canary-proven detector gates (path citations, dashes) exactly as before, plus the decisions-count comparison, summary length, Tier 1 frontmatter completeness, and the Waiting on You rules, and in deep mode the Uncertainty Ledger and What You May Not Realize presence checks. It reports the same three states as the detectors it calls: `clean`, `findings`, `broken`, where `broken` blocks exactly as `findings` does.
 
-### `plab-continue-session` 1.7.1
+### `plab-continue-session` 1.8.0
 
 Finds the session handoffs nobody has taken up, asks which to resume when there is more than one, and replays the chosen log's handoff.
 
 | Property | Value |
 |---|---|
-| Default behavior | List the waiting sessions and ask when several are waiting, otherwise take the one, reconcile it against the repository, display resumption context led by what changed, confirm before acting |
+| Default behavior | List the waiting sessions and ask when several are waiting, otherwise take the one, reconcile it against the repository, display resumption context led by what changed, confirm before acting, then title the session from the chosen work (Claude desktop app only) |
 | Output | **None.** The output is the displayed context and the act of starting the named next action |
 | Scripts | `list-candidates.py`, `reconcile.py`, plus `test-list-candidates.py` and `test-reconcile.py` |
 | Setup required | Python 3 on PATH and a readable session-log store. Reconciliation runs one non-pruning fetch, with a 20-second timeout |

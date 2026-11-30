@@ -194,6 +194,40 @@ def cases(root: Path) -> None:
           [c["name"] for c in mutated["candidates"]] != ac7_want, str([c["name"] for c in mutated["candidates"]]))
 
 
+SKILL_MD = SCRIPT.parent.parent / "SKILL.md"
+
+# Each phrase carries one rule of the "Title the session" step (1.8.0).
+TITLE_STEP_RULES = {
+    "the step exists in Phase 6": "#### Title the session",
+    "the model derives the title": "Derive the title yourself; never ask the user for one.",
+    "the title names this session's work": "the title names this session's work",
+    "no shared prefix": "Leave out any shared prefix",
+    "the desktop tool, on this session": 'call it with `session_id: "self"`',
+    "one call only": "Make exactly one call per resume.",
+    "silent skip where no tool exists": "skip this step without comment",
+    "no retry, no asking": "do not retry, and do not ask the user to rename the session",
+}
+
+
+def title_step_problems(text: str) -> list[str]:
+    """Names each rule of the title step that the SKILL.md text no longer carries."""
+    flat = " ".join(text.split())
+    return [rule for rule, phrase in TITLE_STEP_RULES.items() if " ".join(phrase.split()) not in flat]
+
+
+def title_step_cases() -> None:
+    text = SKILL_MD.read_text(encoding="utf-8")
+    problems = title_step_problems(text)
+    check("SKILL.md carries every rule of the session-title step", not problems, ", ".join(problems))
+
+    start = text.index("#### Title the session")
+    end = text.index("Note the consumed log's filename", start)
+    stripped = text[:start] + text[end:]
+    check("canary: removing the session-title step is caught",
+          len(title_step_problems(stripped)) == len(TITLE_STEP_RULES),
+          str(title_step_problems(stripped)))
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -203,6 +237,10 @@ def main() -> int:
             cases(Path(tmp))
         except Exception as exc:
             check(f"suite raised {type(exc).__name__}", False, str(exc))
+    try:
+        title_step_cases()
+    except Exception as exc:
+        check(f"title-step cases raised {type(exc).__name__}", False, str(exc))
     failed = [name for name, ok, _ in results if not ok]
     print()
     print(f"{len(results) - len(failed)}/{len(results)} checks passed.")

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`plab-continue-session` 1.8.0: a resumed session gets a title that names its work.** The Claude desktop app titles a session from its first prompt, and for a resume that prompt is only the skill command, so resumed sessions piled up under names like "Prisant Powertools next steps". Once you answer whether to resume, the model now derives a short title from the next action, or from the work you named instead, and sets it on the session. It never asks you for a title. The terminal and Codex have no tool for this, so there the step is skipped silently.
 - **`plab-wrap-session` 1.12.0: a resumed session's log records whether the plan it resumed survived.** After `/plab-continue-session`, the wrap writes `resumed-from-outcome` beside `resumed-from`: `fulfilled` when the resumed log's next action was done, `superseded` when circumstances changed and it was rightly dropped, or `ignored` when the session went its own way. A run of `ignored` is the signal that the handoffs are not being used. A session with no resume writes neither field, and the Log Self-Check fails a log that carries one without the other. Nothing else reads the field; it is one line per log. Specified as C-04 (consumption disposition).
 
 ### Fixed
