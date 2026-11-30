@@ -4,7 +4,7 @@ title: "Docs refresh: find the documentation that is no longer true, and propose
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-25
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -22,10 +22,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-11-24 by claude (Opus 5.5), initial draft
+**Last updated:** 2026-11-25 by claude (Opus 5.5), Codex review challenges recorded on D1 and D2
 **Linked plan:** not yet planned
 **Open questions:** 2 (D1 and D2, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 1
+**Revisions:** 2
 
 ### Acceptance Criteria Fulfillment
 
@@ -136,6 +136,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | Date | Author | Type | Description |
 |---|---|---|---|
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
+| 2026-11-25 | claude (Opus 5.5) | revised | D1 gains option D and its recommendation moves from A to D; D2's recommendation adds a re-check of each target before applying. Both follow the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 
 ## Sources & Evidence
 
@@ -170,8 +171,11 @@ The refresh finds a version number in a document that disagrees with `library.js
 * **Option A:** documents changed or citing a changed file since the latest version tag by default; `--all` for everything.
 * **Option B:** every document, every run.
 * **Option C:** since the previous refresh, recorded in a state file.
+* **Option D (added 2026-11-25):** the mechanical checks run on every document the map names on every run; the judge agent reads only the documents changed, or citing a changed file, since the latest version tag. With no version tag, the judge reads every document. `--all` widens the judge to everything.
 
-**Recommendation.** Option A. The mechanical checks are cheap enough to run on everything, so the scope limit can apply to the judge agent only if the first runs show the since-tag scope missing findings.
+**Challenged 2026-11-25.** The Codex adversarial review (F4 in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`) showed that option A misses this spec's own AC-3 case. When a skill is added, `AGENTS.md` does not change and cites no changed file, so its skill count goes false outside the since-tag scope.
+
+**Recommendation.** Option D, revised from option A on 2026-11-25. The mechanical checks are cheap enough to run everywhere, which the first recommendation already said, and only the judge needs a scope.
 
 ---
 
@@ -196,7 +200,9 @@ The refresh finds a version number in a document that disagrees with `library.js
 * **Option B:** report only; the maintainer or DS-02 makes the changes.
 * **Option C:** apply mechanical fixes automatically and report the judged ones.
 
-**Recommendation.** Option A. It keeps every change visible and reviewable, and it does not leave the maintainer retyping fixes the run already worked out.
+**Challenged 2026-11-25.** The Codex adversarial review (F2 in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`) says a yes is not tied to the patch it approved. A target paragraph can change between the report and the yes, and `git status --porcelain` cannot see a new edit to a file that was already modified.
+
+**Recommendation.** Option A, with one addition from 2026-11-25. Before applying, the run re-reads each target line and compares it with the text the report quoted. Any fix whose target changed is held and asked again. The branch is the rollback.
 
 ---
 
