@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`plab-wrap-session` 1.12.0: a resumed session's log records whether the plan it resumed survived.** After `/plab-continue-session`, the wrap writes `resumed-from-outcome` beside `resumed-from`: `fulfilled` when the resumed log's next action was done, `superseded` when circumstances changed and it was rightly dropped, or `ignored` when the session went its own way. A run of `ignored` is the signal that the handoffs are not being used. A session with no resume writes neither field, and the Log Self-Check fails a log that carries one without the other. Nothing else reads the field; it is one line per log. Specified as C-04 (consumption disposition).
+
+### Fixed
+
+- **`plab-wrap-session` 1.12.0: a wrap that follows the template now passes its own self-check.** The template's frontmatter blocks lacked `commit-range` and `latest-tag`, two fields the Log Self-Check requires.
+
+### Changed
+
+- **`plab-wrap-session` 1.12.0 and `plab-continue-session` 1.7.1: the session-log fields are listed in one place.** `plab-wrap-session`'s `references/frontmatter-schema.md` is the one list of fields, and a test in CI fails when the template, either skill's instructions, `check-log.py`, or the scripts continue reads logs with disagree with it. The copies had drifted: the template lacked two required fields, the wrap README's table lacked seven, and continue's own list lacked three. The READMEs no longer carry their own field tables or field counts. Specified as D-10 (log-format contract).
+- **The draft documentation-skill specs now carry an adversarial review and the decisions it raised.** Codex reviewed [DS-01 (docs plan)](docs/internal/release-plans/_unassigned/DS-01_docs-plan/spec.md), [DS-02 (docs write)](docs/internal/release-plans/_unassigned/DS-02_docs-write/spec.md) and [DS-03 (docs refresh)](docs/internal/release-plans/_unassigned/DS-03_docs-refresh/spec.md) on 2026-11-25, and [the review record](docs/internal/ideas/2026-11-25_docs-skills-codex-review.md) gives each of its nine findings a verdict, the evidence checked and where it lands. DS-01 gains D5 (what its first run's "releases folder" check means), DS-02 gains D3 (how a request that needs a second page is handled), and DS-03's default-scope recommendation moves from "since the last tag" to "script checks everywhere, the model judge since the last tag", because the first option missed the `AGENTS.md` skill count. Each contested decision says so in its own block. No acceptance criterion changed: the accepted fixes wait for the maintainer's ruling. [The approach note](docs/internal/ideas/2026-11-24_docs-skills-approach.md)'s table, which mapped a reply on the 2026-11-22 decision page to an option, is corrected: a reply now approves only what it names, so no earlier reply approves the refresh mode. Nothing is built.
+
 ## [0.15.1] - 2026-11-25
 
 A patch release that changes no skill. The plugin listings in Claude Code and Codex now end their description with the date the current version was released, because neither has a field for one. Existing use keeps working.
@@ -14,10 +27,6 @@ A patch release that changes no skill. The plugin listings in Claude Code and Co
 ### Added
 
 - **The plugin listings now show the release date.** Neither Claude Code nor Codex has a field for a release date, so each description the listings display now ends with `Released YYYY-MM-DD.`, the date of the current version's CHANGELOG section. The line is in the plugin's description, which Claude Code shows, and in the Codex long description, which the Codex plugin page shows. The Codex page shows it once `codex plugin marketplace upgrade prisant-labs` installs this version, because Codex reads the copy at the release tag; Claude Code shows it once `claude plugin marketplace update prisant-labs` reads the marketplace entry, which carries the same line. `scripts/version-parity-check.py` gains location L8, which fails when a listing's date disagrees with the CHANGELOG date for `library.json`'s version, including a generated manifest that was not regenerated, and exits 2 when a listing carries the line zero or two times. A release therefore restamps the line in `library.json` and regenerates the manifests in the same pull request.
-
-### Changed
-
-- **The draft documentation-skill specs now carry an adversarial review and the decisions it raised.** Codex reviewed [DS-01 (docs plan)](docs/internal/release-plans/_unassigned/DS-01_docs-plan/spec.md), [DS-02 (docs write)](docs/internal/release-plans/_unassigned/DS-02_docs-write/spec.md) and [DS-03 (docs refresh)](docs/internal/release-plans/_unassigned/DS-03_docs-refresh/spec.md) on 2026-11-25, and [the review record](docs/internal/ideas/2026-11-25_docs-skills-codex-review.md) gives each of its nine findings a verdict, the evidence checked and where it lands. DS-01 gains D5 (what its first run's "releases folder" check means), DS-02 gains D3 (how a request that needs a second page is handled), and DS-03's default-scope recommendation moves from "since the last tag" to "script checks everywhere, the model judge since the last tag", because the first option missed the `AGENTS.md` skill count. Each contested decision says so in its own block. No acceptance criterion changed: the accepted fixes wait for the maintainer's ruling. [The approach note](docs/internal/ideas/2026-11-24_docs-skills-approach.md)'s table, which mapped a reply on the 2026-11-22 decision page to an option, is corrected: a reply now approves only what it names, so no earlier reply approves the refresh mode. Nothing is built.
 
 ## [0.15.0] - 2026-11-25
 
