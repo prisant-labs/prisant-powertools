@@ -136,7 +136,7 @@ work it governs.
 |----|-------|------------|--------|---------|
 | D1 | Batch as one release or split | Ship as one v0.4.0 | Ratified | 2026-08-25 |
 | D2 | Dash rule promotion to CI | Promote; keep the local hook | Ratified | 2026-08-25 |
-| D3 | Whether CI enables SARIF upload | Option B, annotations plus SARIF upload | Resolved | 2026-08-25 |
+| D3 | Whether CI enables SARIF upload | Option B, annotations plus SARIF upload | Decided | 2026-11-30 |
 
 ### D1: Batch as one release or split (Proposed)
 
@@ -209,7 +209,7 @@ prove it still detects against a known-positive canary before a clean result is 
 >   machines is not enforcement.
 > * **Proposed by / date:** Claude, planning session 2026-08-23. No maintainer input has been received on this item.
 
-### D3: Whether CI enables SARIF upload (Open)
+### D3: Whether CI enables SARIF upload (Decided)
 
 **Summary.** Whether the conformance gate should emit SARIF and upload it to the GitHub Security tab.
 
@@ -233,12 +233,13 @@ is what makes it possible to answer "when did this start failing", which the ann
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-11-30 by jp
 >
-> * **Status:** Open
-> * **Choice (proposed):** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option B, annotations plus SARIF upload
+> * **Reasoning:** Built on 2026-08-25 and recorded as resolved in the table then, but this block was never filled. `.github/workflows/gate.yml` runs the gate with `sarif: true` and uploads the result with `github/codeql-action/upload-sarif`, checked 2026-11-30. The maintainer ratified the build as the answer on 2026-11-30.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jp / 2026-11-30
 
 ---
 

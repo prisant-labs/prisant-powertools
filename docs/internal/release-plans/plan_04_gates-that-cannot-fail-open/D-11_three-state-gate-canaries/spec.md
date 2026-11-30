@@ -265,10 +265,10 @@ string escapes. [S4]
 
 | ID | Title | Resolution | Status | Updated |
 |---|---|---|---|---|
-| D1 | Sequence this effort after D-12 | D-12 executed first; resolved by execution | Resolved | 2026-08-25 |
+| D1 | Sequence this effort after D-12 | D-12 executed first; resolved by execution | Decided | 2026-11-30 |
 | D2 | Precedence direction versus CI-01, reconcile the two Purpose sections | Applied: Option B, no direction claimed | Applied | 2026-08-23 |
 
-### D1: Sequence this effort after D-12 (Open)
+### D1: Sequence this effort after D-12 (Decided)
 
 **Summary.** Whether this effort must land strictly after D-12 (path citation precision), or whether
 the two can land in either order, or concurrently.
@@ -304,12 +304,13 @@ final behavior, with no follow-up rework implied.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-11-30 by jp
 >
-> - **Status:** Open
-> - **Choice:** (none)
-> - **Reasoning:** (none)
-> - **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option A, D-12 first
+> * **Reasoning:** Resolved by execution on 2026-08-25: D-12 (path citation precision) landed before this effort, as the table recorded, but this block was never filled. Both specs are Fulfilled. The maintainer ratified the order as the answer on 2026-11-30.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jp / 2026-11-30
 
 ### D2: Precedence direction versus CI-01, reconcile the two Purpose sections (Applied, Option B)
 
