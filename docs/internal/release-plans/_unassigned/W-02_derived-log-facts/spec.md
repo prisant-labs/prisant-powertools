@@ -4,7 +4,7 @@ title: Derive session-log facts from git instead of model recall
 type: spec
 status: committed
 created: 2026-08-23
-updated: 2026-10-26
+updated: 2026-11-30
 linked-effort: the maintainer's private plab-wrap-session evolution roadmap, 2026-08-16
 linked-plan: implementation-plan.md
 ac-count: 11
@@ -20,10 +20,10 @@ priority: P1
 ## Task Summary
 
 **Status:** Committed. Phases P1 to P6 built and verified 2026-10-15; P7 (AC-11's re-measurement) needs calendar time and has not run.
-**Last updated:** 2026-10-16
+**Last updated:** 2026-11-30, D6 to D9 ratified as built
 **Linked plan:** `implementation-plan.md`, updated for the 2026-10-15 build (status `in-progress`)
 **Open questions:** see Open Questions / Decisions below for the full set and their status
-**Revisions:** 6 (initial draft 2026-08-23; widened to one-step evidence gathering 2026-10-04; built and committed 2026-10-15; a 1.8.1 follow-up patch 2026-10-16; a second 1.8.1 follow-up patch the same day, fixing three causes found in two real wraps' step traces; a third 1.8.1 follow-up patch the same day, correcting that second patch's budget against two real repositories; see Revisions)
+**Revisions:** 7 (initial draft 2026-08-23; widened to one-step evidence gathering 2026-10-04; built and committed 2026-10-15; a 1.8.1 follow-up patch 2026-10-16; a second 1.8.1 follow-up patch the same day, fixing three causes found in two real wraps' step traces; a third 1.8.1 follow-up patch the same day, correcting that second patch's budget against two real repositories; D6 to D9 ratified as built 2026-11-30; see Revisions)
 
 ### Acceptance Criteria Fulfillment
 
@@ -182,6 +182,7 @@ Today a deep wrap runs Evidence Gathering's commands, reads the previous log, sc
 | 2026-10-16 | A 1.8.1 patch, approved by the maintainer, shipped before AC-11's measurement window opens, so every wrap AC-11 counts is measured against this shape rather than the 1.8.0 shape it would otherwise mix with. `scripts/check-log.py` (plus `scripts/test-check-log.py`) collapses the Log Self-Check's remaining one-at-a-time steps, the decisions-count check, the two detector scripts, and four more agent-judged gates, into one post-write call; `SKILL.md`'s Log Self-Check section is rewritten to run it. `references/frontmatter-schema.md` is corrected to document the two Tier 1 fields this effort added, `commit-range` and `latest-tag`, which it had never caught up with. The hygiene sweep's Check 3 wording in `SKILL.md` now tells the agent to chain the repository's own validation scripts into one shell command rather than one call per script. `derive-log-facts.py --help`'s description of the `--base` default is corrected to match D7's revision (session-start first, then upstream, then latest tag, then none), which the code already implemented but the help text never caught up with. AC-11 stays unticked; this revision changes what AC-11 will measure, not whether it has been measured yet. | agent |
 | 2026-10-16 | A second same-day 1.8.1 patch, fixing three causes a maintainer-run measurement found in two real 1.8.0 wraps' own step traces: `pm-skills` took 14 assistant calls and `product-lifecycle-templates` took 15 [S11, S12], against the 12-call completed-wrap baseline (S9) and AC-11's target of 6. (1) `derive-log-facts.py`'s default text output becomes a complete wrap digest, held under a 20,000-character budget, instead of a sparse summary: the old text mode omitted the Waiting on You text, the gitignored-modified paths and the verification facts, and rendered two checks as Python dict reprs, so both wraps redirected `--json` (34,320 characters here, over Claude Code's roughly 30,000-character shell output limit) to a file and sliced it across several `python -c` calls instead; the digest caps only the lists a log does not copy verbatim, each with an explicit overflow line, and never caps files-changed or Waiting on You, proven with a fixture exceeding every cap (measured at 14,566 characters). `SKILL.md`'s Evidence Gathering command drops `--json` and says to read the result once, never re-run `git` or re-inventory `_local/` for a fact it already reports (a fixture proved this at 14,566 characters at the time; see the next row). (2) `run_git()` and `check5_log_store()` now pass `encoding="utf-8", errors="replace"`, after a non-cp1252 byte in git's own output killed `subprocess`'s reader thread during the `pm-skills` wrap; both scripts' `main()` now also reconfigure stdout and stderr to UTF-8, closing the matching write-side crash. (3) `check4_doc_drift` now excludes each skill's own `HISTORY.md` via pathspec, after it flagged `plab-resolve-open-items` as drifted on this repository's `main` branch for a HISTORY.md-only change, matching the independent fix in the not-yet-merged CI gate `scripts/skill-drift-check.py` (PR #41). AC-11 still stays unticked; this revision, like the one above it, changes what AC-11 will measure. | agent |
 | 2026-10-16 | A third same-day 1.8.1 patch, correcting the digest budget the row above introduced once it was measured against real repositories rather than this repository's own fixture [S13]. On this repository the digest measured 20,304 characters (over budget); on `pm-skills` (read-only, no `--fetch`), 43,782, with its Hygiene Sweep section alone at 9,449 (a 45-entry dirty list at roughly 100 characters per entry, capped at the previous row's cap of 40) and Verification at roughly 8,000 (one fact printing 19 lines and 3,782 characters, because a Bash command's embedded newlines passed straight into the rendered text). Fix: the shared render cap on unpushed commits, commits behind, remote branches, dirty files and gitignored paths drops from 40 to 10. Verification facts get their own rule instead of sharing that cap: `derive_verification()` no longer truncates a fact's command to 200 characters at the data layer (removing a slice that silently cost `--json` the same completeness the text digest only ever meant to summarize), and `render_verification()` alone collapses each fact's embedded newlines to spaces, caps the result at 200 characters with a `...(truncated)` marker, and shows at most the 20 newest, with its own overflow line. Separately, `run_git()` was found to strip the leading space from the first line of multi-line git output via `.strip()`, corrupting `git status --short`'s porcelain status codes (" M path" became "M path"); both return values now use `.rstrip()`. The stress fixture in `test-derive-log-facts.py` was rebuilt with realistic sizes (paths around 100 characters, Waiting on You items around 450, a transcript fact built from a multi-line heredoc-style command) in place of the short, unrealistic fixture the row above measured at 14,566 characters; the rebuilt fixture now measures 15,589. Re-measured against real repositories after the fix: this repository, 12,437 characters; `pm-skills` (no `--fetch`, session-start base), 34,863; `pm-skills` with `--base cbc22108`, the base its own real wrap used, 34,004 [S13]. The last two remain over budget, and this revision does not treat that as a defect to chase further: `pm-skills` with the correct base touches 239 files at roughly 96 characters each, 23,350 characters for `files-changed` alone, more than the entire budget, and `files-changed` stays uncapped by the same rule as `waiting-on-you` (both are copied verbatim into the log, and a budget cannot bind a field whose correctness depends on being complete). A non-lossy way to shrink that rendering, such as grouping by parent directory from the `files-changed-grouped` field `derive-log-facts.py` already computes but `SKILL.md` does not yet read, is left as a candidate for a later revision rather than decided here, to avoid capping or re-encoding a verbatim field on this revision's own authority. AC-11 still stays unticked. | agent |
+| 2026-11-30 | D6 to D9 (diff scope, default base, grouping, verification filter) recorded as Decided. The maintainer ratified the working defaults as built, after a check against main found that `derive-log-facts.py` does exactly what each recommendation said. No acceptance criterion changed | agent, on the maintainer's ruling |
 
 ## Sources & Evidence
 
@@ -212,10 +213,10 @@ None.
 | D3 | Whether capture-lite (W-1 / D-4) grounds the current session's Verification table | Decided, see below |
 | D4 | Whether the script may fetch from the remote | Decided 2026-10-04, see below |
 | D5 | Whether the script runs the project's own validation scripts | Decided 2026-10-04, see below |
-| D6 | `files-changed` diff scope: committed-only (`<base>..HEAD`) or base-vs-working-tree (`<base>`) | Open |
-| D7 | Default `--base` resolution order when the caller passes none | Open |
-| D8 | Mechanism for grouping `files-changed` "by purpose if many" | Open |
-| D9 | Which transcript Bash calls count as "verification-relevant" for AC-5 | Open |
+| D6 | `files-changed` diff scope: committed-only (`<base>..HEAD`) or base-vs-working-tree (`<base>`) | Decided 2026-11-30 (Option B, ratified as built), see below |
+| D7 | Default `--base` resolution order when the caller passes none | Decided 2026-11-30 (Option D, ratified as built), see below |
+| D8 | Mechanism for grouping `files-changed` "by purpose if many" | Decided 2026-11-30 (Option A, ratified as built), see below |
+| D9 | Which transcript Bash calls count as "verification-relevant" for AC-5 | Decided 2026-11-30 (Option A, ratified as built), see below |
 
 **D1.** The roadmap names "commit range and tags" as one derivable row but does not name field keys. `frontmatter-schema.md` already has Tier 3 fields `commit-sha` (single SHA) and `tags` (topic keywords) that a careless implementation could collide with. AC-3 constrains the answer (must not collide) without dictating the exact name. **Decided at implementation 2026-10-15:** the fields are `commit-range` (e.g. `"a1b2c3d..e4f5g6h"`, matching Example 1) and `latest-tag` (e.g. `"v0.6.0"`). Neither collides with `commit-sha` (a single SHA, `frontmatter-schema.md:57`) or `tags` (topic keywords, `frontmatter-schema.md:58`); both were checked against that file before use. **Decided by / date:** claude, left to implementation by this spec / 2026-10-15.
 
@@ -227,7 +228,7 @@ None.
 
 **D5.** Check 3 also runs the project's own validation scripts. Which scripts exist differs by repository, some are slow, and their output is a finding to read rather than a fact to paste. Decided: they stay a separate agent step (Non-Goal 6), so a wrap with no findings takes about two commands before writing, not one. AC-11's threshold allows for that call. [S7, model-inference]
 
-### D6: `files-changed` diff scope (Open)
+### D6: `files-changed` diff scope (Decided)
 
 **Summary.** Should `files-changed` compare the base ref to `HEAD` (committed changes only) or to the current working tree (including staged and unstaged edits to tracked files)?
 
@@ -244,14 +245,15 @@ None.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-11-30 by jp
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option B, base against the working tree
+> * **Reasoning:** Ratified as built. `get_files_changed()` in `skills/plab-wrap-session/scripts/derive-log-facts.py` runs `git diff --name-only <base>`, so a wrap written before its own commit still lists its edits. Checked against main on 2026-11-30.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jp / 2026-11-30
 
-### D7: Default `--base` resolution order (Open)
+### D7: Default `--base` resolution order (Decided)
 
 **Summary.** When the caller passes no `--base`, what should the script compare against?
 
@@ -270,14 +272,15 @@ None.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-11-30 by jp
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option D, falling back to Option B's order
+> * **Reasoning:** Ratified as built. `resolve_base()` in `derive-log-facts.py` takes an explicit `--base` first, then the commit before the session started, then the upstream ref, then the latest version tag (skipping the merge check's `pre-merge/*` backups), then none, and the output's `base` field says which it used. Checked against main on 2026-11-30.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jp / 2026-11-30
 
-### D8: `files-changed` grouping mechanism (Open)
+### D8: `files-changed` grouping mechanism (Decided)
 
 **Summary.** AC-2 requires grouping "per the existing 'grouped by purpose if many' guidance" at `SKILL.md:161`. "Purpose" is a judgment call; what should the script compute mechanically?
 
@@ -295,14 +298,15 @@ None.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-11-30 by jp
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option A, grouped by first path segment
+> * **Reasoning:** Ratified as built. `get_files_changed()` groups by the first path segment, with `(root)` for top-level files, and the script emits the result as `files-changed-grouped` beside the flat `files-changed` list, so AC-2 stays testable against the flat field. Checked against main on 2026-11-30.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jp / 2026-11-30
 
-### D9: Verification-relevant command filter (Open)
+### D9: Verification-relevant command filter (Decided)
 
 **Summary.** AC-5 asks the script to surface "verification-relevant facts (for example, the test, gate and check commands run this session and whether each tool result was an error)" from the current session's transcript. Which Bash calls qualify?
 
@@ -320,9 +324,10 @@ None.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-11-30 by jp
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option A, a keyword filter capped at 50 facts
+> * **Reasoning:** Ratified as built. `VERIFICATION_COMMAND_RE` in `derive-log-facts.py` matches `test`, `check`, `gate`, `lint` and `verify` without regard to case, `MAX_VERIFICATION_FACTS` caps the list at 50 with an overflow count, and `FACT_CHAR_CAP` shortens each command to 200 characters when it is displayed; the full command stays in the JSON. Checked against main on 2026-11-30.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jp / 2026-11-30
