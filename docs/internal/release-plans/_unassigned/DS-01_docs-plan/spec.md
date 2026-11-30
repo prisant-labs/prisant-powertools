@@ -4,7 +4,7 @@ title: "Docs plan: a read-only map of a repository's documentation gaps against 
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-25
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -21,10 +21,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-11-24 by claude (Opus 5.5), initial draft
+**Last updated:** 2026-11-25 by claude (Opus 5.5), Codex review challenges recorded, D1 mapping corrected, D5 added
 **Linked plan:** not yet planned
-**Open questions:** 4 (D1 to D4, see Open Questions / Decisions)
-**Revisions:** 1
+**Open questions:** 5 (D1 to D5, see Open Questions / Decisions)
+**Revisions:** 2
 
 ### Acceptance Criteria Fulfillment
 
@@ -147,6 +147,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | Date | Author | Type | Description |
 |---|---|---|---|
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
+| 2026-11-25 | claude (Opus 5.5) | corrected | D1 context: a decision-page reply approves only what it names; DOC-1 B no longer maps to option B, and no reply approves refresh. Found by the Codex adversarial review of 2026-11-25, which also added the D1 challenge note and D5 (what AC-10's releases folder requires) |
 
 ## Sources & Evidence
 
@@ -173,12 +174,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | D2 | Manual-only or auto-discoverable | (none) | Open | (none) |
 | D3 | Which page kinds beyond Diátaxis's four | (none) | Open | (none) |
 | D4 | How gaps are ranked | (none) | Open | (none) |
+| D5 | What AC-10's "releases folder" requires | (none) | Open | (none) |
 
 ### D1: How the three docs modes are packaged (Open)
 
 **Summary.** Plan, write and refresh can be one skill with three modes, three skills, or the plan can live inside `plab-audit`.
 
-**Context.** The decision page's DOC-1 recommended extending `plab-audit --lens=docs` and building no skill [S7]. That was written before the maintainer asked for these specs. A reply on the decision page maps to this decision as follows: DOC-1 A with DOC-2 A is option D; DOC-1 A with DOC-2 B is option C; DOC-1 B or C is option B; DOC-1 D defers this decision. Option A has no card on the page. The plan overlaps the lens's absence check, and the refresh overlaps its staleness check [S4]. Every auto-discoverable skill costs description budget in every session, so the number of skills matters [S6].
+**Context.** The decision page's DOC-1 recommended extending `plab-audit --lens=docs` and building no skill [S7]. That was written before the maintainer asked for these specs. A reply on the decision page approves only the capabilities it names (corrected 2026-11-25; the table is in [S2]): DOC-1 A with DOC-2 A is option D; DOC-1 A with DOC-2 B is option C without refresh; DOC-1 B approves the plan alone and leaves this decision open between A and B; DOC-1 C is option B; DOC-1 D defers this decision. Option A has no card on the page, and no reply there approves DS-03 (docs refresh). The plan overlaps the lens's absence check, and the refresh overlaps its staleness check [S4]. Every auto-discoverable skill costs description budget in every session, so the number of skills matters [S6].
+
+**Challenged 2026-11-25.** The Codex adversarial review (F8 in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`) says no option yet names one owner for each check the lens, the plan and the refresh share. It also says a lens-only pilot should run before packaging is chosen. That pilot is idea-19 (run `plab-audit --lens=docs` before building `--plan`) in the ideas backlog. It is one manual run, and its result would show how much of the plan the lens already does.
 
 **Desired outcome.** One name for the maintainer to remember, no duplicated logic between the lens and the docs skills, and modes that share one facts script and the documentation map.
 
@@ -264,6 +268,31 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 * **Option C:** by reader, agentic first, because agentic files load into every session.
 
 **Recommendation.** Option A. It is predictable, and evidence still orders the gaps within each depth.
+
+---
+
+> **Maintainer decision:** _(pending)_
+>
+> * **Status:** Open
+> * **Choice:** (none)
+> * **Reasoning:** (none)
+> * **Decided by / date:** (none)
+
+### D5: What AC-10's "releases folder" requires (Open)
+
+**Summary.** AC-10 expects the first run to report a missing releases folder. The standard asks for a release index, which this repository may already have.
+
+**Context.** The documentation standard's technical Discover cell names a "release index" [S3]. AC-10's "releases folder" comes from the maintainer's private to-do list, which reads that cell as a `docs/releases` folder [S2]. `docs/internal/release-plans/INDEX.md` lists every spec and plan, and the GitHub Releases page lists every version. The Codex review of 2026-11-25 (F5) says a known-answer test should name a reader need, not a folder.
+
+**Desired outcome.** The first run's known answer is a real gap, so the test cannot pass on a folder nobody needs.
+
+**Options / approaches.**
+
+* **Option A:** keep the item. A `docs/releases` folder holding one page per version is the release index the standard means.
+* **Option B:** drop the item from AC-10. `INDEX.md` and the GitHub Releases already meet the cell, and AC-10 tests the other two documents.
+* **Option C:** reword the item as a need: a reader can find what each version changed without leaving the repository. The plan reports whether anything meets that.
+
+**Recommendation.** Option C. It keeps the test honest whichever way the folder question falls, and the CHANGELOG may already meet the need.
 
 ---
 
