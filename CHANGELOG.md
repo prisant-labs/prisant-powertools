@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`plab-wrap-session` 1.12.0: a wrap that follows the template now passes its own self-check.** The template's frontmatter blocks lacked `commit-range` and `latest-tag`, two fields the Log Self-Check requires.
+- **Six settled decisions no longer read as open.** [W-02 (derived log facts)](docs/internal/release-plans/_unassigned/W-02_derived-log-facts/spec.md) D6 to D9 shipped exactly as recommended and are now recorded as Decided, each naming the function in `derive-log-facts.py` that implements it. [Release plan 04](docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/plan.md) D3 (SARIF upload) and [D-11 (three-state gate canaries)](docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/D-11_three-state-gate-canaries/spec.md) D1 had a settled table row under a heading and block that still said Open. The backlog sweep counted all six as waiting on the maintainer.
 
 ### Changed
 
