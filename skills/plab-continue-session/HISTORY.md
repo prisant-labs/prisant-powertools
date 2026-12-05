@@ -2,8 +2,8 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.8.0 | 2026-11-30 | Unreleased | added | In the Claude desktop app, a resumed session gets a title the model derives from the work it takes up, instead of the app's title from the first prompt, which for every resume was the skill command and read like "next steps". Elsewhere the step is skipped silently. |
-| 1.7.1 | 2026-11-17 | Unreleased | changed | Phase 2 reads the field list from plab-wrap-session's `references/frontmatter-schema.md` instead of hand-listing eight fields, three Tier 1 fields short (D-10, log-format contract). No behaviour change. |
+| 1.8.0 | 2026-11-30 | v0.16.0 | added | In the Claude desktop app, a resumed session gets a title the model derives from the work it takes up, instead of the app's title from the first prompt, which for every resume was the skill command and read like "next steps". Elsewhere the step is skipped silently. |
+| 1.7.1 | 2026-11-17 | v0.16.0 | changed | Phase 2 reads the field list from plab-wrap-session's `references/frontmatter-schema.md` instead of hand-listing eight fields, three Tier 1 fields short (D-10, log-format contract). No behaviour change. |
 | 1.7.0 | 2026-11-10 | v0.14.0 | added | When two or more sessions left handoffs nobody took up in the last 7 days, continue lists them and asks which to resume, instead of silently resuming the newest; one candidate behaves as before. A linked worktree reads the main checkout's store. |
 | 1.6.2 | 2026-11-03 | v0.12.0 | fixed | The commit check anchors on the end SHA of the log's `commit-range` when `commit-sha` is absent, so a pull request merged during a wrap no longer reads as new work. Remote commits are no longer called unreflected when the local branch already has them. C-02 OQ7. |
 | 1.6.1 | 2026-10-31 | v0.11.1 | fixed | The reconciliation's "Recent tags" note lists the five highest versions. `reconcile.py` read a plain `git tag -l`, which sorts as text, so from v0.10.0 onward it showed v0.7.0 to v0.9.0 as the newest tags. |
