@@ -1,6 +1,6 @@
 # plab-continue-session
 
-**Version:** 1.7.1
+**Version:** 1.8.0
 **Source:** [`skills/plab-continue-session/`](../../../skills/plab-continue-session/)
 
 Resume an interrupted work session by replaying its recorded handoff. Reads the most recent session log, reports what is blocked on you and what the named next action is, then confirms before acting. The read-side companion to `/plab-wrap-session`, which writes the log this reads.
@@ -143,6 +143,10 @@ Always asks: "Resume with the named immediate next action, or pick something els
 
 **Never auto-executes the continuation prompt.** The prompt is a recommendation; processing it requires explicit user confirmation.
 
+### Phase 6: Hand off and title the session
+
+After you answer, the skill starts the work. In the Claude desktop app it also gives the session a short title of its own, derived from the next action or from the work you picked instead, so resumed sessions stop sharing a title taken from the skill command. You are never asked for a title. The terminal and Codex cannot set one, so there the step is skipped. The rules are in the skill's Phase 6, "Title the session".
+
 ---
 
 ## Safety Checks
@@ -275,6 +279,7 @@ mode: choose
 - Surfaces age warnings (7+ days) and branch mismatches before acting
 - Never blends multiple logs together; one log per invocation. When several sessions are waiting it lists them so you can choose, then resumes exactly the one you pick
 - The reconciliation step (Phase 3) never mutates repository state: no `pull`, `merge`, `checkout`, `reset`, or `push` runs there, only a non-pruning fetch and read-only log/status/diff commands
+- Never asks you for a session title; derives one from the work you chose and sets it at most once, in the Claude desktop app only
 
 ---
 

@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.8.0 | 2026-11-30 | Unreleased | added | In the Claude desktop app, a resumed session gets a title the model derives from the work it takes up, instead of the app's title from the first prompt, which for every resume was the skill command and read like "next steps". Elsewhere the step is skipped silently. |
 | 1.7.1 | 2026-11-17 | Unreleased | changed | Phase 2 reads the field list from plab-wrap-session's `references/frontmatter-schema.md` instead of hand-listing eight fields, three Tier 1 fields short (D-10, log-format contract). No behaviour change. |
 | 1.7.0 | 2026-11-10 | v0.14.0 | added | When two or more sessions left handoffs nobody took up in the last 7 days, continue lists them and asks which to resume, instead of silently resuming the newest; one candidate behaves as before. A linked worktree reads the main checkout's store. |
 | 1.6.2 | 2026-11-03 | v0.12.0 | fixed | The commit check anchors on the end SHA of the log's `commit-range` when `commit-sha` is absent, so a pull request merged during a wrap no longer reads as new work. Remote commits are no longer called unreflected when the local branch already has them. C-02 OQ7. |
@@ -12,6 +13,18 @@
 | 1.3.0 | 2026-08-18 | v0.2.0 | added | Discovery reads `YYYY-MM/` month folders alongside the flat store. Empty-store message diagnoses version skew. |
 | 1.2.1 | 2026-08-18 | v0.1.2 | fixed | Body trigger list aligned with the narrowed description. Records the 2026-08-17 description change that shipped un-versioned. |
 | 1.2.0 | 2026-08-14 | v0.1.0 | migrated | First release in prisant-utilities. Migrated from a private upstream at version 1.2.0; prior history remains there. |
+
+## 1.8.0 - 2026-11-30
+
+**Added: a resumed session titles itself.** The Claude desktop app names a session from its first prompt. For a resume, that prompt is only `/plab-continue-session`, so the sidebar filled with sessions named after the command, such as "Prisant Powertools next steps", and they could not be told apart. Phase 6 gains a "Title the session" step. After the user answers Phase 5, the model derives a title from the immediate next action, or from the work the user picked instead, and sets it once on this session with the desktop app's `set_session_title` tool. The model never asks the user for a title. The title is 3 to 7 words, at most 50 characters, with the distinguishing words first and no prefix that every resumed session would share.
+
+The step runs after the Phase 5 answer, not when the handoff is displayed, for two reasons. The title should name this session's work, which is not known until the user chooses. And one call per resume avoids a second rename, which the app may treat as replacing a user-set title and ask about.
+
+Where the harness has no such tool (the Claude Code terminal, Codex, a headless `claude plugin eval` run), the step is skipped without comment. A failed or declined call is not retried.
+
+`scripts/test-list-candidates.py` gains two checks. One asserts that SKILL.md carries each of the step's eight rules. The other is a canary that strips the step and asserts all eight are reported missing. Against the 1.7.1 SKILL.md, the suite reports 10 of 12 checks passed.
+
+**Not yet verified in use.** The checks prove the instruction is present, not that a title changes. The proof is a fresh desktop session that loads this version and runs a resume.
 
 ## 1.7.1 - 2026-11-17
 

@@ -9,8 +9,8 @@ description: "Resume an interrupted work session by replaying its recorded hando
 argument-hint: "[--log <path>]"
 license: MIT
 metadata:
-  version: "1.7.1"
-  updated: 2026-11-17
+  version: "1.8.0"
+  updated: 2026-11-30
 ---
 
 # Continue Session
@@ -132,7 +132,7 @@ So:
 Ask the user: "Resume with the named immediate next action, or pick something else?"
 
 - **Resume:** proceed with the action named in the continuation prompt.
-- **Pick something else:** stop here. The user takes over from this state.
+- **Pick something else:** stop here. The user takes over from this state. Once the user names the other work, still run Phase 6's "Title the session" step for that work, before acting on it; if they name none, set no title.
 - **Read more context:** open the log file for the user to inspect, then ask again.
 
 Never auto-execute the continuation prompt without explicit user confirmation. The prompt is a recommendation, not a command.
@@ -140,6 +140,16 @@ Never auto-execute the continuation prompt without explicit user confirmation. T
 ### Phase 6: Hand off
 
 When the user confirms resumption, do not narrate "I'll continue from where we left off." Just start the named immediate next action. The continuation prompt was the handoff; processing it is acting on it.
+
+#### Title the session
+
+Once the user has answered Phase 5, and before the first call that acts on their answer, give this session a title that names the work it is taking up, so a sidebar of resumed sessions does not read "next steps" every time. The app titles a session from its first prompt, and for a resume that prompt is only this skill's command.
+
+1. **Derive the title yourself; never ask the user for one.** On "Resume", take it from the immediate next action, with the log's `summary` for context. When the user picks something else, take it from what they named. Do not title from the past session's summary alone: the title names this session's work.
+2. **Shape it for a sidebar.** Use 3 to 7 words and at most 50 characters, with the distinguishing words first. Leave out any shared prefix ("Resume:", "Continue", "Next steps", the skill name, the repository name), because a prefix every resumed session shares hides the words that tell them apart. Keep an ID only with its handle ("RL-01 P4 release workflow", not "RL-01 P4"). Use no em or en dashes.
+3. **Set it once, only where the harness can.** In the Claude desktop app, load the `set_session_title` tool through tool search if it is deferred, then call it with `session_id: "self"` and the title. Make exactly one call per resume. Where no such tool exists (the Claude Code terminal, Codex, a headless run), skip this step without comment and without spending turns looking for it. If the call errors or is declined, carry on with the work; do not retry, and do not ask the user to rename the session.
+
+Skip this step when Phase 1 found no log (`none`) and the user has not named any work yet.
 
 Note the consumed log's filename: when this session is eventually wrapped, `/plab-wrap-session` (1.4.0+) records it in the new log's `resumed-from:` frontmatter, and from 1.10.0 passes it to its facts script as `--resumed-from`, which makes it the log the wrap carries Waiting on You items from. That field is how log consumption, and the wrap/continue pair's actual payout rate, gets measured.
 
@@ -153,11 +163,12 @@ Note the consumed log's filename: when this session is eventually wrapped, `/pla
 - If the log's `branch` field doesn't match the current git branch, surface the mismatch and ask
 - If the log's `repo` field doesn't match the current repo, refuse and surface a cross-repo warning
 - Never blend multiple logs together; resume from exactly one log per invocation
+- Never ask the user to supply or approve a session title; derive it (Phase 6, "Title the session") and set it at most once
 - The Phase 3 reconciliation step never mutates repository state: it runs no `pull`, `merge`, `checkout`, `reset`, or `push`, nor any equivalent, and `scripts/test-reconcile.py` asserts this against the script's own recorded command list at runtime
 
 ## Output
 
-This skill produces no files. Its output is the resumption context (displayed to the user) and the act of beginning the named next action (or stopping, if the user redirects).
+This skill produces no files. Its output is the resumption context (displayed to the user), a derived session title where the harness can set one, and the act of beginning the named next action (or stopping, if the user redirects).
 
 ## Pairing with `/plab-wrap-session`
 

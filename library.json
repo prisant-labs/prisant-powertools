@@ -57,7 +57,7 @@
       {
         "name": "plab-continue-session",
         "path": "skills/plab-continue-session/SKILL.md",
-        "version": "1.7.1",
+        "version": "1.8.0",
         "tier": "universal",
         "status": "active"
       },
