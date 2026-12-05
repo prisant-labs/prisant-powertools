@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.12.0 | 2026-11-17 | Unreleased | added | `references/frontmatter-schema.md` is the one list of log fields, and a CI test holds every other copy to it (D-10, log-format contract); the template's frontmatter blocks gain the two Tier 1 fields they lacked. A log that resumed records `resumed-from-outcome`, and `check-log.py` holds it to `resumed-from` (C-04, consumption disposition). |
+| 1.12.0 | 2026-11-17 | v0.16.0 | added | `references/frontmatter-schema.md` is the one list of log fields, and a CI test holds every other copy to it (D-10, log-format contract); the template's frontmatter blocks gain the two Tier 1 fields they lacked. A log that resumed records `resumed-from-outcome`, and `check-log.py` holds it to `resumed-from` (C-04, consumption disposition). |
 | 1.11.1 | 2026-11-12 | v0.14.0 | fixed | `check-log.py` fails a log stamped with its session's start time instead of the wrap's: `date` must be later than `session-start`, and the file name's time no earlier than the `carried-from` log's. |
 | 1.11.0 | 2026-11-12 | v0.14.0 | added | Closing Summary: every wrap tells the maintainer in the conversation what the session accomplished and what comes next in priority order, copied from the log just written, before any hygiene question. |
 | 1.10.0 | 2026-11-10 | v0.14.0 | added | Session-aware wrap (W-07): each log records its `session-id`, `session-start` and `carried-from`; the wrap carries items from the resumed log or else the newest; logs another session wrote while this one ran are named, never archived, and stay visible to continue; a linked worktree writes to the main checkout's store. |
