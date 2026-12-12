@@ -21,7 +21,7 @@ You need Python 3, git and `gh`, signed in to GitHub. To merge anything, your ag
 /plab-ship feat/my-branch
 ```
 
-Replace `feat/my-branch` with your branch, either pushed with a pull request or local only. This edits, commits and pushes documentation on that branch, runs its tests, merges it if the merge check, the documents, the review threads and the pending decisions all allow it, and publishes nothing.
+Replace `feat/my-branch` with your branch, either pushed with a pull request or local only. This edits, commits and pushes documentation on that branch, runs its tests, merges it if the merge check, the documents, the review threads and the pending decisions all allow it, and publishes nothing. The one exception is a repository that releases on merge, where a merged branch can carry a new version that the repository's own release workflow then publishes; see [In a repository that releases on merge](#in-a-repository-that-releases-on-merge).
 
 The run is unattended unless it needs you. It asks only when you named no branch, when `_local/` is not gitignored, or when `--release` meets a repository with no version tag.
 
@@ -115,13 +115,17 @@ Until the rule says this, the skill stops at that ask and names it. That is the 
 
 ### In a repository that releases on merge
 
-A repository releases on merge when it carries both `RELEASING.md` and `.github/release-on-merge.json`. The skill reports this as `release.on_merge` in its facts, and from version 1.2.0 it changes three things there.
+A repository releases on merge when it carries both `RELEASING.md` and `.github/release-on-merge.json`. To tell which path applies to yours, look for both files at its root, for example with `ls RELEASING.md .github/release-on-merge.json`. Both present means the on-merge path; either missing means the `--release` path above. The skill reads the same two files and reports the answer as `release.on_merge` in its facts, and from version 1.2.0 it changes three things there.
 
 - **No flag is needed.** For each branch, the skill decides whether the branch releases while it documents it. It bumps the version for a change to what users run: a skill's `SKILL.md`, its scripts, its references, or `lib/`. It does not bump for internal material only, such as CI, internal documents, release plans or tests.
 - **The version travels in the branch's own pull request.** The skill sets the version in every file the configuration lists, fills each `Unreleased` cell in the skills' `HISTORY.md` files, adds the CHANGELOG section, and gives the pull request a conventional title, such as `fix(...)` for a patch or `feat(...)` for a minor. The pull request checks then confirm the size from those titles.
 - **The skill pushes no tag and creates no GitHub Release.** After the merge, the repository's release workflow reruns the tests on the merged commit, then creates the tag and the Release together. The skill confirms that the workflow's run succeeded and records the result.
 
-The skill may hold a bump back, to release several pull requests together. When it does, the report names every held-back bump and gives the reason. The run record then says `release: on merge` and `version: none`, with a `**Why:**` line.
+The skill may hold a bump back, to release several pull requests together. When it does, the report's release item names every held-back bump and gives the reason, and the run record says `release: on merge` and `version: none`, with a `**Why:**` line. The held-back skill's `HISTORY.md` row keeps reading `Unreleased`. The next branch that does bump fills those rows with its new version, and the pull request check sizes that version against every change since the last tag, so a held-back feature still raises the minor number when it finally ships.
+
+`--release` adds nothing to how the version is made on this path: the version is decided per branch either way, and the skill still pushes no tag. The flag keeps one meaning, the answer to the merge check's `release` ask, and only if your merge rule says so.
+
+**The merge check and this path.** The repository's release workflow contains a publish step and runs on every push to the main branch, so a merge check that looks for such workflows asks you before every merge in that repository, whether or not the branch carries a version. Until your merge rule says how to treat a repository that releases on merge, the skill stops at that ask on each branch and names it, and you merge by hand or amend the rule.
 
 An opted-in repository's `RELEASING.md` says how to stop this and how to undo a bad release. A repository without both files keeps the `--release` path above, and version 1.2.0 behaves there exactly as 1.1.0 did.
 
@@ -227,6 +231,8 @@ It proves presence, not quality. Only the cold reader tests whether the document
 | The first step hangs | `git fetch` cannot reach the remote | Run again with `--no-fetch`. The comparison with the remote then becomes a named gap |
 | `VERDICT: ask` naming `release` | A release pull request needs your merge rule to accept `--release` | Add the sentence above to your rule |
 | `ship-check.py` R2 or R7 on an on-merge record | The record says `release: on merge` but has a version with no `**Why:**` line, or no version and no `**Why:**` line saying why nothing was bumped | Add the `**Why:**` line to the Release section |
+| `VERDICT: ask` naming `release` in a repository that releases on merge | The release workflow publishes on every push to the main branch, so the check asks on every merge there | Merge by hand, or amend your merge rule for repositories that release on merge |
+| After a merge that carried a version, the release workflow's run failed or no tag appeared | The tests failed on the merged commit, or a publish or repin step failed. Nothing is tagged until the tests pass | Read the run's log. Fix the cause on a new branch; the next merge reruns the decision, and a tag that exists without its Release gets only the Release. The repository's `RELEASING.md` covers a failed repin and undoing a bad release |
 | `VERDICT: ask` naming another check | That check found something the skill must not decide | Read what it reported. The branch stays open |
 | `screen-branch.py` FINDINGS | A file holds a credential shape, or `_local/` is tracked | Inspect the named file. If the match is a false positive, merge it yourself |
 | `ship-check.py` R8 | The record and the real commits disagree | Correct the record, or ship the missing document on a new branch |
