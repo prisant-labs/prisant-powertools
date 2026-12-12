@@ -4,7 +4,7 @@ title: "Docs plan: a read-only map of a repository's documentation gaps against 
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-11-25
+updated: 2026-12-12
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -21,17 +21,17 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-11-25 by claude (Opus 5.5), Codex review challenges recorded, D1 mapping corrected, D5 added
+**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-2, AC-3 and AC-4 tightened so that "present" needs proof (CODEX-FIXES, approved 2026-12-12)
 **Linked plan:** not yet planned
 **Open questions:** 5 (D1 to D5, see Open Questions / Decisions)
-**Revisions:** 2
+**Revisions:** 3
 
 ### Acceptance Criteria Fulfillment
 
 - [ ] AC-1: Every documentation file in the repository is listed with its reader layer and its page kind, or as unclassified with a reason
-- [ ] AC-2: The plan grades all twelve cells for the whole repository, each as present, partial or absent, naming the files
-- [ ] AC-3: The plan counts every public surface against its reference pages and names each surface with no page
-- [ ] AC-4: The plan flags each page that mixes kinds, naming the headings that carry each kind
+- [ ] AC-2: The plan grades all twelve cells for the whole repository, each as present, partial or absent, naming the files and the evidence that each file does the cell's job, so an empty file or folder never counts as present
+- [ ] AC-3: The plan counts every public surface against its reference pages, counting only a page with real content, and names each surface with no page
+- [ ] AC-4: The plan flags each page that mixes kinds, naming the headings that carry each kind, and reports a clean page as clean rather than staying silent
 - [ ] AC-5: Every gap carries a stable id, its cell, the kind of page it needs, a proposed path, its reader and its evidence, in a stated rank order
 - [ ] AC-6: A run changes no file except its own output, and every repository fact comes from one script call
 - [ ] AC-7: Without a documentation map, the plan proposes one built from the same detection `plab-ship` uses
@@ -104,14 +104,20 @@ The maintainer asked for skills that create, expand, curate and update documenta
 
 AC-1: Every tracked file matched by the documentation map's human, technical and agentic globs appears in the plan's inventory with exactly one layer and one kind, or as `unclassified` with a reason of at least three words. [S3, S5]
 
-AC-2: The plan contains one row for each of the twelve cells, and each row reads `present`, `partial` or `absent`, names the files it relied on for `present` and `partial`, and names what is missing for `partial` and `absent`. [S3]
-
-AC-3: The plan states the number of public surfaces, the number of reference pages, and names each surface that has no reference page. [S4]
-  Given: a repository with fifteen skills and fourteen `docs/skills/<name>/` folders
+AC-2: The plan contains one row for each of the twelve cells, and each row reads `present`, `partial` or `absent`. For `present` and `partial` the row names each file it relied on and the evidence that the file does that cell's job: a tracked file with at least one heading and body text under it, whose content matches the cell's question, never a file or folder that merely exists. The row names what is missing for `partial` and `absent`. A cell whose only file is empty, or is a folder with no page in it, reads `absent`. [S3] [model-inference]
+  Given: a pinned fixture whose `docs/` folder holds an empty file where the Use depth's page should be
   When: the plan runs
-  Then: it reports 15 surfaces, 14 pages, and names the one skill without a page
+  Then: the Use cell reads `absent`, and the same fixture with real content in that file reads `present`
 
-AC-4: Each page the plan flags as mixing kinds names the page, the kinds it found, and the headings that carry each kind. [S5]
+AC-3: The plan states the number of public surfaces, the number of reference pages, and names each surface that has no reference page. A folder counts as a reference page only when it holds a file with real content, as AC-2 defines it. [S4]
+  Given: a repository with fifteen skills and fourteen `docs/skills/<name>/` folders, one of which is empty
+  When: the plan runs
+  Then: it reports 15 surfaces, 13 pages, and names the two skills without a page
+
+AC-4: Each page the plan flags as mixing kinds names the page, the kinds it found, and the headings that carry each kind. A page of one kind appears in the inventory as clean, so an empty list of mixed pages is a stated result and not an absence of output. [S5] [model-inference]
+  Given: a pinned fixture with one mixed page and one single-kind page
+  When: the plan runs
+  Then: it flags the mixed page with its headings, and lists the single-kind page as clean
 
 AC-5: Every gap row carries an id of the form `gap-NN`, its cell, the kind of page it needs, a proposed path, the reader it serves, and the evidence for the gap; the rows appear in the order the plan's stated ranking rule produces. [S2]
 
@@ -148,6 +154,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 |---|---|---|---|
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | corrected | D1 context: a decision-page reply approves only what it names; DOC-1 B no longer maps to option B, and no reply approves refresh. Found by the Codex adversarial review of 2026-11-25, which also added the D1 challenge note and D5 (what AC-10's releases folder requires) |
+| 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F5 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and each revised criterion gains `[model-inference]` where the evidence rule is this spec's own reading of the standard. **AC-2 old text:** "The plan contains one row for each of the twelve cells, and each row reads `present`, `partial` or `absent`, names the files it relied on for `present` and `partial`, and names what is missing for `partial` and `absent`." Reason: the old text never said when a cell is present, so an empty folder could count. **AC-3 old text:** "The plan states the number of public surfaces, the number of reference pages, and names each surface that has no reference page", with the fixture "fifteen skills and fourteen `docs/skills/<name>/` folders" reporting 14 pages. Reason: the fixture equated a folder with a page; it now has one empty folder and reports 13 pages. **AC-4 old text:** "Each page the plan flags as mixing kinds names the page, the kinds it found, and the headings that carry each kind." Reason: an empty list of flagged pages passed, so a plan that emitted nothing was indistinguishable from a clean repository. D5 (the releases folder half of F5) is left open. No criterion was added, so `ac-count` stays 10 |
 
 ## Sources & Evidence
 

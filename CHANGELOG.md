@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The pass/fail tests of the three draft docs-skill specs now close five gaps a Codex review found, so a future docs skill cannot pass its own tests while doing the wrong thing. A command example must show its exit status and expected result (DS-02, docs write). The fresh reader also follows the quick start (DS-02). A gap request names the plan file it came from and re-checks the gap's evidence (DS-02). A cell counts as present only with proof, never for an empty file or folder (DS-01, docs plan). The refresh ignores made-up examples and dated history (DS-03, docs refresh). The old text and the reason are in each spec's revision history, and no spec decision was answered.
+
 ## [0.16.0] - 2026-12-04
 
 A minor release. In the Claude desktop app, a session started with `/plab-continue-session` now titles itself from the work it takes up, instead of every resume sharing a title taken from the skill command. A session log written after a resume records whether the plan it resumed was followed, and the session-log fields are listed in one place that CI holds every other copy to. Existing use keeps working.

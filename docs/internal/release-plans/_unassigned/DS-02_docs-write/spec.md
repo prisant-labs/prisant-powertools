@@ -4,7 +4,7 @@ title: "Docs write: create or expand one documentation page of one kind, with re
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-11-25
+updated: 2026-12-12
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -22,21 +22,21 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-11-25 by claude (Opus 5.5), D3 added from the Codex review
+**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-5 and AC-8 tightened from the Codex review (CODEX-FIXES, approved 2026-12-12)
 **Linked plan:** not yet planned
 **Open questions:** 3 (D1 to D3, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 2
+**Revisions:** 3
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: A run takes either a gap id from a docs plan or an explicit cell, kind and path, and refuses with neither
+- [ ] AC-1: A run takes either a plan file plus a gap id from it, or an explicit cell, kind and path, re-checks the gap's evidence before writing, and refuses with neither
 - [ ] AC-2: A run writes or expands exactly one page, and the page is of exactly one kind
 - [ ] AC-3: Expanding a page keeps its kind; content of another kind goes to a new or linked page
 - [ ] AC-4: The checker rejects a page that mixes kinds, naming the offending headings
-- [ ] AC-5: Every command in the page was run and its real output shown, or it is marked as not run with the reason
+- [ ] AC-5: Every command in the page was run with its exit status and expected result checked and its real output shown, or it is marked as not run with the reason; a failed command blocks the page
 - [ ] AC-6: Every path, flag and skill name the page cites exists in the repository
 - [ ] AC-7: The new page is reachable from the repository's discovery surface, or the run says why not
-- [ ] AC-8: The cold reader from the documentation standard runs on human-layer pages, and each gap it finds is fixed or recorded
+- [ ] AC-8: The cold reader from the documentation standard runs on human-layer pages, follows the page's quick start as well as answering the five questions, and each gap it finds is fixed or recorded
 - [ ] AC-9: The run writes only on a branch other than the default branch, and never merges
 - [ ] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
 
@@ -97,7 +97,10 @@ The maintainer asked for skills that create and expand documentation [S1]. The d
 
 ## Acceptance Criteria
 
-AC-1: A run given `--gap gap-NN` writes the page that gap names; a run given an explicit cell, kind and path writes that page; a run given neither, or a gap id absent from the newest plan, writes nothing and says which input is missing. [S2]
+AC-1: A run given a plan file and `--gap gap-NN` writes the page that gap names, but only after it re-reads the gap's evidence and confirms the gap's cell and proposed path still hold in the repository as it stands; a run given an explicit cell, kind and path writes that page; a run given neither, a bare gap id with no plan file, a gap id absent from the named plan, or a gap whose evidence no longer holds, writes nothing and says which input is missing or which check failed. A gap id is never resolved against "the newest plan". [S2]
+  Given: two plan files that both contain `gap-01`, naming different pages
+  When: the run is given the first plan file and `--gap gap-01`
+  Then: it writes the first plan's page, and given `--gap gap-01` with no plan file it writes nothing
 
 AC-2: After a run, exactly one documentation file is new or changed, apart from the one link AC-7 allows, and the checker classifies it as a single kind. [S4]
 
@@ -108,13 +111,16 @@ AC-4: The checker fails a page whose headings carry two kinds, and its message n
   When: the checker runs on it
   Then: it fails, naming the flag table's heading as reference
 
-AC-5: Every fenced command in the page is followed by output the run captured from executing it, or by a line saying it was not run and why, such as that it changes something outside a throwaway folder. [S3]
+AC-5: Every fenced command in the page is followed by one of two things. The first is the output the run captured from executing it in a throwaway copy, with the exit status, and a stated expected result that the output matched. The second is a line saying it was not run and why. A command that changes anything outside a throwaway folder, such as a push, a merge, a tag or a publish, is never run, and the page says so. A command that exits nonzero or whose output does not match its expected result is marked failed, and the page is not ready until the command is fixed or marked unverified with a reason. [S3] [model-inference]
+  Given: a page whose quick start shows a command that exits 1
+  When: the checker runs on it
+  Then: it fails, naming the command and its exit status, and a page that shows `git push` with a not-run line passes
 
 AC-6: The checker fails a page that cites a path, a command-line flag or a `plab-` skill name that does not exist in the repository at the branch's head. [S3]
 
 AC-7: The run adds one link to the new page from a discovery surface named by the documentation map, or reports why no link is needed; a page that already had an inbound link needs none. [S3]
 
-AC-8: For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions, and the run's report lists every question the reader could not answer, each marked fixed on the branch or recorded as unfixed with a reason. [S3]
+AC-8: For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions and the instruction to follow the page's quick start as written, except where a step would change something outside a throwaway folder, which the reader names and does not run. The run's report lists every question the reader could not answer and every quick-start step that did not behave as written, each marked fixed on the branch or recorded as unfixed with a reason. [S3]
 
 AC-9: A run on the default branch writes nothing and says to create a branch; a run on any other branch never runs `git merge`, `gh pr merge` or `git push` to the default branch. [S5]
 
@@ -143,6 +149,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 |---|---|---|---|
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | added | D3 (how an expansion that needs a second page is handled), from the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
+| 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review findings F1 and F3 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). The source citations are unchanged, and AC-5 gains `[model-inference]` because the rule that a push, merge, tag or publish is never run is this spec's reading of the standard. **AC-1 old text:** "A run given `--gap gap-NN` writes the page that gap names; a run given an explicit cell, kind and path writes that page; a run given neither, or a gap id absent from the newest plan, writes nothing and says which input is missing." Reason: a bare id resolved against the newest plan can name a different page than the one the maintainer picked, because DS-01 AC-5 only keeps ids unique within one plan. **AC-5 old text:** "Every fenced command in the page is followed by output the run captured from executing it, or by a line saying it was not run and why, such as that it changes something outside a throwaway folder." Reason: captured output with no exit status or expected result passes when the command failed, and the old wording did not say which commands are never run. **AC-8 old text:** "For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions, and the run's report lists every question the reader could not answer, each marked fixed on the branch or recorded as unfixed with a reason." Reason: the standard's cold reader also follows the quick start and reports each step that did not behave as written, which the old text left out. No criterion was added, so `ac-count` stays 10 |
 
 ## Sources & Evidence
 

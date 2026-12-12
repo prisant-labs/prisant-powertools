@@ -4,7 +4,7 @@ title: "Docs refresh: find the documentation that is no longer true, and propose
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-11-25
+updated: 2026-12-12
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -22,16 +22,16 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-11-25 by claude (Opus 5.5), Codex review challenges recorded on D1 and D2
+**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-2, AC-3 and AC-10 tightened so that examples and dated history are not reported as stale (CODEX-FIXES, approved 2026-12-12)
 **Linked plan:** not yet planned
 **Open questions:** 2 (D1 and D2, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 2
+**Revisions:** 3
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: Every path a document cites that does not exist is reported
-- [ ] AC-2: Every flag or skill name a document cites that the code does not define is reported
-- [ ] AC-3: Every count a document states that disagrees with the repository is reported
+- [ ] AC-1: Every path a document asserts as a current fact that does not exist is reported, and a path inside a fenced example or an example sentence is not
+- [ ] AC-2: Every flag or skill name a document asserts as a current fact that the code does not define is reported, and an example is not
+- [ ] AC-3: Every count a document states about the present that disagrees with the repository is reported, and a dated historical count is not
 - [ ] AC-4: A tracked document that cites a gitignored file is reported
 - [ ] AC-5: A document that promises something about itself and does not deliver it is reported, marked as judged by a model
 - [ ] AC-6: Every finding names its file and line, the claim, the evidence it is false, and a proposed fix
@@ -94,11 +94,20 @@ The maintainer asked for skills that curate and update documentation, not only c
 
 ## Acceptance Criteria
 
-AC-1: Given a document that cites `skills/plab-x/missing.md`, which does not exist, the refresh reports that file and line with the finding "path does not exist". [S3]
+AC-1: Given a document that asserts, in running prose or a link, `skills/plab-x/missing.md` as a current file, which does not exist, the refresh reports that file and line with the finding "path does not exist". A path inside a fenced code block, or in a sentence that marks it as an example, a placeholder or a deliberately missing path, is not reported; a mention the checker cannot classify is reported as `unverified`, never as false. Relative paths resolve against the citing document's own folder and then the repository root. [S3] [model-inference]
+  Given: a document with the asserted missing path and, elsewhere, the same path inside a fenced example
+  When: the refresh runs
+  Then: it reports the asserted one only
 
-AC-2: Given a document that cites `--no-such-flag` for a skill whose scripts and `argument-hint` define no such flag, or names a `plab-` skill with no `skills/<name>/` folder, the refresh reports it. [S3]
+AC-2: Given a document that asserts `--no-such-flag` as a current flag of a skill whose scripts and `argument-hint` define no such flag, or names a `plab-` skill with no `skills/<name>/` folder as an existing skill, the refresh reports it. A flag is checked against the skill the sentence names, and a flag shown in a fenced example or marked as invalid is not reported; an ambiguous mention is reported as `unverified`. [S3] [model-inference]
+  Given: a document that shows `--no-such-flag` in a sentence saying the flag does not exist
+  When: the refresh runs
+  Then: it reports nothing for that sentence
 
-AC-3: Given a document stating "Fifteen general-purpose agent skills" in a repository with sixteen `skills/*/SKILL.md` files, the refresh reports the count, the stated number and the real number. [model-inference]
+AC-3: Given a document stating "Fifteen general-purpose agent skills" as the present count in a repository with sixteen `skills/*/SKILL.md` files, the refresh reports the count, the stated number and the real number. A count tied to a dated release or a CHANGELOG section is history and is left unchanged, and a count with no stated scope is reported as `unverified`. [model-inference]
+  Given: a CHANGELOG section for a past release stating "fifteen skills", in a repository that now has sixteen
+  When: the refresh runs
+  Then: it reports nothing for that section
 
 AC-4: A tracked document that cites a path inside a gitignored folder is reported as unresolvable for anyone who clones the repository. [S3]
 
@@ -112,7 +121,7 @@ AC-8: A run without options covers documents changed since the latest version-sh
 
 AC-9: After a run and before a yes, `git status --porcelain` shows no change except the refresh's own report; after a yes, the accepted fixes are applied on one branch other than the default branch. [S5]
 
-AC-10: The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, and removing any one rule makes its canary fail. [S5]
+AC-10: The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, each paired with a valid lookalike that must stay clean (a fenced example, an example sentence and a dated historical count), and removing any one rule makes its canary fail. [S5] [model-inference]
 
 ## Behavior / Examples
 
@@ -137,6 +146,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 |---|---|---|---|
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | revised | D1 gains option D and its recommendation moves from A to D; D2's recommendation adds a re-check of each target before applying. Both follow the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
+| 2026-12-12 | claude (Sonnet 5.5) | revised | Four acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F7 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and `[model-inference]` is added where the rule is this spec's own reading. **AC-1 old text:** "Given a document that cites `skills/plab-x/missing.md`, which does not exist, the refresh reports that file and line with the finding \"path does not exist\"." **AC-2 old text:** "Given a document that cites `--no-such-flag` for a skill whose scripts and `argument-hint` define no such flag, or names a `plab-` skill with no `skills/<name>/` folder, the refresh reports it." **AC-3 old text:** "Given a document stating \"Fifteen general-purpose agent skills\" in a repository with sixteen `skills/*/SKILL.md` files, the refresh reports the count, the stated number and the real number." Reason for all three: a literal matcher would report this spec's own deliberately missing path, invalid flag and sample count, and would propose replacing a past release's count with today's. **AC-10 old text:** "The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, and removing any one rule makes its canary fail." Reason: a canary with no valid lookalike cannot show that the checker leaves examples and history alone. No criterion was added, so `ac-count` stays 10 |
 
 ## Sources & Evidence
 
