@@ -4,6 +4,18 @@ Codex reviewed the PR 103 diff (`4db7d40..d5c2e5f`): the draft specs [DS-01 (doc
 
 Claude (Opus 5.5) checked every finding against the spec text and the documentation standard. Eight findings are accepted in whole or in part. One, the mapping error, was fixed on 2026-11-25. None is rejected outright. No acceptance criterion has been rewritten yet. Accepted changes land as append-only revisions after the maintainer rules, in one pull request.
 
+## Status of the five acceptance-criterion gaps (updated 2026-12-12)
+
+The maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12. One pull request rewrote the acceptance criteria below, and each spec's revision history records the old text and the reason. The other findings (F2, F4, F6, F8) and D5 stay open, because they contest or add decisions that are the maintainer's.
+
+| Gap | Finding | Status | Criteria changed |
+|---|---|---|---|
+| A command example must show that it worked | F1, first half | Addressed 2026-12-12 | DS-02 AC-5 |
+| The fresh reader also tries the quick start | F1, second half | Addressed 2026-12-12 | DS-02 AC-8 |
+| A gap request names the plan it came from | F3 | Addressed 2026-12-12 | DS-02 AC-1 |
+| "Present" needs proof, and an empty folder does not count | F5, evidence half | Addressed 2026-12-12 | DS-01 AC-2, AC-3, AC-4 |
+| The refresh ignores made-up examples and old history | F7 | Addressed 2026-12-12 | DS-03 AC-1, AC-2, AC-3, AC-10 |
+
 ## Verdicts
 
 | # | Finding (Codex severity) | Verdict | Evidence checked | Where it lands |
