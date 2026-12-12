@@ -111,6 +111,7 @@ COMMANDS = [
     "python3 skills/plab-ai-review/scripts/test-dispatch.py",
     "python3 scripts/release-check.py --self-test",
     "python3 scripts/release-check.py",
+    "python3 scripts/release-on-merge.py --self-test",
 ]
 
 

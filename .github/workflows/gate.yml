@@ -380,6 +380,19 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/release-check.py
 
+      # RL-01 (release on merge). scripts/release-on-merge.py holds every
+      # decision the release workflow makes after a merge (tag and Release,
+      # Release only, or nothing) and checks that workflow's shape: tests
+      # before publishing, one publishing job, actions only from the actions
+      # organization, a concurrency group. The self-test proves each decision
+      # row against a fake GitHub CLI and each shape rule against a mutated
+      # copy of the planned workflow. The publish command is deliberately not
+      # written in this file, because the merge check reads it for that text.
+      # Exit 2 means the checker could not prove itself. Never read it as clean.
+      - name: The release workflow decision and shape prove themselves
+        if: always()
+        run: python3 scripts/release-on-merge.py --self-test
+
       # RL-01 (release on merge). scripts/run-tests.py is the one test command
       # the release workflow reruns on the merged commit before it tags, and
       # it holds a copy of every python3 step in this job and in dash-check.
