@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Two documents no longer describe a carry-forward rule the maintainer replaced.** `AGENTS.md` said a concurrent session's log is "named but never inherited", and the W-07 (session-aware logs) plan told its live check to expect the same. The rule decided on 2026-11-10 as W-07's D7 carries from the newest log overall, even a concurrent one, and only stops that log being archived or consumed. A check of a real overlap on 2026-12-12 found the released code following the decided rule, so only the wording changed.
+
 ### Added
 
 - **The release decision, as a tested script.** `python3 scripts/release-on-merge.py decide` works out what the planned release workflow should do after a merge to `main`: create the tag and the GitHub Release together, create only the Release for a tag that already exists, or do nothing because the version is already released. It reads the tag with git and the Release with `gh`, and it stops with an error rather than guessing when `gh` fails or a Release exists without its tag. `python3 scripts/release-on-merge.py workflow-check` reads that workflow and fails it when it could publish before the tests pass, publish from two jobs or without the CHANGELOG notes, ask the marketplace to repin without a Release, use an action from outside GitHub's own `actions` organization, or let two runs race. A new Gate step runs the script's self-test on every pull request. A repository without `RELEASING.md` and `.github/release-on-merge.json`, which includes this one for now, gets `action=none`. This is the fourth phase of [the RL-01 plan](docs/internal/release-plans/_unassigned/RL-01_release-on-merge/implementation-plan.md); the workflow itself arrives in the opt-in phase.

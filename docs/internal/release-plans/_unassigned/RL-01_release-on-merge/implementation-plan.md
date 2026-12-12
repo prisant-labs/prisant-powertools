@@ -51,8 +51,8 @@ Steps use checkbox syntax and phases run in order. A phase is done when every st
 | P1 | One test command runs every check the gate job runs, and CI fails when the two drift | N/A (prerequisite for AC-2's test command and AC-7) | agent | Done, merged in PR 100 (one test command), 2026-11-22 |
 | P2 | The version-parity gate checks every surface the configuration lists | AC-3 | agent | Done, merged in PR 101 (version surfaces and release checks), 2026-11-22 |
 | P3 | The pull request checks exist, run in the gate job, and rerun on title and body edits | AC-1, AC-2, AC-4, AC-5, AC-6, AC-17 | agent | Done, merged in PR 101 (version surfaces and release checks), 2026-11-22 |
-| P4 | The release decision and the workflow's shape are scripts with self-tests | AC-7 to AC-12 (by fixture) | agent | Done on the branch (2026-12-12) |
-| P5 | `plab-ship` 1.2.0 states the bump rule and the tag owner, and the repository's rule texts agree | AC-14, AC-15, AC-16 | agent | Done on the branch (2026-12-12) |
+| P4 | The release decision and the workflow's shape are scripts with self-tests | AC-7 to AC-12 (by fixture) | agent | Done, merged in PR 113 (release decision script and plab-ship 1.2.0), 2026-12-12 |
+| P5 | `plab-ship` 1.2.0 states the bump rule and the tag owner, and the repository's rule texts agree | AC-14, AC-15, AC-16 | agent | Done, merged in PR 113 (release decision script and plab-ship 1.2.0), 2026-12-12 |
 | P6 | The last manual release ships P1 to P5, and the installs carry `plab-ship` 1.2.0 | N/A (release bookkeeping) | maintainer types `/plab-ship --release` and updates the installs; agent repins | Not started |
 | P7 | This repository opts in: `RELEASING.md`, the configuration and the release workflow land together | AC-1, AC-9, AC-12, AC-13 (live) | agent; blocked on maintainer: D6 rule amendment, token | Not started |
 | P8 | The first release through the pipeline, with the maintainer's go-ahead | AC-7, AC-8, AC-11 (live) | maintainer types `/plab-ship`; agent reads the run | Not started |
