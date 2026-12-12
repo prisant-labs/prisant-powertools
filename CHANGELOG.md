@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-12
+
+A minor release. `/plab-ship` 1.2.0 can now release through a repository that releases on merge: where `RELEASING.md` and `.github/release-on-merge.json` both exist, it decides per branch whether to bump the version and leaves the tag and the GitHub Release to the workflow. This repository has not opted in yet, so `/plab-ship --release` works here exactly as before. The release decision itself is now a tested script, `scripts/release-on-merge.py`, which the planned release workflow will call. Existing use keeps working; no skill other than `plab-ship` changed.
+
 ### Fixed
 
 - **Two documents no longer describe a carry-forward rule the maintainer replaced.** `AGENTS.md` said a concurrent session's log is "named but never inherited", and the W-07 (session-aware logs) plan told its live check to expect the same. The rule decided on 2026-11-10 as W-07's D7 carries from the newest log overall, even a concurrent one, and only stops that log being archived or consumed. A check of a real overlap on 2026-12-12 found the released code following the decided rule, so only the wording changed.
