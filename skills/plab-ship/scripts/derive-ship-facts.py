@@ -425,6 +425,8 @@ def derive(repo_arg, do_fetch, gh):
             "tag_workflows": tag_workflows(repo),
             "release_docs": [f for f in RELEASE_DOCS if (repo / f).is_file()],
             "plugin_repo": (repo / "library.json").is_file(),
+            # RL-01 (release on merge): both files, or the repository keeps the manual path.
+            "on_merge": (repo / "RELEASING.md").is_file() and (repo / ".github/release-on-merge.json").is_file(),
         },
         "open_item_files": [f for f in OPEN_ITEM_FILES if (repo / f).is_file()],
         "worktrees": worktrees(repo),

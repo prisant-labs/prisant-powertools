@@ -111,6 +111,8 @@ def test_facts():
         check("the CHANGELOG's Unreleased section is measured", release["changelog"]["unreleased_lines"] == 1, release["changelog"])
         check("a tag-triggered workflow is named", release["tag_workflows"] == [".github/workflows/publish.yml"])
         check("a plugin repository is recognised", release["plugin_repo"] is True)
+        check("without the opt-in files the repository does not release on merge", release.get("on_merge") is False,
+              release.get("on_merge"))
         check("an open-items file is named", data["open_item_files"] == ["OPEN.md"])
         check("the record folder is reported as ignored", data["record_dir_ignored"] is True)
         check("nothing under _local/ is tracked", data["tracked_local_files"] == [])
@@ -120,6 +122,16 @@ def test_facts():
         counts = data["doc_map"]["tracked_counts"]
         check("internal docs count as technical, not human", counts["technical"] == 1 and counts["human"] == 2, counts)
         check("a detected map says so", data["doc_map"]["source"] == "detected")
+
+        # RL-01 (release on merge): both opt-in files are needed; one alone is a half-done opt-in.
+        write(repo, ".github/release-on-merge.json", "{}\n")
+        data = json.loads(facts(repo)[1])
+        check("the configuration without RELEASING.md is not an opt-in", data["release"].get("on_merge") is False,
+              data["release"].get("on_merge"))
+        write(repo, "RELEASING.md", "# Releasing\n")
+        data = json.loads(facts(repo)[1])
+        check("RELEASING.md and the configuration together mean release on merge", data["release"].get("on_merge") is True,
+              data["release"].get("on_merge"))
 
         write(repo, ".claude/plab-ship.local.md", "---\nhuman: README.md\nnot-docs: CHANGELOG.md\n---\n")
         data = json.loads(facts(repo)[1])
@@ -263,6 +275,15 @@ def test_skill_text():
           and "1. **In plain English.**" in text)
     for name in ("derive-ship-facts.py", "screen-branch.py", "ship-check.py"):
         check("the workflow runs %s" % name, name in text)
+    # RL-01 (release on merge), AC-14 to AC-16.
+    check("AC-14: the unconditional no-version rule is gone", "**No version without the flag.**" not in text)
+    check("AC-14: the release step is not titled as flag-only", "### 7. Release, only with `--release`" not in text)
+    check("AC-15: the default bump rule is stated",
+          "Bump for a change to what users run" in text and "Do not bump for internal material only" in text
+          and "name every held-back bump in the report" in text)
+    check("AC-16: in an opted-in repository the skill pushes no tag and creates no Release",
+          "Push no tag and create no GitHub Release" in text)
+    check("the on-merge path is keyed to the facts field", "`release.on_merge`" in text)
 
 
 def main():

@@ -122,7 +122,7 @@ Each of the eight ships with `disable-model-invocation: true` for Claude Code, a
 - **`plab-release-plan`** is gated again from 1.6.0, provisionally. It was built for release plans numbered in advance, while versions are now assigned at ship time, and its readiness gate cites two files this repository does not have.
 - **`plab-current-status`** would collide with two other skills that already answer a status question such as "where are we" directly, without writing a file.
 - **`plab-usage-audit`** and **`plab-project-pulse`** each launch up to ten agents per run, and their natural trigger questions, "what have I spent" and "what's next", are answered live by `/usage` and by the session skills.
-- **`plab-ship`** merges pull requests and, with `--release`, publishes versions, so an accidental run has effects outside the session.
+- **`plab-ship`** merges pull requests and publishes versions, with `--release` or, in a repository that releases on merge, through the version a merged pull request carries, so an accidental run has effects outside the session.
 - **`plab-org-profile-readme`** opens pull requests in a public repository, and "update the README" usually means a repository's own README.
 
 `plab-spec` carried the same flag through v0.4.3. It is now auto-discoverable, with an explicit do-NOT-fire clause in its description in place of the flag.

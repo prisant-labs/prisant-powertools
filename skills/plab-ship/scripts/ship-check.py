@@ -21,8 +21,9 @@ THE RULES (SH-01, the ship skill)
   R1  the file is `_local/_shipped/YYYY-MM-DD_<byline>.md`, the byline two to
       six kebab-case words
   R2  frontmatter carries type: ship-record, a date matching the filename, repo,
-      release (`approved` or `not approved`), and version (`none`, or a version
-      only when release is approved)
+      release (`approved`, `not approved`, or `on merge` in a repository that
+      releases on merge), and version (`none`, or a version only when release
+      is `approved` or `on merge`)
   R3  the level-2 sections are exactly SECTIONS, in order
   R4  every row under Merged names a branch, a commit and an undo point
   R5  every merged branch has a level-3 block under Documents holding all twelve
@@ -31,7 +32,8 @@ THE RULES (SH-01, the ship skill)
   R6  every Documents block has a `**Cold reader:**` line and a
       `**New surface:**` line
   R7  a version other than `none` appears in the Release section with a `Why:`
-      clause; `not approved` says so there
+      clause; `not approved` says so there; `on merge` with version `none`
+      gives a `Why:` there, naming a held-back bump or why nothing was bumped
   With --repo, for each merged row, reading the commits themselves:
   R8  every `updated` path changed between the undo point and the commit, and
       every changed document is listed as `updated`
@@ -70,6 +72,8 @@ STATES = {"updated", "correct", "n/a"}
 RECORD_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_([a-z0-9]+(?:-[a-z0-9]+){1,5})\.md$")
 VERSION_RE = re.compile(r"^v?\d+(?:\.\d+)+$")
 REQUIRED_FIELDS = ("type", "date", "repo", "release", "version")
+# `on merge`: the repository releases on merge (RL-01), so no flag approves the version; it travels in the pull request.
+RELEASE_VALUES = ("approved", "not approved", "on merge")
 H2_RE = re.compile(r"^##\s+(.+?)\s*$")
 H3_RE = re.compile(r"^###\s+(.+?)\s*$")
 TICK_RE = re.compile(r"`([^`]+)`")
@@ -206,8 +210,8 @@ def r2_frontmatter(path, text, repo):
     if m and fm.get("date") and fm["date"] != m.group(1):
         out.append("R2: date %s does not match the filename's %s" % (fm["date"], m.group(1)))
     release, version = fm.get("release"), fm.get("version")
-    if release and release not in ("approved", "not approved"):
-        out.append("R2: release is `%s`, not `approved` or `not approved`" % release)
+    if release and release not in RELEASE_VALUES:
+        out.append("R2: release is `%s`, not `approved`, `not approved` or `on merge`" % release)
     if version and version != "none":
         if not VERSION_RE.match(version):
             out.append("R2: version `%s` is neither `none` nor a version" % version)
@@ -285,6 +289,9 @@ def r7_release(path, text, repo):
         return out
     if fm.get("release") == "not approved" and "not approved" not in body.lower():
         return ["R7: release is `not approved` but the Release section does not say so"]
+    if fm.get("release") == "on merge" and "Why:" not in body:
+        return ["R7: release is `on merge` with no version, and the Release section has no `Why:` clause "
+                "saying why nothing was bumped or that the bump was held back"]
     return []
 
 
@@ -494,6 +501,21 @@ def self_test():
         ("R7", logical, _replace_once(text, "**Why:**", "**Because:**").replace("Why:", "Because:")),
         ("R11", logical, _replace_once(text, "**Technical value:**", "**Technical:**")),
         ("R11", logical, _replace_once(text, "**End-user value:** ", "**End-user value:** See the `README.md` file. ")),
+    ]
+    # In a repository that releases on merge there is no flag: the version travels in the pull request and
+    # the record says `release: on merge`. A held-back bump records `version: none` and gives its reason.
+    on_merge = _replace_once(text, "\nrelease: approved", "\nrelease: on merge")
+    held_back = _replace_once(_replace_once(on_merge, "\nversion: v1.1.0", "\nversion: none"),
+                              "Released v1.1.0 from v1.0.0.", "No version: the bump was held back.")
+    held_back = _replace_once(held_back, "**Why:** the branch adds a flag and removes nothing, so existing use still "
+                              "works and the minor number rises.", "**Why:** held back to release with the next fix.")
+    for label, sample in (("an on-merge release", on_merge), ("an on-merge bump held back", held_back)):
+        findings = check(logical, sample, None)
+        if findings:
+            raise Broken("self-test: %s must pass, got %s" % (label, "; ".join(findings)))
+    mutations += [
+        ("R2", logical, _replace_once(text, "\nrelease: approved", "\nrelease: maybe")),
+        ("R7", logical, held_back.replace("**Why:** held back to release with the next fix.", "Held back.")),
     ]
     for rule_id, path, mutated in mutations:
         if not [f for f in check(path, mutated, None) if f.startswith(rule_id + ":")]:
