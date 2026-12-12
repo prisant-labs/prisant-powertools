@@ -5,8 +5,8 @@ argument-hint: "[<branch|PR> ...] [--release] [--no-fetch]"
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.1.0"
-  updated: 2026-11-15
+  version: "1.2.0"
+  updated: 2026-12-12
 ---
 
 # Ship
@@ -18,14 +18,14 @@ Carry finished branches over the line in one pass: documented, verified, screene
 | Input | Default | Notes |
 |-------|---------|-------|
 | `<branch\|PR> ...` | None | The branches to ship. With none named, list the candidates from the facts and ask which |
-| `--release` | Off | The maintainer's approval, for this run only, to publish a new version of what reaches the main branch. It takes no number and no size: the model decides the version |
+| `--release` | Off | The maintainer's approval, for this run only, to publish a new version of what reaches the main branch. It takes no number and no size: the model decides the version. A repository that releases on merge (`release.on_merge` in the facts) needs no flag: see step 3 |
 | `--no-fetch` | Fetch | Skip `git fetch`; the remote comparison then becomes a named gap |
 
 Merging needs no flag. Whether a merge may happen without asking is decided by the maintainer's merge rule and its check, not by this skill.
 
 ## Output
 
-- Merged branches, as the merge check permits, and a new version when `--release` was passed.
+- Merged branches, as the merge check permits, and a new version when `--release` was passed or, in a repository that releases on merge, when a merged branch carries one.
 - One run record, `_local/_shipped/YYYY-MM-DD_<byline>.md`, in the format of `references/record-format.md`.
 - A closing report that opens in plain English, split into end-user value and technical value, and whose documents list follows step 9.
 
@@ -45,7 +45,7 @@ Read the latest version from `release.latest_version_tag` and never from `git de
 
 ### 2. Open the record
 
-If `record_dir_ignored` is false, ask before writing, and offer to add `_local/` to `.gitignore`. Create the record now, before any merge, with every section present and `release` set from the flag. Append each merge as it happens. A list held only in the conversation can be lost at compaction, and the record is what a later review of the merge rule reads.
+If `record_dir_ignored` is false, ask before writing, and offer to add `_local/` to `.gitignore`. Create the record now, before any merge, with every section present and `release` set from the flag, or to `on merge` when `release.on_merge` is true. Append each merge as it happens. A list held only in the conversation can be lost at compaction, and the record is what a later review of the merge rule reads.
 
 Take the branch order from their dependencies: a branch built on another ships after it.
 
@@ -59,6 +59,8 @@ Follow `references/documentation-standard.md`. This step comes before verificati
 - For a feature or a behaviour change, run the cold reader the standard describes, on Sonnet, and fix the gaps it reports. For a fix that changes no behaviour, record why it did not run.
 
 Commit the documentation to the branch and push it.
+
+**When `release.on_merge` is true**, the repository releases on merge and needs no flag, so decide here, for each branch, whether it releases. Bump for a change to what users run: a skill's `SKILL.md`, its scripts, its references, or `lib/`. Do not bump for internal material only: CI, internal documents, release plans or tests. You may hold a bump back to group several pull requests into one release; name every held-back bump in the report. When the branch releases, size the version with the table in step 7 against everything merged since `release.latest_version_tag`, and give the pull request a conventional title whose type matches that size (`fix` for a patch, `feat` for a minor, `!` for a breaking change), because the pull request check sizes the bump from the titles. Then set the version in every surface `.github/release-on-merge.json` lists, fill every `Unreleased` Release cell in `skills/*/HISTORY.md` with the new tag, add the CHANGELOG section, and, when the branch changes a skill's description or body, put a `Behaviour evals: N/M passed` line from a local `claude plugin eval . --no-publish` run in the pull request body. Commit and push these with the documentation.
 
 ### 4. Verify each branch
 
@@ -89,9 +91,11 @@ The one exception: with `--release`, a verdict whose only ask is the `release` c
 
 Append the row to the record's Merged table as soon as the merge lands: branch, pull request, commit, undo point.
 
-### 7. Release, only with `--release`
+### 7. Release
 
-Without the flag, create no version, tag or release. Write that the release was not approved in the record's Release section, and go to step 8.
+**When `release.on_merge` is true**, the version was decided in step 3 and merged in step 6. Push no tag and create no GitHub Release: the release workflow reruns the tests on the merged commit, then tags and publishes. Confirm that its run succeeded, and record the version, its `**Why:**` line and the run's result in the Release section, or that the bump was held back and why. Then go to step 8.
+
+**Otherwise, release only with `--release`.** Without the flag, create no version, tag or release. Write that the release was not approved in the record's Release section, and go to step 8.
 
 With the flag, decide the version yourself by reading what changed since `release.latest_version_tag`. Read the diff and the CHANGELOG, not only the commit prefixes.
 
@@ -143,7 +147,7 @@ Then report, in this order:
 2. What merged, each with its undo point.
 3. What stayed open, and why.
 4. What needs the maintainer's decision.
-5. The release: the version and why, or that none was approved.
+5. The release: the version and why, or that none was approved. In a repository that releases on merge, the version and the release workflow's result, or each held-back bump and why.
 6. **Documents updated.** One table per merged branch, with a row for each layer and columns for updated, already correct, and does not apply with the reason. Link each file, so it can be opened. Add the cold reader's result on one line.
 7. What is unverified, and the checker's result line.
 
@@ -154,7 +158,7 @@ List every merge in the session's final message: the repository, the pull reques
 - **The merge check decides, not confidence.** An agent feels sure whether or not a merge is safe, so a feeling never substitutes for `VERDICT: merge`.
 - **One pass.** Report and stop. Never start new work this run did not name.
 - **The flag covers one run.** `--release` approves this run's release and answers only the `release` check. Failing tests, conflicts, deleted files, outside authors and repositories off the solo list still stop a merge.
-- **No version without the flag.** A merge never creates a tag or a release on its own.
+- **No version without the flag, except where the repository releases on merge.** Elsewhere a merge never creates a tag or a release on its own. Where `release.on_merge` is true, the version travels in the pull request, and the release workflow, never this skill, creates the tag and the Release.
 - **Facts, not recall.** Repository state comes from the facts script, and the documents list is checked against the real commits.
 - **Ids carry handles.** Never write a bare reference id such as `D1` or `PR #88`; pair it with a short handle on first use.
 - **This skill never rewrites history.** No force-push, and no edit to the merge rule or its repository list to get a merge through.

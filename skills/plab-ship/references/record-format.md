@@ -11,13 +11,15 @@ The record is not a session log, so it does not live in `_local/_session-logs/`,
 type: ship-record
 date: 2026-11-05
 repo: owner/name
-release: approved          # or: not approved
+release: approved          # or: not approved, or: on merge
 version: v1.1.0            # or: none
 model: opus-5-5
 ---
 ```
 
 `version` may name a version only when `release` is `approved`. It stays `none` when the flag was passed and no release happened, and the Release section says why.
+
+`release: on merge` is for a repository that releases on merge, which the facts report as `release.on_merge`. There no flag approves the version: it travels in the branch's own pull request, and the repository's release workflow tags it. `version` names that version, with a `**Why:**` line in the Release section, or stays `none` when no branch bumped or a bump was held back, and the Release section then gives the reason on a `**Why:**` line.
 
 ## Sections
 
@@ -30,7 +32,7 @@ The level-2 sections are exactly these, in this order. A section with nothing to
 | `## Left Open` | Each branch that did not merge, why, and the next action |
 | `## Needs Your Decision` | Each decision a person must make, with its id, a short handle and its home document |
 | `## Documents` | One `### <branch>` block per merged branch, described below |
-| `## Release` | The version, with a `**Why:**` line giving the reason, the tag and the state of its workflows, and the steps only the maintainer can do. Without the flag, the words "Not approved for this run." |
+| `## Release` | The version, with a `**Why:**` line giving the reason, the tag and the state of its workflows, and the steps only the maintainer can do. Without the flag, the words "Not approved for this run." In a repository that releases on merge, the release workflow's result in place of the tag push, or a `**Why:**` line naming each held-back bump |
 | `## Cleanup` | Branches and worktrees removed, open items re-dated, and the final state of the tree |
 | `## Unverified` | What was not checked, every gap from the facts, and any proposed documentation map |
 
@@ -72,12 +74,12 @@ All twelve rows are required. `New surface` holds each token in backticks, or th
 | Rule | Fails when |
 |---|---|
 | R1 | The file is not `_local/_shipped/YYYY-MM-DD_<byline>.md` |
-| R2 | A frontmatter field is missing or wrong, or a version is recorded without approval |
+| R2 | A frontmatter field is missing or wrong, or a version is recorded without approval or `on merge` |
 | R3 | A section is missing, renamed or out of order |
 | R4 | A Merged row has no branch, commit hash or undo point |
 | R5 | A merged branch has no block, a cell is missing, a state is unknown, or a cell lacks its path or reason |
 | R6 | A block has no `**Cold reader:**` or `**New surface:**` line |
-| R7 | A version is not named in the Release section with a `**Why:**` line, or an unapproved release is not stated |
+| R7 | A version is not named in the Release section with a `**Why:**` line, an unapproved release is not stated, or an `on merge` record with no version gives no `**Why:**` line |
 | R8 | A file listed as `updated` did not change in that merge, a changed document is not listed, or a `correct` file does not exist |
 | R9 | A new-surface token appears in no Human-layer file named by the record |
 | R10 | A recorded version has no tag |

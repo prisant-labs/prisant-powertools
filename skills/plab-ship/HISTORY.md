@@ -2,8 +2,23 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.2.0 | 2026-12-12 | Unreleased | added | In a repository that releases on merge (`RELEASING.md` and `.github/release-on-merge.json`), the skill needs no flag, decides per branch whether to bump by a stated default rule, carries the version in the branch's own pull request, and pushes no tag. The facts report `release.on_merge`, and the record accepts `release: on merge`. Phase 5 of RL-01 (release on merge). |
 | 1.1.0 | 2026-11-15 | v0.14.1 | fixed | A pending decision blocks a branch only when the branch changes that decision's own entry. The facts report `decisions_in_diff` on each local branch and pull request, with `touched` true or false. |
 | 1.0.0 | 2026-11-06 | v0.13.0 | added | First version, specified by SH-01 (the ship skill). Documents, verifies, screens and merges finished branches in one pass, with an optional `--release` whose version the model decides, and writes a checked run record to `_local/_shipped/`. Manual invocation only. |
+
+## 1.2.0 - 2026-12-12
+
+**Added: a repository can release on merge.** Through 1.1.0, a version needed `--release`, and the skill then opened a separate `chore(release)` pull request and pushed the tag itself. Under RL-01 (release on merge), a repository that carries both `RELEASING.md` and `.github/release-on-merge.json` releases through its own workflow instead, which reruns the tests on the merged commit and then creates the tag and the GitHub Release together. Two components pushing tags would race, so in such a repository the skill pushes none.
+
+What changed in the skill:
+
+- `derive-ship-facts.py` reports `release.on_merge`, true only when both files exist, so a half-done opt-in keeps the manual path.
+- Step 3 now states the default bump rule, which RL-01's AC-15 requires: bump for a change to what users run (a skill's `SKILL.md`, its scripts, its references, or `lib/`), do not bump for internal material only (CI, internal documents, release plans or tests), and name every held-back bump in the report. When a branch releases, the bump, the CHANGELOG section, the filled `Unreleased` cells and the eval line travel in its own pull request, under a conventional title whose type matches the size, because the repository's pull request check sizes the bump from the titles.
+- Step 7 is titled "Release". In an opted-in repository it confirms the release workflow's run and records the result; elsewhere it is the `--release` path, unchanged.
+- The constraint "No version without the flag" carries the exception for an opted-in repository, so no sentence in the skill forbids what the pipeline does (AC-14).
+- `ship-check.py` accepts `release: on merge` in R2, and R7 requires a `**Why:**` line when such a record carries no version, so a held-back bump cannot be recorded without its reason. Both are proved by the self-test against the committed sample, with one mutation each.
+
+**What does not change.** A repository without both files behaves exactly as under 1.1.0. This repository does not opt in until RL-01's Phase 7, so the on-merge path is proved here by tests and fixtures only, not yet by a live run.
 
 ## 1.1.0 - 2026-11-15
 

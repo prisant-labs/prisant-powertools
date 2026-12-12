@@ -4,7 +4,7 @@ title: "Release on merge: a deterministic release pipeline driven by plab-ship"
 type: spec
 status: draft
 created: 2026-11-21
-updated: 2026-11-22
+updated: 2026-12-12
 linked-effort: "the maintainer's private release-on-merge proposal of 2026-11-13 and its decision walk of 2026-11-20 to 2026-11-21, which decided D1 to D7"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -19,8 +19,8 @@ priority: P1
 ## Task Summary
 
 **Status:** draft
-**Last updated:** 2026-11-21 by claude (Opus 5.5), when the implementation plan was written
-**Linked plan:** [implementation-plan.md](implementation-plan.md), eight phases, Phases 1 to 3 done
+**Last updated:** 2026-12-12 by claude (Opus 5.5), when Phases 4 and 5 were built
+**Linked plan:** [implementation-plan.md](implementation-plan.md), eight phases. Phase 1 merged in PR 100 (one test command) and Phases 2 and 3 in PR 101 (version surfaces and release checks), both on 2026-11-22. Phases 4 and 5 are built in the pull request that carries this update. Phases 6 to 8 wait on the maintainer
 **Open questions:** 0 (see Open Questions / Decisions)
 **Revisions:** 3 (see Revisions)
 
@@ -43,6 +43,8 @@ priority: P1
 - [ ] **AC-15** - `plab-ship`'s `SKILL.md` states the default bump rule
 - [ ] **AC-16** - `plab-ship`'s `SKILL.md` says it pushes no tag in an opted-in repository
 - [ ] **AC-17** - A pull request that bumps the version fails while any `HISTORY.md` row still reads `Unreleased`
+
+Where each criterion stands, 2026-12-12. AC-14 to AC-16 hold now: they are text in `AGENTS.md` and `plab-ship`'s `SKILL.md`, and `skills/plab-ship/scripts/test-ship-scripts.py` checks each. Their boxes stay unticked only because this spec's status is still `draft`, and `scripts/doc-lifecycle-check.py` (invariant 9) fails a draft spec with a ticked criterion; moving the spec to `committed` is the maintainer's call, since it carries `requires-human-review`. AC-1 to AC-6 and AC-17 are built in `scripts/release-check.py` and `scripts/version-parity-check.py`, and AC-7 to AC-12 in `scripts/release-on-merge.py`; each script's self-test proves its rules against fixtures. They stay unticked until this repository opts in (Phase 7) and a release runs through the pipeline (Phase 8), because a fixture cannot prove the workflow GitHub runs. AC-13 waits on `RELEASING.md`, which Phase 7 adds.
 
 ### Currently In Progress
 
