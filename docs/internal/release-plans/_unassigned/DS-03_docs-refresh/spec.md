@@ -25,7 +25,7 @@ priority: P2
 **Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-2, AC-3 and AC-10 tightened so that examples and dated history are not reported as stale (CODEX-FIXES, approved 2026-12-12)
 **Linked plan:** not yet planned
 **Open questions:** 2 (D1 and D2, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 3
+**Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
 
@@ -147,6 +147,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | revised | D1 gains option D and its recommendation moves from A to D; D2's recommendation adds a re-check of each target before applying. Both follow the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Four acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F7 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and `[model-inference]` is added where the rule is this spec's own reading. **AC-1 old text:** "Given a document that cites `skills/plab-x/missing.md`, which does not exist, the refresh reports that file and line with the finding \"path does not exist\"." **AC-2 old text:** "Given a document that cites `--no-such-flag` for a skill whose scripts and `argument-hint` define no such flag, or names a `plab-` skill with no `skills/<name>/` folder, the refresh reports it." **AC-3 old text:** "Given a document stating \"Fifteen general-purpose agent skills\" in a repository with sixteen `skills/*/SKILL.md` files, the refresh reports the count, the stated number and the real number." Reason for all three: a literal matcher would report this spec's own deliberately missing path, invalid flag and sample count, and would propose replacing a past release's count with today's. **AC-10 old text:** "The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, and removing any one rule makes its canary fail." Reason: a canary with no valid lookalike cannot show that the checker leaves examples and history alone. No criterion was added, so `ac-count` stays 10 |
+| 2026-12-12 | claude (Opus 5.5) | added | D2 gains option D (apply high-confidence fixes by an objective rule, and ask about the rest), and D3 (where else the script checks run) is added, from the maintainer's answers and questions in the walk of 2026-12-12. No criterion changed |
 
 ## Sources & Evidence
 
@@ -167,6 +168,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 |----|-------|------------|--------|---------|
 | D1 | Default scope of a refresh | (none) | Open | (none) |
 | D2 | Report only, or apply fixes | (none) | Open | (none) |
+| D3 | Where else the refresh mode's script checks run | (none) | Open | (none) |
 
 ### D1: Default scope of a refresh (Open)
 
@@ -209,10 +211,39 @@ The refresh finds a version number in a document that disagrees with `library.js
 * **Option A:** report with a proposed patch per finding; apply the accepted ones in one batch on a yes, on one branch.
 * **Option B:** report only; the maintainer or DS-02 makes the changes.
 * **Option C:** apply mechanical fixes automatically and report the judged ones.
+* **Option D (added 2026-12-12):** apply a fix without asking only when all three conditions hold: a script check found the problem, not the judge; the replacement text is computed from the repository, such as a count, a path, a flag name, or a legend copied from its generator; and the target line still matches the text the report quoted. Those fixes land on one branch other than the default branch and are listed in the report. Every other finding is asked, each with a suggested patch and its confidence. The rule "no fix the maintainer did not see" becomes "no fix the report does not list", and the branch is the rollback.
 
 **Challenged 2026-11-25.** The Codex adversarial review (F2 in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`) says a yes is not tied to the patch it approved. A target paragraph can change between the report and the yes, and `git status --porcelain` cannot see a new edit to a file that was already modified.
 
 **Recommendation.** Option A, with one addition from 2026-11-25. Before applying, the run re-reads each target line and compares it with the text the report quoted. Any fix whose target changed is held and asked again. The branch is the rollback.
+
+---
+
+> **Maintainer decision:** _(pending)_
+>
+> * **Status:** Open
+> * **Choice:** (none)
+> * **Reasoning:** (none)
+> * **Decided by / date:** (none)
+
+### D3: Where else the refresh mode's script checks run (Open)
+
+**Summary.** The mechanical checks cost no model tokens, so they could run outside the skill as well: in `plab-ship`, in `plab-wrap-session`, and in CI.
+
+**Context.** The maintainer asked on 2026-12-12 whether ship or wrap should involve the docs skill. A manual-only skill cannot be invoked by the model, so another skill cannot call it through the Skill tool, but it can run the skill's script directly, as `plab-ship` already runs the merge check. `plab-ship`'s documentation step and `plab-wrap-session`'s hygiene sweep both look for drift today, by reading. A check that blocks too early costs trust: this repository's first mechanized path-citation check reported every markdown inline link as broken, and `plab-audit` still forbids running it.
+
+**Desired outcome.** Drift is found when a branch ships or a session ends, without anyone remembering to run a refresh, and no check blocks work before its false-alarm rate is known.
+
+**Options / approaches.**
+
+* **Option A:** only inside the refresh mode.
+* **Option B:** also in `plab-ship`'s documentation step and `plab-wrap-session`'s hygiene sweep, each calling the script directly.
+* **Option C:** option B, plus a Gate step that runs the script on every pull request and reports without blocking.
+* **Option D:** option B, plus a Gate step that blocks a pull request on any finding.
+
+In every option, the script is read-only when ship, wrap or CI runs it. Fixes are applied only inside a refresh run, on a branch other than the default branch, under D2.
+
+**Recommendation.** Option C. Run it everywhere it is free, and let a few weeks of reports show the false-alarm rate before the Gate step blocks. Confidence medium.
 
 ---
 

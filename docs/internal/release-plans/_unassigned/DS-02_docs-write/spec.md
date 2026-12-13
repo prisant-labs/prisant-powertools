@@ -25,7 +25,7 @@ priority: P2
 **Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-5 and AC-8 tightened from the Codex review (CODEX-FIXES, approved 2026-12-12)
 **Linked plan:** not yet planned
 **Open questions:** 3 (D1 to D3, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 3
+**Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
 
@@ -150,6 +150,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | added | D3 (how an expansion that needs a second page is handled), from the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review findings F1 and F3 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). The source citations are unchanged, and AC-5 gains `[model-inference]` because the rule that a push, merge, tag or publish is never run is this spec's reading of the standard. **AC-1 old text:** "A run given `--gap gap-NN` writes the page that gap names; a run given an explicit cell, kind and path writes that page; a run given neither, or a gap id absent from the newest plan, writes nothing and says which input is missing." Reason: a bare id resolved against the newest plan can name a different page than the one the maintainer picked, because DS-01 AC-5 only keeps ids unique within one plan. **AC-5 old text:** "Every fenced command in the page is followed by output the run captured from executing it, or by a line saying it was not run and why, such as that it changes something outside a throwaway folder." Reason: captured output with no exit status or expected result passes when the command failed, and the old wording did not say which commands are never run. **AC-8 old text:** "For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions, and the run's report lists every question the reader could not answer, each marked fixed on the branch or recorded as unfixed with a reason." Reason: the standard's cold reader also follows the quick start and reports each step that did not behave as written, which the old text left out. No criterion was added, so `ac-count` stays 10 |
+| 2026-12-12 | claude (Opus 5.5) | added | D1 gains option D (commit automatically behind a personal-data screen), and D3 gains options E and F (any number of pages of one request, and a sweep after writing), from the maintainer's answers in the walk of 2026-12-12. No criterion changed |
 
 ## Sources & Evidence
 
@@ -185,6 +186,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 * **Option A:** write to the working tree on a branch, and commit only on the maintainer's yes. Never push or open a pull request.
 * **Option B:** commit each page on the branch automatically, with a conventional message; never push.
 * **Option C:** commit, push and open a pull request, leaving the merge to `plab-ship`.
+* **Option D (added 2026-12-12):** option B, plus a screen before each commit. The screen holds a page that carries a credential, which `plab-ship`'s `scripts/screen-branch.py` already detects, a `_local/` path, an email address, or a home-folder path such as `C:\Users\<name>`. A held page stays uncommitted, any link to it is held with it, and the report says why.
 
 **Recommendation.** Option A for the first version. It matches how the maintainer reviews today, and option B is a small change once the pages prove trustworthy.
 
@@ -235,6 +237,8 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 * **Option A:** a split is one run that may change exactly two pages, the expanded page and the page of the other kind, plus their links. The report names both pages.
 * **Option B:** a split is two runs. The first run writes its own kind and records the other kind as a follow-up gap.
 * **Option C:** the run refuses a request that carries two kinds, and says how to split it.
+* **Option E (added 2026-12-12):** a run changes as many pages as its one request needs, each page of one kind. Above five pages, the run stops and proposes a split. The report names every page. (The letters E and F match the walk of 2026-12-12, which did not use D.)
+* **Option F (added 2026-12-12):** option E, made exact, plus a sweep after writing. A run still has one target, as AC-1 says, and extra pages come only from splitting that request's content by kind, never from other gaps. Before writing anything, the run lists every page it will create or change, with each page's kind; above five, it stops before the first write, so a set is never half written. After writing, the run compares the refresh mode's script checks before and after, and reports only the findings it introduced: links or anchors to headings it moved or renamed, counts and paths that changed, and index pages the documentation map names that may need an entry. Those pages are offered as a follow-up batch and are never edited by the write run. Disagreement in meaning between two pages stays with the refresh mode's judge.
 
 **Recommendation.** Option A. The two pages belong to one request and are reviewed together, and the checker still holds each page to one kind.
 
