@@ -44,7 +44,7 @@ Install via the prisant-labs marketplace:
 
 ### Prerequisites
 
-- A Chromium-based browser (Google Chrome, Chromium, or Microsoft Edge) for PDF rendering. Without one, the skill still produces the three text/HTML artifacts and emits an install hint for the PDF step.
+- A Chromium-based browser (Google Chrome or Chromium) for PDF rendering. Without one, the skill still produces the three text/HTML artifacts and emits an install hint for the PDF step.
 - Optional: `pdfinfo` (poppler-utils) for page-count enforcement.
 
 ---
@@ -117,7 +117,7 @@ One or two page operator card with:
 
 ### Quick-Reference PDF
 
-Rendered locally via `scripts/render-pdf.sh` using headless Chrome / Chromium / Edge. One or two pages, never three or more (gate G-8). As of v2.0.0 a small, dense topic that legitimately fits a single page is accepted; page 2 is no longer forced. If content would overflow, the renderer steps the template's `--fit-scale` down (1.00 to 0.85) until it fits, and fails only if it still overflows at the minimum scale. **Zero LLM tokens** are spent on rendering; the script invokes a local browser binary.
+Rendered locally via `scripts/render-pdf.sh` using headless Chrome / Chromium. One or two pages, never three or more (gate G-8). As of v2.0.0 a small, dense topic that legitimately fits a single page is accepted; page 2 is no longer forced. If content would overflow, the renderer steps the template's `--fit-scale` down (1.00 to 0.85) until it fits, and fails only if it still overflows at the minimum scale. **Zero LLM tokens** are spent on rendering; the script invokes a local browser binary.
 
 ---
 

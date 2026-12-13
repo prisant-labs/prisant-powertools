@@ -116,6 +116,19 @@ def render_cases(bash: str, root: Path, shims: Path) -> None:
     check("PDF written, browser exit 1: reported as a note", "exited 1 but wrote a PDF" in r.stderr, r.stderr.strip()[-160:])
 
 
+def no_edge_cases() -> None:
+    # Installed Microsoft Edge can sign a fresh headless profile in to the Windows
+    # user's Microsoft account and sync their browser data into it, so neither script
+    # may list an Edge binary as a browser to run. The check is on the candidate list
+    # itself, because a browser on the test machine's PATH could mask a behavioural test.
+    for script in (RENDER, HERE / "check-toolchain.sh"):
+        text = script.read_text(encoding="utf-8")
+        candidates = [ln for ln in text.splitlines() if ln.strip().startswith('"')]
+        edge = [ln.strip() for ln in candidates if "edge" in ln.lower()]
+        check(f"{script.name}: no Edge binary among the browser candidates", not edge, "; ".join(edge))
+        check(f"{script.name}: still lists Chrome and Chromium", any("chrome" in ln.lower() for ln in candidates) and any("chromium" in ln.lower() for ln in candidates))
+
+
 def regression_cases(bash: str, root: Path, shims: Path) -> None:
     # No baseline bundle present: nothing is verified, so the run must not exit 0.
     empty = root / "no-baselines"
@@ -182,6 +195,7 @@ def main() -> int:
         shims = make_shims(root)
         render_cases(bash, root, shims)
         regression_cases(bash, root, shims)
+        no_edge_cases()
         if not manifest_cases(root):
             return 2
     failed = [r for r in results if not r[1]]

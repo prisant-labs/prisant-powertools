@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`plab-guide` no longer renders PDFs with installed Microsoft Edge.** `render-pdf.sh` and `check-toolchain.sh` now look for Google Chrome or Chromium only, and the "no browser found" message names only those two. On Windows, installed Edge can sign a fresh headless profile in to the Windows user's Microsoft account and sync their browser data into it, so the scripts avoid it. The fixture test now fails if an Edge binary reappears in either script's browser list, and the skill's docs list Chrome and Chromium only.
+
 ## [0.17.0] - 2026-12-12
 
 A minor release. `/plab-ship` 1.2.0 can now release through a repository that releases on merge: where `RELEASING.md` and `.github/release-on-merge.json` both exist, it decides per branch whether to bump the version and leaves the tag and the GitHub Release to the workflow. This repository has not opted in yet, so `/plab-ship --release` works here exactly as before. The release decision itself is now a tested script, `scripts/release-on-merge.py`, which the planned release workflow will call. Existing use keeps working; no skill other than `plab-ship` changed.

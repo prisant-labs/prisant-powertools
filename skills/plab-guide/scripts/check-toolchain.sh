@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # check-toolchain.sh
-# Detect a Chromium-based browser without rendering anything.
+# Detect Google Chrome or Chromium without rendering anything. Installed Microsoft
+# Edge is not detected on purpose: a fresh headless Edge profile can be signed in
+# to the Windows user's Microsoft account and sync their browser data into it.
 # Used by plab-guide Phase 1 (intake) to surface a missing-browser
 # warning early without blocking the run.
 #
@@ -17,16 +19,12 @@ detect_browser() {
   local candidates=(
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     "/Applications/Chromium.app/Contents/MacOS/Chromium"
-    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
     "google-chrome"
     "google-chrome-stable"
     "chromium"
     "chromium-browser"
-    "microsoft-edge"
-    "microsoft-edge-stable"
     "/c/Program Files/Google/Chrome/Application/chrome.exe"
     "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe"
-    "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
   )
   local c
   for c in "${candidates[@]}"; do
@@ -44,11 +42,10 @@ detect_browser() {
 
 BROWSER="$(detect_browser || true)"
 if [[ -z "$BROWSER" ]]; then
-  echo "error: no Chrome / Chromium / Edge binary found" >&2
+  echo "error: no Chrome / Chromium binary found" >&2
   echo "install one of:" >&2
   echo "  - Google Chrome:  https://www.google.com/chrome/" >&2
   echo "  - Chromium:       your package manager (apt/brew/choco)" >&2
-  echo "  - Microsoft Edge: https://www.microsoft.com/edge" >&2
   echo "" >&2
   echo "without a browser, the skill still produces:" >&2
   echo "  - <slug>_guide-standard.md" >&2

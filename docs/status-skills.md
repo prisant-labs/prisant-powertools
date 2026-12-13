@@ -91,7 +91,7 @@ Generates a paired guide bundle from a topic, tool name, or GitHub URL.
 | Output | `_output/plab-guide/`, overridable with `--out` |
 | Artifacts | Standard Markdown, ADHD Markdown, quick-reference HTML, and a 1-2 page PDF |
 | Scripts | 9, including `check-toolchain.sh`, `render-pdf.sh`, `validate-manifest.py`, `regression-test.sh` and the fixture test `test-guide-scripts.py` |
-| Setup required | **A Chromium-based browser** (Chrome, Chromium, or Edge) for PDF rendering. `check-toolchain.sh` detects it during intake and warns without blocking |
+| Setup required | **A Chromium-based browser** (Chrome or Chromium) for PDF rendering. `check-toolchain.sh` detects it during intake and warns without blocking |
 | References | 9 files, 1 asset |
 | Shared deps | `lib/render-mermaid.py` and `references/diagrams.md` at plugin root |
 
