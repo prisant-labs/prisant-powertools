@@ -178,15 +178,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | How the three docs modes are packaged | (none) | Open | (none) |
-| D2 | Manual-only or auto-discoverable | (none) | Open | (none) |
-| D3 | Which page kinds beyond Diátaxis's four | (none) | Open | (none) |
-| D4 | How gaps are ranked | (none) | Open | (none) |
-| D5 | What AC-10's "releases folder" requires | (none) | Open | (none) |
+| D1 | How the three docs modes are packaged | Option A | Decided | 2026-12-12 |
+| D2 | Manual-only or auto-discoverable | Option A, provisional | Provisional | 2026-12-12 |
+| D3 | Which page kinds beyond Diátaxis's four | Option A, provisional | Provisional | 2026-12-12 |
+| D4 | How gaps are ranked | Option A, provisional | Provisional | 2026-12-12 |
+| D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
 | D6 | Whether documentation changes get their own changelog | (none) | Open | (none) |
 | D7 | How agent-facing documents are tested | (none) | Open | (none) |
 
-### D1: How the three docs modes are packaged (Open)
+### D1: How the three docs modes are packaged (Decided)
 
 **Summary.** Plan, write and refresh can be one skill with three modes, three skills, or the plan can live inside `plab-audit`.
 
@@ -207,14 +207,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a", after an earlier "I don't like the idea of planning going into audit, but I am open to your recommendations", which ruled out option C. The lens-only pilot the Codex review asked for ran on 2026-12-12 against this repository. It found drift between documents (stale counts and legends, flags missing from skill pages, dead citations, and the size of `AGENTS.md`), all of which a script can own. It did not find the three missing documents AC-10 names, because the lens has no model of the twelve cells; only a plan can find an absence. That also answers the review's F8: the refresh mode's script owns each mechanical check, and the lens keeps its judgment questions.
+> * **Follow-up:** Write an implementation plan for one manual-only skill, `plab-docs`, with `--plan`, `--write` and `--refresh`. In the same change, `skills/plab-audit/references/lenses/docs.md` names the refresh mode's script as the owner of each mechanical check. Tracked in this spec until the plan exists.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D2: Manual-only or auto-discoverable (Open)
+### D2: Manual-only or auto-discoverable (Provisional)
 
 **Summary.** Whether the docs skill fires on its own or only when invoked by name.
 
@@ -231,14 +232,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a, but depending on how it is implemented, it should likely be involved by ship or wrap?", given in a first round of answers the maintainer called preliminary, and not restated in the second round. A manual-only skill cannot be invoked by the model, so ship and wrap cannot call it as a skill, but they can run its script; DS-03 D3 decides where.
+> * **Follow-up:** Carry `disable-model-invocation: true` and `policy.allow_implicit_invocation: false`, which `scripts/codex-invocation-check.py` checks together, and confirm the choice when the implementation plan is reviewed.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D3: Which page kinds beyond Diátaxis's four (Open)
+### D3: Which page kinds beyond Diátaxis's four (Provisional)
 
 **Summary.** Diátaxis names four kinds for human documents; the technical and agentic layers need others.
 
@@ -256,14 +258,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a", given in a first round of answers the maintainer called preliminary, and not restated in the second round.
+> * **Follow-up:** The plan mode classifies with the four Diátaxis kinds plus changelog, decision record, agent instructions and skill reference. Confirm when the implementation plan is reviewed.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D4: How gaps are ranked (Open)
+### D4: How gaps are ranked (Provisional)
 
 **Summary.** The order in which the plan lists gaps decides what gets written first.
 
@@ -281,14 +284,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a", given in a first round of answers the maintainer called preliminary, and not restated in the second round.
+> * **Follow-up:** The plan states its depth-then-evidence rule in its own output, as Requirement 7 asks. Confirm when the implementation plan is reviewed.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D5: What AC-10's "releases folder" requires (Open)
+### D5: What AC-10's "releases folder" requires (Decided)
 
 **Summary.** AC-10 expects the first run to report a missing releases folder. The standard asks for a release index, which this repository may already have.
 
@@ -306,12 +310,13 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option C
+> * **Reasoning:** In the maintainer's words: "c", after asking for the option in plain English. The first run's test stops asking for a `docs/releases` folder and asks whether a reader can find what each version changed without leaving the repository. `CHANGELOG.md` has one section per version, so the first run will probably report that need as met.
+> * **Follow-up:** Reword AC-10 to name the reader need instead of the folder, in the spec revision that accompanies the implementation plan.
+> * **Decided by / date:** jprisant / 2026-12-12
 
 ### D6: Whether documentation changes get their own changelog (Open)
 

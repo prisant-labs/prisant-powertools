@@ -166,11 +166,11 @@ The refresh finds a version number in a document that disagrees with `library.js
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | Default scope of a refresh | (none) | Open | (none) |
-| D2 | Report only, or apply fixes | (none) | Open | (none) |
-| D3 | Where else the refresh mode's script checks run | (none) | Open | (none) |
+| D1 | Default scope of a refresh | Option D | Decided | 2026-12-12 |
+| D2 | Report only, or apply fixes | Option D | Decided | 2026-12-12 |
+| D3 | Where else the refresh mode's script checks run | Option C | Decided | 2026-12-12 |
 
-### D1: Default scope of a refresh (Open)
+### D1: Default scope of a refresh (Decided)
 
 **Summary.** A refresh can cover what changed since the last release, or every document every time.
 
@@ -191,14 +191,15 @@ The refresh finds a version number in a document that disagrees with `library.js
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option D
+> * **Reasoning:** In the maintainer's words, first "d, just to confirm this builds a deterministic script/ ci to decrease unnecessary token spend... That's the approach, right?", then "ok" once the answer confirmed that the mechanical checks run as a script with no model, and that running them in CI is a separate choice, D3.
+> * **Follow-up:** Rewrite AC-8 for option D's two scopes, the mechanical checks on every document and the judge on documents changed since the tag, in the spec revision that accompanies the implementation plan.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D2: Report only, or apply fixes (Open)
+### D2: Report only, or apply fixes (Decided)
 
 **Summary.** The refresh can stop at a report, or apply the fixes the maintainer accepts.
 
@@ -219,14 +220,15 @@ The refresh finds a version number in a document that disagrees with `library.js
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option D
+> * **Reasoning:** In the maintainer's words, first "a, but can there by a fairly objective rulingb to fix high confidence issues and ask for direction on medium and low confidence rulings (with suggestions)?", then "d". The maintainer also asked whether documentation changes need their own changelog; that question is DS-01 D6.
+> * **Follow-up:** Rewrite AC-9 and Requirement 7, "nothing changes without a yes", for option D, in the spec revision that accompanies the implementation plan.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D3: Where else the refresh mode's script checks run (Open)
+### D3: Where else the refresh mode's script checks run (Decided)
 
 **Summary.** The mechanical checks cost no model tokens, so they could run outside the skill as well: in `plab-ship`, in `plab-wrap-session`, and in CI.
 
@@ -247,9 +249,10 @@ In every option, the script is read-only when ship, wrap or CI runs it. Fixes ar
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option C
+> * **Reasoning:** In the maintainer's words: "c".
+> * **Follow-up:** Add a Gate step that runs the script and reports without blocking, and add it to `scripts/run-tests.py` in the same change so that `--check-gate` stays in step. Call the script from `plab-ship`'s documentation step and `plab-wrap-session`'s hygiene sweep, each with its version bump and `HISTORY.md` entry. Revisit blocking once a few weeks of reports show the false-alarm rate.
+> * **Decided by / date:** jprisant / 2026-12-12

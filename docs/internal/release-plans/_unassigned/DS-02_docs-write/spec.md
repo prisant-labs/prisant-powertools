@@ -169,11 +169,11 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | Whether the write mode commits | (none) | Open | (none) |
-| D2 | Which pages get the cold reader | (none) | Open | (none) |
-| D3 | How an expansion that needs a second page is handled | (none) | Open | (none) |
+| D1 | Whether the write mode commits | Option D | Decided | 2026-12-12 |
+| D2 | Which pages get the cold reader | Option B | Decided | 2026-12-12 |
+| D3 | How an expansion that needs a second page is handled | Option F | Decided | 2026-12-12 |
 
-### D1: Whether the write mode commits (Open)
+### D1: Whether the write mode commits (Decided)
 
 **Summary.** The mode can leave its page in the working tree, commit it, or open a pull request.
 
@@ -192,14 +192,15 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option D
+> * **Reasoning:** In the maintainer's words, first "b, but it should be conscious of pii", then "b+" for the option that adds the screen. `plab-ship`'s screen catches credentials and tracked `_local/` files but not personal data, which a page written from session context can carry.
+> * **Follow-up:** Build the screen by reusing `plab-ship`'s `scripts/screen-branch.py` and adding email addresses and home-folder paths. Rewrite AC-9 for automatic commits behind the screen, in the spec revision that accompanies the implementation plan.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D2: Which pages get the cold reader (Open)
+### D2: Which pages get the cold reader (Decided)
 
 **Summary.** The cold reader costs one Sonnet agent per page; it could run on every human page or only some.
 
@@ -217,14 +218,15 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option B
+> * **Reasoning:** In the maintainer's words: "b, I love this. Make sure there is great documentation about this".
+> * **Follow-up:** Write an explanation page on the cold reader with the skill's first release: what it is, which pages get it and why, what it costs, and how to read its report. Link it from `skills/plab-ship/references/documentation-standard.md` rather than repeating the standard.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D3: How an expansion that needs a second page is handled (Open)
+### D3: How an expansion that needs a second page is handled (Decided)
 
 **Summary.** AC-2 allows one changed page plus one link, but AC-3 sends content of another kind to a separate page, which makes two changed pages.
 
@@ -244,9 +246,10 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option F
+> * **Reasoning:** In the maintainer's words, first "a, but why only 2 pages? What if more are needed? What about related pages that might need to be updated?", then "f use advisor to further solidify this". Option F as written carries that review's refinements: one target per run, the full page list before the first write, a sweep that reports only what the run introduced, and no edit to a related page by the write run. A related page the sweep reports is fixed by a refresh run, under DS-03 D2, so the two modes never disagree about what may change without asking.
+> * **Follow-up:** Rewrite AC-2 and AC-3 for a run of up to five pages, in the spec revision that accompanies the implementation plan. The write mode now depends on the refresh mode's check script, so build that script before the write mode, which reverses the order these specs were written in.
+> * **Decided by / date:** jprisant / 2026-12-12
