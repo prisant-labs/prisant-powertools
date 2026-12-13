@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # render-pdf.sh (plab-guide v2.0.0)
-# Render <input.html> -> <output.pdf> via local headless Chrome / Chromium / Edge.
+# Render <input.html> -> <output.pdf> via local headless Chrome / Chromium.
 # No LLM tokens used.
+#
+# Installed Microsoft Edge is deliberately not used. On Windows, a fresh headless
+# Edge profile can be signed in to the Windows user's Microsoft account, which
+# syncs that user's browser data (passwords, history, extensions) into the new
+# profile. Chrome and Chromium do not do this.
 #
 # v2.0.0 changes (natural-flow template + auto-fit):
 #   - The PDF may be 1 OR 2 pages. A dense small topic legitimately fits 1 page;
@@ -20,7 +25,7 @@
 # Exit codes:
 #   0 - success (1 or 2 pages, density floor met)
 #   1 - bad arguments / input missing
-#   2 - no Chrome / Chromium / Edge binary found
+#   2 - no Chrome / Chromium binary found
 #   3 - content overflows 2 pages even at the minimum fit-scale (genuinely too much)
 #   4 - one or more pages below the ink-density floor (G-8)
 #   5 - the browser produced no PDF at the output path
@@ -47,18 +52,14 @@ detect_browser() {
     # macOS
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     "/Applications/Chromium.app/Contents/MacOS/Chromium"
-    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
     # Linux (PATH)
     "google-chrome"
     "google-chrome-stable"
     "chromium"
     "chromium-browser"
-    "microsoft-edge"
-    "microsoft-edge-stable"
     # Windows (Git Bash / WSL absolute paths)
     "/c/Program Files/Google/Chrome/Application/chrome.exe"
     "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe"
-    "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
   )
   local c
   for c in "${candidates[@]}"; do
@@ -76,11 +77,10 @@ detect_browser() {
 
 BROWSER="$(detect_browser || true)"
 if [[ -z "$BROWSER" ]]; then
-  echo "error: no Chrome / Chromium / Edge binary found" >&2
+  echo "error: no Chrome / Chromium binary found" >&2
   echo "install one of:" >&2
   echo "  - Google Chrome:    https://www.google.com/chrome/" >&2
   echo "  - Chromium:         your package manager (apt/brew/choco)" >&2
-  echo "  - Microsoft Edge:   https://www.microsoft.com/edge" >&2
   exit 2
 fi
 

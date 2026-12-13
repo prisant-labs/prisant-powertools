@@ -32,7 +32,7 @@ Four artifacts in a dated output directory (default `_output/plab-guide/<slug>-<
 | `<slug>_guide-standard.md` | 12-section explanatory guide (technical reference style) |
 | `<slug>_guide-adhd.md` | Same content with ADHD-optimized scaffolding (numbered headings, [TL;DR]/[BOTTOM LINE], emoji callouts, clickable QUICK NAV) |
 | `<slug>_quick-reference.html` | 1-2 page operator card (HTML+CSS, 6-column grid, semantic backgrounds; natural-flow layout, auto-fit to 1 or 2 dense pages) |
-| `<slug>_quick-reference.pdf` | Rendered locally via headless Chrome / Chromium / Edge |
+| `<slug>_quick-reference.pdf` | Rendered locally via headless Chrome / Chromium |
 
 Plus `MANIFEST.yaml` (machine-readable manifest) and `_work/` (intermediate artifacts: intake, research, outline). Diagrammed bundles (built with `--diagram`) also include one or more `<slug>_diagram-N.svg` files - auxiliary artifacts that the quick-reference HTML references via `<img>` (see Phase 6.5).
 
@@ -81,7 +81,7 @@ Three templates in `assets/templates/`. **Treat as locked**; any change is a bre
 
 | Script | Purpose | When |
 |--------|---------|------|
-| `scripts/check-toolchain.sh` | Detect Chrome / Chromium / Edge / pdfinfo / mmdc; print install hints | Phase 1 |
+| `scripts/check-toolchain.sh` | Detect Chrome / Chromium / pdfinfo / mmdc; print install hints | Phase 1 |
 | `scripts/render-pdf.sh` | HTML to PDF via headless browser; auto-fits overflow via `--fit-scale` and enforces G-8 (1-2 page count + per-page ink ratio) | Phase 7 |
 | `scripts/measure-pdf-density.py` | Pixel-based ink-ratio measurement per page (called by render-pdf.sh) | Phase 7 (G-8 floor) |
 | `scripts/measure-html-body-chars.py` | Visible-body-char count check (called by render-pdf.sh before Chrome runs); advisory as of v2.0.0, warns only | Phase 7 (G-19 advisory) |

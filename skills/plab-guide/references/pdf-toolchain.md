@@ -20,9 +20,10 @@ In detection order (first match wins):
 |---------|-------|--------------|--------------------------|
 | Google Chrome | `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` | `google-chrome`, `google-chrome-stable` | `/c/Program Files/Google/Chrome/Application/chrome.exe` |
 | Chromium | `/Applications/Chromium.app/Contents/MacOS/Chromium` | `chromium`, `chromium-browser` | (typically not pre-installed) |
-| Microsoft Edge | `/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge` | `microsoft-edge`, `microsoft-edge-stable` | `/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe` |
 
-All three accept `--headless=new --print-to-pdf=...` and produce identical-quality PDFs from the same HTML.
+Both accept `--headless=new --print-to-pdf=...` and produce identical-quality PDFs from the same HTML.
+
+Installed Microsoft Edge is deliberately not supported. On Windows, a fresh headless Edge profile can be signed in to the Windows user's Microsoft account, which syncs that user's browser data (passwords, history, extensions) into the new profile. Chrome and Chromium do not do this.
 
 ## Install hints
 
@@ -34,9 +35,6 @@ brew install --cask google-chrome
 
 # Chromium (open-source, no Google account)
 brew install --cask chromium
-
-# Microsoft Edge
-brew install --cask microsoft-edge
 ```
 
 ### Linux (Debian/Ubuntu)
@@ -61,11 +59,9 @@ sudo dnf install -y chromium
 ```powershell
 # via winget
 winget install Google.Chrome
-winget install Microsoft.Edge
 
 # or download from
 # https://www.google.com/chrome/
-# https://www.microsoft.com/edge
 ```
 
 ### WSL
@@ -98,9 +94,9 @@ Flag explanations:
 
 ## Troubleshooting
 
-### "no Chrome / Chromium / Edge binary found"
+### "no Chrome / Chromium binary found"
 
-Run `scripts/check-toolchain.sh` to see the exact paths searched. Install one of the three browsers above. The skill auto-detects after install.
+Run `scripts/check-toolchain.sh` to see the exact paths searched. Install one of the two browsers above. The skill auto-detects after install.
 
 ### "the browser exited N and produced no PDF" (exit 5)
 
@@ -121,7 +117,7 @@ The two locked references (`superpowers`, `memsearch`) converged at `padding: 5p
 
 - Verify the HTML opens correctly in a normal browser. If the browser shows the same glitches, fix them in the HTML before re-rendering.
 - Check that `--no-pdf-header-footer` is in the command. Without it, Chrome adds page headers that can compress content.
-- Try a different browser (Chrome -> Edge or vice versa). They use the same engine but bundle different defaults.
+- Try the other supported browser (Chrome -> Chromium or vice versa). They use the same engine but bundle different defaults.
 
 ### PDF has wrong fonts
 
