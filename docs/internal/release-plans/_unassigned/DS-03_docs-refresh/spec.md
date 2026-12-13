@@ -22,9 +22,9 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-2, AC-3 and AC-10 tightened so that examples and dated history are not reported as stale (CODEX-FIXES, approved 2026-12-12)
+**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded, and D3 added and decided
 **Linked plan:** not yet planned
-**Open questions:** 2 (D1 and D2, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
+**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-12 as one skill, `plab-docs`
 **Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
@@ -42,7 +42,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. The spec was written on 2026-11-24. It waits on DS-01's decisions; it is the last of the three modes in the recommended order.
+None. D1 to D3 were decided on 2026-12-12. This spec's check script is now needed first, because the write mode's sweep (DS-02 D3), `plab-ship`, `plab-wrap-session` and the Gate (D3) all run it. Its spec revision rewrites AC-8, AC-9 and Requirement 7.
 
 ---
 

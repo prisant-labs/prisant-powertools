@@ -21,9 +21,9 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-2, AC-3 and AC-4 tightened so that "present" needs proof (CODEX-FIXES, approved 2026-12-12)
+**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded, and D6 and D7 added
 **Linked plan:** not yet planned
-**Open questions:** 5 (D1 to D5, see Open Questions / Decisions)
+**Open questions:** 2 (D6 and D7, see Open Questions / Decisions). D2, D3 and D4 are provisional
 **Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
@@ -41,7 +41,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. The spec was written on 2026-11-24. The next steps are the maintainer's answers to D1 to D4, then an implementation plan.
+None. D1 to D5 were answered on 2026-12-12, D2 to D4 provisionally. The next steps are the maintainer's answers to D6 and D7, then an implementation plan for `plab-docs`, whose spec revision rewrites AC-10 under D5.
 
 ---
 

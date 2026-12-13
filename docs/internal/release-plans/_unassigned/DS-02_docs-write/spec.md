@@ -22,9 +22,9 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-5 and AC-8 tightened from the Codex review (CODEX-FIXES, approved 2026-12-12)
+**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded
 **Linked plan:** not yet planned
-**Open questions:** 3 (D1 to D3, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
+**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-12 as one skill, `plab-docs`
 **Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
@@ -42,7 +42,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. The spec was written on 2026-11-24. It waits on DS-01's decisions, then on the first docs plan run, whose gaps decide which page kinds this mode must handle first.
+None. D1 to D3 were decided on 2026-12-12. The write mode now depends on the refresh mode's check script (D3), so it is built after that script, and its spec revision rewrites AC-2, AC-3 and AC-9.
 
 ---
 
