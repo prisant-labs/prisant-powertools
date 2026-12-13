@@ -22,10 +22,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-1, AC-5 and AC-8 tightened from the Codex review (CODEX-FIXES, approved 2026-12-12)
+**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded
 **Linked plan:** not yet planned
-**Open questions:** 3 (D1 to D3, see Open Questions / Decisions), plus DS-01 D1 (packaging), which this spec inherits
-**Revisions:** 3
+**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-12 as one skill, `plab-docs`
+**Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
 
@@ -42,7 +42,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. The spec was written on 2026-11-24. It waits on DS-01's decisions, then on the first docs plan run, whose gaps decide which page kinds this mode must handle first.
+None. D1 to D3 were decided on 2026-12-12. The write mode now depends on the refresh mode's check script (D3), so it is built after that script, and its spec revision rewrites AC-2, AC-3 and AC-9.
 
 ---
 
@@ -150,6 +150,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | added | D3 (how an expansion that needs a second page is handled), from the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review findings F1 and F3 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). The source citations are unchanged, and AC-5 gains `[model-inference]` because the rule that a push, merge, tag or publish is never run is this spec's reading of the standard. **AC-1 old text:** "A run given `--gap gap-NN` writes the page that gap names; a run given an explicit cell, kind and path writes that page; a run given neither, or a gap id absent from the newest plan, writes nothing and says which input is missing." Reason: a bare id resolved against the newest plan can name a different page than the one the maintainer picked, because DS-01 AC-5 only keeps ids unique within one plan. **AC-5 old text:** "Every fenced command in the page is followed by output the run captured from executing it, or by a line saying it was not run and why, such as that it changes something outside a throwaway folder." Reason: captured output with no exit status or expected result passes when the command failed, and the old wording did not say which commands are never run. **AC-8 old text:** "For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions, and the run's report lists every question the reader could not answer, each marked fixed on the branch or recorded as unfixed with a reason." Reason: the standard's cold reader also follows the quick start and reports each step that did not behave as written, which the old text left out. No criterion was added, so `ac-count` stays 10 |
+| 2026-12-12 | claude (Opus 5.5) | added | D1 gains option D (commit automatically behind a personal-data screen), and D3 gains options E and F (any number of pages of one request, and a sweep after writing), from the maintainer's answers in the walk of 2026-12-12. No criterion changed |
 
 ## Sources & Evidence
 
@@ -168,11 +169,11 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | Whether the write mode commits | (none) | Open | (none) |
-| D2 | Which pages get the cold reader | (none) | Open | (none) |
-| D3 | How an expansion that needs a second page is handled | (none) | Open | (none) |
+| D1 | Whether the write mode commits | Option D | Decided | 2026-12-12 |
+| D2 | Which pages get the cold reader | Option B | Decided | 2026-12-12 |
+| D3 | How an expansion that needs a second page is handled | Option F | Decided | 2026-12-12 |
 
-### D1: Whether the write mode commits (Open)
+### D1: Whether the write mode commits (Decided)
 
 **Summary.** The mode can leave its page in the working tree, commit it, or open a pull request.
 
@@ -185,19 +186,21 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 * **Option A:** write to the working tree on a branch, and commit only on the maintainer's yes. Never push or open a pull request.
 * **Option B:** commit each page on the branch automatically, with a conventional message; never push.
 * **Option C:** commit, push and open a pull request, leaving the merge to `plab-ship`.
+* **Option D (added 2026-12-12):** option B, plus a screen before each commit. The screen holds a page that carries a credential, which `plab-ship`'s `scripts/screen-branch.py` already detects, a `_local/` path, an email address, or a home-folder path such as `C:\Users\<name>`. A held page stays uncommitted, any link to it is held with it, and the report says why.
 
 **Recommendation.** Option A for the first version. It matches how the maintainer reviews today, and option B is a small change once the pages prove trustworthy.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option D
+> * **Reasoning:** In the maintainer's words, first "b, but it should be conscious of pii", then "b+" for the option that adds the screen. `plab-ship`'s screen catches credentials and tracked `_local/` files but not personal data, which a page written from session context can carry.
+> * **Follow-up:** Build the screen by reusing `plab-ship`'s `scripts/screen-branch.py` and adding email addresses and home-folder paths. Rewrite AC-9 for automatic commits behind the screen, in the spec revision that accompanies the implementation plan.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D2: Which pages get the cold reader (Open)
+### D2: Which pages get the cold reader (Decided)
 
 **Summary.** The cold reader costs one Sonnet agent per page; it could run on every human page or only some.
 
@@ -215,14 +218,15 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option B
+> * **Reasoning:** In the maintainer's words: "b, I love this. Make sure there is great documentation about this".
+> * **Follow-up:** Write an explanation page on the cold reader with the skill's first release: what it is, which pages get it and why, what it costs, and how to read its report. Link it from `skills/plab-ship/references/documentation-standard.md` rather than repeating the standard.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D3: How an expansion that needs a second page is handled (Open)
+### D3: How an expansion that needs a second page is handled (Decided)
 
 **Summary.** AC-2 allows one changed page plus one link, but AC-3 sends content of another kind to a separate page, which makes two changed pages.
 
@@ -235,14 +239,17 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 * **Option A:** a split is one run that may change exactly two pages, the expanded page and the page of the other kind, plus their links. The report names both pages.
 * **Option B:** a split is two runs. The first run writes its own kind and records the other kind as a follow-up gap.
 * **Option C:** the run refuses a request that carries two kinds, and says how to split it.
+* **Option E (added 2026-12-12):** a run changes as many pages as its one request needs, each page of one kind. Above five pages, the run stops and proposes a split. The report names every page. (The letters E and F match the walk of 2026-12-12, which did not use D.)
+* **Option F (added 2026-12-12):** option E, made exact, plus a sweep after writing. A run still has one target, as AC-1 says, and extra pages come only from splitting that request's content by kind, never from other gaps. Before writing anything, the run lists every page it will create or change, with each page's kind; above five, it stops before the first write, so a set is never half written. After writing, the run compares the refresh mode's script checks before and after, and reports only the findings it introduced: links or anchors to headings it moved or renamed, counts and paths that changed, and index pages the documentation map names that may need an entry. Those pages are offered as a follow-up batch and are never edited by the write run. Disagreement in meaning between two pages stays with the refresh mode's judge.
 
 **Recommendation.** Option A. The two pages belong to one request and are reviewed together, and the checker still holds each page to one kind.
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option F
+> * **Reasoning:** In the maintainer's words, first "a, but why only 2 pages? What if more are needed? What about related pages that might need to be updated?", then "f use advisor to further solidify this". Option F as written carries that review's refinements: one target per run, the full page list before the first write, a sweep that reports only what the run introduced, and no edit to a related page by the write run. A related page the sweep reports is fixed by a refresh run, under DS-03 D2, so the two modes never disagree about what may change without asking.
+> * **Follow-up:** Rewrite AC-2 and AC-3 for a run of up to five pages, in the spec revision that accompanies the implementation plan. The write mode now depends on the refresh mode's check script, so build that script before the write mode, which reverses the order these specs were written in.
+> * **Decided by / date:** jprisant / 2026-12-12

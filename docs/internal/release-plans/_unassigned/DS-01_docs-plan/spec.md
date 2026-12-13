@@ -21,10 +21,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Sonnet 5.5), AC-2, AC-3 and AC-4 tightened so that "present" needs proof (CODEX-FIXES, approved 2026-12-12)
+**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded, and D6 and D7 added
 **Linked plan:** not yet planned
-**Open questions:** 5 (D1 to D5, see Open Questions / Decisions)
-**Revisions:** 3
+**Open questions:** 2 (D6 and D7, see Open Questions / Decisions). D2, D3 and D4 are provisional
+**Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
 
@@ -41,7 +41,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. The spec was written on 2026-11-24. The next steps are the maintainer's answers to D1 to D4, then an implementation plan.
+None. D1 to D5 were answered on 2026-12-12, D2 to D4 provisionally. The next steps are the maintainer's answers to D6 and D7, then an implementation plan for `plab-docs`, whose spec revision rewrites AC-10 under D5.
 
 ---
 
@@ -155,6 +155,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | 2026-11-24 | claude (Opus 5.5) | added | Initial draft created |
 | 2026-11-25 | claude (Opus 5.5) | corrected | D1 context: a decision-page reply approves only what it names; DOC-1 B no longer maps to option B, and no reply approves refresh. Found by the Codex adversarial review of 2026-11-25, which also added the D1 challenge note and D5 (what AC-10's releases folder requires) |
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F5 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and each revised criterion gains `[model-inference]` where the evidence rule is this spec's own reading of the standard. **AC-2 old text:** "The plan contains one row for each of the twelve cells, and each row reads `present`, `partial` or `absent`, names the files it relied on for `present` and `partial`, and names what is missing for `partial` and `absent`." Reason: the old text never said when a cell is present, so an empty folder could count. **AC-3 old text:** "The plan states the number of public surfaces, the number of reference pages, and names each surface that has no reference page", with the fixture "fifteen skills and fourteen `docs/skills/<name>/` folders" reporting 14 pages. Reason: the fixture equated a folder with a page; it now has one empty folder and reports 13 pages. **AC-4 old text:** "Each page the plan flags as mixing kinds names the page, the kinds it found, and the headings that carry each kind." Reason: an empty list of flagged pages passed, so a plan that emitted nothing was indistinguishable from a clean repository. D5 (the releases folder half of F5) is left open. No criterion was added, so `ac-count` stays 10 |
+| 2026-12-12 | claude (Opus 5.5) | added | D6 (whether documentation changes get their own changelog) and D7 (how agent-facing documents are tested), from two questions the maintainer asked while answering D1 to D5 on 2026-12-12. No criterion changed |
 
 ## Sources & Evidence
 
@@ -177,13 +178,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | How the three docs modes are packaged | (none) | Open | (none) |
-| D2 | Manual-only or auto-discoverable | (none) | Open | (none) |
-| D3 | Which page kinds beyond Diátaxis's four | (none) | Open | (none) |
-| D4 | How gaps are ranked | (none) | Open | (none) |
-| D5 | What AC-10's "releases folder" requires | (none) | Open | (none) |
+| D1 | How the three docs modes are packaged | Option A | Decided | 2026-12-12 |
+| D2 | Manual-only or auto-discoverable | Option A, provisional | Provisional | 2026-12-12 |
+| D3 | Which page kinds beyond Diátaxis's four | Option A, provisional | Provisional | 2026-12-12 |
+| D4 | How gaps are ranked | Option A, provisional | Provisional | 2026-12-12 |
+| D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
+| D6 | Whether documentation changes get their own changelog | (none) | Open | (none) |
+| D7 | How agent-facing documents are tested | (none) | Open | (none) |
 
-### D1: How the three docs modes are packaged (Open)
+### D1: How the three docs modes are packaged (Decided)
 
 **Summary.** Plan, write and refresh can be one skill with three modes, three skills, or the plan can live inside `plab-audit`.
 
@@ -204,14 +207,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a", after an earlier "I don't like the idea of planning going into audit, but I am open to your recommendations", which ruled out option C. The lens-only pilot the Codex review asked for ran on 2026-12-12 against this repository. It found drift between documents (stale counts and legends, flags missing from skill pages, dead citations, and the size of `AGENTS.md`), all of which a script can own. It did not find the three missing documents AC-10 names, because the lens has no model of the twelve cells; only a plan can find an absence. That also answers the review's F8: the refresh mode's script owns each mechanical check, and the lens keeps its judgment questions.
+> * **Follow-up:** Write an implementation plan for one manual-only skill, `plab-docs`, with `--plan`, `--write` and `--refresh`. In the same change, `skills/plab-audit/references/lenses/docs.md` names the refresh mode's script as the owner of each mechanical check. Tracked in this spec until the plan exists.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D2: Manual-only or auto-discoverable (Open)
+### D2: Manual-only or auto-discoverable (Provisional)
 
 **Summary.** Whether the docs skill fires on its own or only when invoked by name.
 
@@ -228,14 +232,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a, but depending on how it is implemented, it should likely be involved by ship or wrap?", given in a first round of answers the maintainer called preliminary, and not restated in the second round. A manual-only skill cannot be invoked by the model, so ship and wrap cannot call it as a skill, but they can run its script; DS-03 D3 decides where.
+> * **Follow-up:** Carry `disable-model-invocation: true` and `policy.allow_implicit_invocation: false`, which `scripts/codex-invocation-check.py` checks together, and confirm the choice when the implementation plan is reviewed.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D3: Which page kinds beyond Diátaxis's four (Open)
+### D3: Which page kinds beyond Diátaxis's four (Provisional)
 
 **Summary.** Diátaxis names four kinds for human documents; the technical and agentic layers need others.
 
@@ -253,14 +258,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a", given in a first round of answers the maintainer called preliminary, and not restated in the second round.
+> * **Follow-up:** The plan mode classifies with the four Diátaxis kinds plus changelog, decision record, agent instructions and skill reference. Confirm when the implementation plan is reviewed.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D4: How gaps are ranked (Open)
+### D4: How gaps are ranked (Provisional)
 
 **Summary.** The order in which the plan lists gaps decides what gets written first.
 
@@ -278,14 +284,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-12 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "a", given in a first round of answers the maintainer called preliminary, and not restated in the second round.
+> * **Follow-up:** The plan states its depth-then-evidence rule in its own output, as Requirement 7 asks. Confirm when the implementation plan is reviewed.
+> * **Decided by / date:** jprisant / 2026-12-12
 
-### D5: What AC-10's "releases folder" requires (Open)
+### D5: What AC-10's "releases folder" requires (Decided)
 
 **Summary.** AC-10 expects the first run to report a missing releases folder. The standard asks for a release index, which this repository may already have.
 
@@ -300,6 +307,58 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 * **Option C:** reword the item as a need: a reader can find what each version changed without leaving the repository. The plan reports whether anything meets that.
 
 **Recommendation.** Option C. It keeps the test honest whichever way the folder question falls, and the CHANGELOG may already meet the need.
+
+---
+
+> **Maintainer decision:** Decided 2026-12-12 by jprisant
+>
+> * **Status:** Decided
+> * **Choice:** Option C
+> * **Reasoning:** In the maintainer's words: "c", after asking for the option in plain English. The first run's test stops asking for a `docs/releases` folder and asks whether a reader can find what each version changed without leaving the repository. `CHANGELOG.md` has one section per version, so the first run will probably report that need as met.
+> * **Follow-up:** Reword AC-10 to name the reader need instead of the folder, in the spec revision that accompanies the implementation plan.
+> * **Decided by / date:** jprisant / 2026-12-12
+
+### D6: Whether documentation changes get their own changelog (Open)
+
+**Summary.** Documentation changes could be recorded in a changelog of their own, in a list on each page, or only where they are recorded today.
+
+**Context.** The maintainer asked on 2026-12-12 whether there should be a changelog for documentation alone, a changelog for each document, or both. `CHANGELOG.md` already has one section per release, and each skill keeps its own `HISTORY.md`, which `scripts/skill-drift-check.py` holds to the skill's version. Under DS-02 D1 option D, each page the write mode produces is its own commit, so `git log --follow <page>` already gives a history for each page. A hand-kept line such as "changes are recorded below" is the kind of promise about itself that DS-03 AC-5 reports when the page stops keeping it.
+
+**Desired outcome.** The maintainer can see what changed in the documentation in a release without opening every commit, and no new file can go stale.
+
+**Options / approaches.**
+
+* **Option A:** no new record. Each page's history comes from git, each run's report lists the pages it changed, and `CHANGELOG.md` notes documentation changes a user would notice, as it does today.
+* **Option B:** each release section of `CHANGELOG.md` gains a Documentation list, generated by a script from the commits since the previous version tag that touched a file the documentation map names. Nothing is written by hand.
+* **Option C:** a changelog for documentation alone, `docs/CHANGELOG.md`, to which every write and refresh run appends.
+* **Option D:** a change list at the foot of each page, to which every run that touches the page appends.
+
+**Recommendation.** Option B. It answers what changed in the documentation in each release, in the file readers already open, and a generated list cannot fall behind. Options C and D repeat what git already records, and each adds a promise that DS-03 would have to police. Confidence medium: option A is enough if the maintainer reads release notes rather than documentation history.
+
+---
+
+> **Maintainer decision:** _(pending)_
+>
+> * **Status:** Open
+> * **Choice:** (none)
+> * **Reasoning:** (none)
+> * **Decided by / date:** (none)
+
+### D7: How agent-facing documents are tested (Open)
+
+**Summary.** The cold reader tests human pages; nothing yet tests the documents an agent reads, such as `AGENTS.md` and each `SKILL.md`.
+
+**Context.** Agent-facing documents differ from human pages in two ways. They load into sessions, so their size is a cost paid in every session [S6]. And their quality shows in what an agent does after reading them, not in whether a person understands them. `AGENTS.md` measured 9,518 bytes on 2026-08-29 and 35,753 bytes on 2026-12-12, much of it per-skill text that the skill pages already carry. The behaviour evals in `evals/` test whether each skill fires, but not whether an agent reading `AGENTS.md` alone finds the right skill or convention. The maintainer asked on 2026-12-12 what else the docs skill needs to create and maintain agent documentation as well as human documentation.
+
+**Desired outcome.** An always-loaded agent document cannot grow without someone deciding it should, and a gap in what it tells an agent is found by a test rather than by a wrong action in a session.
+
+**Options / approaches.**
+
+* **Option A:** a byte budget for each always-loaded agent document, checked by the refresh mode's script, and so by CI under DS-03 D3.
+* **Option B:** option A, plus an agent cold reader in the plan mode. A fresh Haiku agent receives only `AGENTS.md` and answers a fixed set of routing questions, such as which skill writes a spec and where generated files go. Each wrong answer becomes a gap.
+* **Option C:** neither. The behaviour evals already test what matters for agents.
+
+**Recommendation.** Option B. The budget costs nothing to check, and the agent cold reader is the agent-layer counterpart of the human cold reader, run only when the plan runs, so it costs one Haiku agent per plan. Confidence medium: the routing questions need care, or the reader tests the questions rather than the document.
 
 ---
 
