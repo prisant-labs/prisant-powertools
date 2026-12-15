@@ -9,7 +9,7 @@ linked-effort: "the maintainer's request in session on 2026-11-21 for skills tha
 linked-plan: null
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 10
+ac-count: 11
 source-count: 8
 requires-human-review: true
 target-release: null
@@ -24,7 +24,7 @@ priority: P2
 **Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's third round recorded: D2 and D7 decided, D1 reopened, D6 provisional with option E added
 **Linked plan:** not yet planned
 **Open questions:** 0 open. D1, D3, D4 and D6 are provisional, and D1 and D6 are re-presented to the maintainer (see Open Questions / Decisions)
-**Revisions:** 6
+**Revisions:** 7
 
 ### Acceptance Criteria Fulfillment
 
@@ -37,7 +37,8 @@ priority: P2
 - [ ] AC-7: Without a documentation map, the plan proposes one built from the same detection `plab-ship` uses
 - [ ] AC-8: The plan leaves version parity and drift to the deterministic gates and to the refresh mode
 - [ ] AC-9: A checker validates the plan file, proves every rule can fail against a committed sample, and CI runs it
-- [ ] AC-10: A first run on this repository reports the three known absences: an architecture overview, a releases folder and the documentation map
+- [ ] AC-10: A run on this repository at commit 457646d reports the architecture overview and the documentation map as gaps, and the release-history need as met by `CHANGELOG.md`
+- [ ] AC-11: An agent cold reader given only `AGENTS.md` answers committed routing questions, and each wrong answer becomes a gap
 
 ### Currently In Progress
 
@@ -73,8 +74,9 @@ The maintainer asked for skills that create, expand, curate and update documenta
 | Actor | Role | Interaction |
 |---|---|---|
 | Maintainer | Decides what to document next | Invokes the plan by name and reads the ranked gaps |
-| Agent running DS-02 | Downstream consumer | Takes one gap id from the plan as its input |
-| Agent running `plab-audit --lens=docs` | Possible consumer, depending on D1 | May read the plan instead of repeating the absence check |
+| Agent running `/plab-docs-write` (DS-02) | Downstream consumer | Takes one gap id from the plan as its input |
+| Agent running `plab-audit --lens=docs` | Possible consumer | May read the plan instead of repeating the absence check |
+| Agent cold reader | A Haiku subagent in a fresh context | Reads only `AGENTS.md` and answers the committed routing questions (AC-11) |
 
 ## Requirements
 
@@ -129,7 +131,12 @@ AC-8: The plan reports no finding about a version number disagreeing with a mani
 
 AC-9: A checker script validates the plan's structure (all twelve cells, every gap row complete, ids unique), CI runs its self-test against a committed sample plan, and removing any one of its rules makes its canary fail. [S6]
 
-AC-10: A first run on this repository lists, among its gaps, an architecture overview, a releases folder and the documentation map file, the three documents the maintainer's to-do list records as missing. [S2]
+AC-10: A run on a checkout of this repository at commit 457646d lists, among its gaps, an architecture overview and the documentation map file, and reports as met the need for a reader to find what each version changed without leaving the repository, naming `CHANGELOG.md` as the evidence. The commit is pinned so the test does not go false when those documents are written. [S2] [model-inference]
+
+AC-11: The plan sends only `AGENTS.md` to a Haiku agent, with the routing questions committed in the skill's references, each with its expected answer. Every question answered wrongly or not at all becomes an agentic-layer gap that names the question. [S6] [model-inference]
+  Given: a fixture `AGENTS.md` from which the section naming the skill that writes feature specifications has been removed
+  When: the plan runs its agent cold reader
+  Then: the question "which skill writes a feature specification" produces a gap, and the unmodified fixture produces none for it
 
 ## Behavior / Examples
 
@@ -158,6 +165,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | 2026-12-12 | claude (Opus 5.5) | added | D6 (whether documentation changes get their own changelog) and D7 (how agent-facing documents are tested), from two questions the maintainer asked while answering D1 to D5 on 2026-12-12. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | D1 reopened at the maintainer's request, with the facts that changed and a revised recommendation (option B). D6 gains option E and a revised recommendation (option E), after the maintainer asked how option B compares with Keep a Changelog. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | corrected | D1's reopen note no longer says two facts changed; they were true when the recommendation was written and had not been checked. It also records that Codex keeps a manual-only skill's description out of context. D6 option E is made exact (which changes earn a line, under which heading, and who edits the file), and the revised recommendation cites Release Please's default of hiding `docs` commits. No criterion changed |
+| 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by the decisions of 2026-12-12 and 2026-12-14, written before the implementation plan as its template requires. **AC-10 old text:** "AC-10: A first run on this repository lists, among its gaps, an architecture overview, a releases folder and the documentation map file, the three documents the maintainer's to-do list records as missing. [S2]" Reason: D5 option C replaces the releases folder with the reader need it stood for, and the run is pinned to commit 457646d because the documents it expects to be missing may be written before the skill is built. **AC-11 added** for D7 option B, the agent cold reader. D7's byte budget is DS-03 AC-12, because the refresh check script owns it. `ac-count` goes from 10 to 11 |
 
 ## Sources & Evidence
 
