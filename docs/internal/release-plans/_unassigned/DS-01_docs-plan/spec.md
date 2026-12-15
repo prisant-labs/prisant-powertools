@@ -180,15 +180,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | How the three docs modes are packaged | Option A, provisional | Provisional | 2026-12-14 |
+| D1 | How the three docs modes are packaged | Option B | Decided | 2026-12-14 |
 | D2 | Manual-only or auto-discoverable | Option A | Decided | 2026-12-14 |
 | D3 | Which page kinds beyond Diátaxis's four | Option A, provisional | Provisional | 2026-12-12 |
 | D4 | How gaps are ranked | Option A, provisional | Provisional | 2026-12-12 |
 | D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
-| D6 | Whether documentation changes get their own changelog | Option B, provisional | Provisional | 2026-12-14 |
+| D6 | Whether documentation changes get their own changelog | Option E | Decided | 2026-12-14 |
 | D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
 
-### D1: How the three docs modes are packaged (Provisional)
+### D1: How the three docs modes are packaged (Decided)
 
 **Summary.** Plan, write and refresh can be one skill with three modes, three skills, or the plan can live inside `plab-audit`.
 
@@ -213,12 +213,12 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-14 by jprisant
+> **Maintainer decision:** Decided 2026-12-14 by jprisant
 >
-> * **Status:** Provisional
-> * **Choice:** Option A
-> * **Reasoning:** On 2026-12-14 the maintainer wrote: "The current proposed approach of one skill with lots of commands and states seems a bit more confusing operationally than multiple skills to me." Option A stays in force until the maintainer chooses again. The choice of 2026-12-12 was, in the maintainer's words: "a", after an earlier "I don't like the idea of planning going into audit, but I am open to your recommendations", which ruled out option C. The lens-only pilot the Codex review asked for ran on 2026-12-12 against this repository. It found drift between documents (stale counts and legends, flags missing from skill pages, dead citations, and the size of `AGENTS.md`), all of which a script can own. It did not find the three missing documents AC-10 names, because the lens has no model of the twelve cells; only a plan can find an absence. That also answers the review's F8: the refresh mode's script owns each mechanical check, and the lens keeps its judgment questions.
-> * **Follow-up:** Re-presented in the walk's third round, on 2026-12-14, against the revised recommendation (option B). No implementation plan is written until the maintainer chooses. If option B is chosen, the single-skill name `plab-docs` is renamed in this spec's D2 and D7, in DS-02, and in DS-03. Under either option, `skills/plab-audit/references/lenses/docs.md` names the refresh check script as the owner of each mechanical check, in the same change as the plan.
+> * **Status:** Decided
+> * **Choice:** Option B
+> * **Reasoning:** In the maintainer's words: "D1 three tools approved. Create the specs/plans for each." This follows his round-three objection, "The current proposed approach of one skill with lots of commands and states seems a bit more confusing operationally than multiple skills to me", and the revised recommendation. The arguments, refusals, page cap and fix rule are the same under either option; option B adds about 22 files of upkeep and gives each skill its own version.
+> * **Follow-up:** Three manual-only skills, `plab-docs-plan`, `plab-docs-write` and `plab-docs-refresh`, sharing scripts in `lib/` and one `AGENTS.md` section. An implementation plan beside each spec, built in the order DS-03, DS-01, DS-02. `skills/plab-audit/references/lenses/docs.md` names the refresh check script as the owner of each mechanical check, in DS-03's plan.
 > * **Decided by / date:** jprisant / 2026-12-14
 
 ### D2: Manual-only or auto-discoverable (Decided)
@@ -324,7 +324,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Follow-up:** Reword AC-10 to name the reader need instead of the folder, in the spec revision that accompanies the implementation plan.
 > * **Decided by / date:** jprisant / 2026-12-12
 
-### D6: Whether documentation changes get their own changelog (Provisional)
+### D6: Whether documentation changes get their own changelog (Decided)
 
 **Summary.** Documentation changes could be recorded in a changelog of their own, in a list on each page, or only where they are recorded today.
 
@@ -346,12 +346,12 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-14 by jprisant
+> **Maintainer decision:** Decided 2026-12-14 by jprisant
 >
-> * **Status:** Provisional
-> * **Choice:** Option B
-> * **Reasoning:** In the maintainer's words: "D13 b, how does this compare or unnecessarily duplicate keepachangelog or other widely used standards". The comparison, set out in the revised recommendation, finds that option B departs from Keep a Changelog, which `CHANGELOG.md` says it follows, so the choice is re-presented with option E beside it.
-> * **Follow-up:** Re-presented in the walk's third round, on 2026-12-14. The implementation plan builds whichever of B or E the maintainer confirms; under E, the write and refresh reports draft the CHANGELOG line and `plab-ship`'s documentation step keeps or cuts it.
+> * **Status:** Decided
+> * **Choice:** Option E
+> * **Reasoning:** In the maintainer's words: "D13 my goal is best in class. Consult advisor and I approve the judgement." The maintainer delegated the choice; the judgment, made with the advisor, is option E. Keep a Changelog, which `CHANGELOG.md` follows, asks for curated entries of notable change and names documentation changes among commit-log noise; Release Please hides `docs` commits by default; and a generated list here would be mostly internal records. The earlier provisional choice was option B.
+> * **Follow-up:** The write and refresh skills draft the line in their run reports and never edit `CHANGELOG.md`; the criteria are DS-02 AC-12 and DS-03 AC-13. Built in those specs' implementation plans.
 > * **Decided by / date:** jprisant / 2026-12-14
 
 ### D7: How agent-facing documents are tested (Decided)
