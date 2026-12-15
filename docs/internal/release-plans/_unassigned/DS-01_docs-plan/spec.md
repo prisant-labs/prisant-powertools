@@ -4,7 +4,7 @@ title: "Docs plan: a read-only map of a repository's documentation gaps against 
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-12
+updated: 2026-12-14
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: null
 linked-release: null
@@ -21,9 +21,9 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded, and D6 and D7 added
+**Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's third round recorded: D2 and D7 decided, D1 reopened, D6 provisional with option E added
 **Linked plan:** not yet planned
-**Open questions:** 2 (D6 and D7, see Open Questions / Decisions). D2, D3 and D4 are provisional
+**Open questions:** 0 open. D1, D3, D4 and D6 are provisional, and D1 and D6 are re-presented to the maintainer (see Open Questions / Decisions)
 **Revisions:** 5
 
 ### Acceptance Criteria Fulfillment
@@ -41,7 +41,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. D1 to D5 were answered on 2026-12-12, D2 to D4 provisionally. The next steps are the maintainer's answers to D6 and D7, then an implementation plan for `plab-docs`, whose spec revision rewrites AC-10 under D5.
+None. D2, D5 and D7 are decided. D1 (one skill or three) and D6 (how documentation changes reach the changelog) wait on the maintainer's third-round answers. The implementation plan follows those answers, and its spec revision rewrites AC-10 under D5.
 
 ---
 
