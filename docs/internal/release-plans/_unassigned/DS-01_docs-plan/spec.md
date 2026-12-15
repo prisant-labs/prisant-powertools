@@ -190,8 +190,8 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 |----|-------|------------|--------|---------|
 | D1 | How the three docs modes are packaged | Option B | Decided | 2026-12-14 |
 | D2 | Manual-only or auto-discoverable | Option A | Decided | 2026-12-14 |
-| D3 | Which page kinds beyond Diátaxis's four | Option A, provisional | Provisional | 2026-12-12 |
-| D4 | How gaps are ranked | Option A, provisional | Provisional | 2026-12-12 |
+| D3 | Which page kinds beyond Diátaxis's four | Option A | Decided | 2026-12-15 |
+| D4 | How gaps are ranked | Option A | Decided | 2026-12-15 |
 | D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
 | D6 | Whether documentation changes get their own changelog | Option E | Decided | 2026-12-14 |
 | D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
@@ -254,7 +254,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Follow-up:** Every docs skill carries `disable-model-invocation: true` and `policy.allow_implicit_invocation: false`, which `scripts/codex-invocation-check.py` checks together. Tracked in this spec until the implementation plan exists.
 > * **Decided by / date:** jprisant / 2026-12-14
 
-### D3: Which page kinds beyond Diátaxis's four (Provisional)
+### D3: Which page kinds beyond Diátaxis's four (Decided)
 
 **Summary.** Diátaxis names four kinds for human documents; the technical and agentic layers need others.
 
@@ -272,15 +272,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-12 by jprisant
+> **Maintainer decision:** Decided 2026-12-15 by jprisant
 >
-> * **Status:** Provisional
+> * **Status:** Decided
 > * **Choice:** Option A
-> * **Reasoning:** In the maintainer's words: "a", given in a first round of answers the maintainer called preliminary, and not restated in the second round.
-> * **Follow-up:** The plan mode classifies with the four Diátaxis kinds plus changelog, decision record, agent instructions and skill reference. Confirm when the implementation plan is reviewed.
-> * **Decided by / date:** jprisant / 2026-12-12
+> * **Reasoning:** In the maintainer's words: "d1 a, what about technical / architecture documentation?", confirming the provisional answer of 2026-12-12 after the implementation plan was written. The question was answered in the walk: the architecture overview is classified as `explanation`, decision records have their own kind, and build, test and release pages fall under how-to and reference.
+> * **Follow-up:** Build the eight kinds as DS-01 Phase 1 plans them. A hand check of the planned rules found that specs and implementation plans under `docs/internal/release-plans/` fit none of the eight kinds; whether they get a kind of their own is a separate decision, raised in the same walk, and settled before Phase 1 is built.
+> * **Decided by / date:** jprisant / 2026-12-15
 
-### D4: How gaps are ranked (Provisional)
+### D4: How gaps are ranked (Decided)
 
 **Summary.** The order in which the plan lists gaps decides what gets written first.
 
@@ -298,13 +298,13 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-12 by jprisant
+> **Maintainer decision:** Decided 2026-12-15 by jprisant
 >
-> * **Status:** Provisional
+> * **Status:** Decided
 > * **Choice:** Option A
-> * **Reasoning:** In the maintainer's words: "a", given in a first round of answers the maintainer called preliminary, and not restated in the second round.
-> * **Follow-up:** The plan states its depth-then-evidence rule in its own output, as Requirement 7 asks. Confirm when the implementation plan is reviewed.
-> * **Decided by / date:** jprisant / 2026-12-12
+> * **Reasoning:** In the maintainer's words: "d2 a", confirming the provisional answer of 2026-12-12 after the implementation plan was written.
+> * **Follow-up:** Build the depth-then-evidence order as DS-01 Phase 3 plans it, with the ranking constants in one block. Compare the top of the list with what the maintainer would write first at the pinned run of Phase 6.
+> * **Decided by / date:** jprisant / 2026-12-15
 
 ### D5: What AC-10's "releases folder" requires (Decided)
 
