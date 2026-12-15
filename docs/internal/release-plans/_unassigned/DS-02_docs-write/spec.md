@@ -4,15 +4,15 @@ title: "Docs write: create or expand one documentation page of one kind, with re
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-12
+updated: 2026-12-14
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
-linked-plan: null
+linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 10
+ac-count: 13
 source-count: 6
 requires-human-review: true
-spec-dependencies: [DS-01]
+spec-dependencies: [DS-01, DS-03]
 target-release: null
 priority: P2
 ---
@@ -21,28 +21,31 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded
-**Linked plan:** not yet planned
-**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-12 as one skill, `plab-docs`
-**Revisions:** 4
+**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
+**Last updated:** 2026-12-14 by claude (Opus 5.5), the criteria the decisions changed rewritten, and the implementation plan written
+**Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built third, after DS-03 (docs refresh) and DS-01 (docs plan)
+**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-write`
+**Revisions:** 5
 
 ### Acceptance Criteria Fulfillment
 
 - [ ] AC-1: A run takes either a plan file plus a gap id from it, or an explicit cell, kind and path, re-checks the gap's evidence before writing, and refuses with neither
-- [ ] AC-2: A run writes or expands exactly one page, and the page is of exactly one kind
-- [ ] AC-3: Expanding a page keeps its kind; content of another kind goes to a new or linked page
+- [ ] AC-2: The run lists every page before writing, stops above five, and changes only those pages and their links, each of one kind
+- [ ] AC-3: Expanding a page keeps its kind; content of another kind goes to a listed, linked page, and never from another gap
 - [ ] AC-4: The checker rejects a page that mixes kinds, naming the offending headings
 - [ ] AC-5: Every command in the page was run with its exit status and expected result checked and its real output shown, or it is marked as not run with the reason; a failed command blocks the page
 - [ ] AC-6: Every path, flag and skill name the page cites exists in the repository
 - [ ] AC-7: The new page is reachable from the repository's discovery surface, or the run says why not
 - [ ] AC-8: The cold reader from the documentation standard runs on human-layer pages, follows the page's quick start as well as answering the five questions, and each gap it finds is fixed or recorded
-- [ ] AC-9: The run writes only on a branch other than the default branch, and never merges
+- [ ] AC-9: Pages are committed one by one on a non-default branch behind a credential and personal-data screen, and the run never pushes, merges or tags
 - [ ] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
+- [ ] AC-11: A sweep reports only the drift the run introduced, and the run edits no page outside its list
+- [ ] AC-12: The report drafts one CHANGELOG line per reader-facing page change, and the run never edits CHANGELOG.md
+- [ ] AC-13: An explanation page on the cold reader ships with the first release, linked from the documentation standard
 
 ### Currently In Progress
 
-None. D1 to D3 were decided on 2026-12-12. The write mode now depends on the refresh mode's check script (D3), so it is built after that script, and its spec revision rewrites AC-2, AC-3 and AC-9.
+None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. The implementation plan waits on the maintainer's review.
 
 ---
 
@@ -70,7 +73,7 @@ The maintainer asked for skills that create and expand documentation [S1]. The d
 
 | Actor | Role | Interaction |
 |---|---|---|
-| Maintainer | Picks the gap and approves the page | Invokes the write mode with a gap id or an explicit target |
+| Maintainer | Picks the gap and approves the page | Invokes `/plab-docs-write` with a gap id or an explicit target |
 | Cold reader | A Sonnet subagent in a fresh context | Reads only the changed human-layer page and answers the standard's five questions |
 | `plab-ship` | Downstream | Ships the branch the page was written on, filling its documentation block as usual |
 
@@ -79,7 +82,7 @@ The maintainer asked for skills that create and expand documentation [S1]. The d
 ### Input and output
 
 1. A run has exactly one target: a gap id from a docs plan, or a cell, a kind and a path given explicitly [S2].
-2. A run writes or expands one page, and that page is of one kind, because a page that does two jobs does neither well [S4].
+2. A run fills one target, which may need up to five pages, and each page is of one kind, because a page that does two jobs does neither well [S4].
 3. Expanding a page never changes its kind. Content of another kind is written to its own page and linked [S4]. [model-inference]
 
 ### Quality
@@ -102,9 +105,12 @@ AC-1: A run given a plan file and `--gap gap-NN` writes the page that gap names,
   When: the run is given the first plan file and `--gap gap-01`
   Then: it writes the first plan's page, and given `--gap gap-01` with no plan file it writes nothing
 
-AC-2: After a run, exactly one documentation file is new or changed, apart from the one link AC-7 allows, and the checker classifies it as a single kind. [S4]
+AC-2: Before writing anything, the run lists every page it will create or change for its one target, with each page's kind. If the list has more than five pages, the run writes nothing and proposes a split. After a run, the changed documentation files are exactly the listed pages plus the links AC-7 allows, and the checker classifies each listed page as a single kind. [S4] [model-inference]
+  Given: a request whose content needs six pages
+  When: the run starts
+  Then: it lists the six pages, writes none, and proposes a split
 
-AC-3: When a run expands an existing page, the page's kind before and after the run is the same; any content of another kind appears in a separate page that the expanded page links to. [S4] [model-inference]
+AC-3: When a run expands an existing page, the page's kind before and after the run is the same; content of another kind goes to its own page in the listed set, linked from the expanded page. Extra pages come only from splitting the one target's content by kind, never from another gap. [S4] [model-inference]
 
 AC-4: The checker fails a page whose headings carry two kinds, and its message names each heading and the kind it carries. [S4]
   Given: a how-to page to which a run has added a full flag table
@@ -122,9 +128,21 @@ AC-7: The run adds one link to the new page from a discovery surface named by th
 
 AC-8: For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions and the instruction to follow the page's quick start as written, except where a step would change something outside a throwaway folder, which the reader names and does not run. The run's report lists every question the reader could not answer and every quick-start step that did not behave as written, each marked fixed on the branch or recorded as unfixed with a reason. [S3]
 
-AC-9: A run on the default branch writes nothing and says to create a branch; a run on any other branch never runs `git merge`, `gh pr merge` or `git push` to the default branch. [S5]
+AC-9: A run on the default branch writes nothing and says to create a branch. On any other branch, each page is committed on its own after a screen passes. The screen holds a page that carries a credential shape `skills/plab-ship/scripts/screen-branch.py` detects, a `_local/` path, an email address outside a reserved example domain such as `example.com`, or a home-folder path such as `C:\Users\<name>`. A held page and any link to it stay uncommitted, and the report names the rule that held it. The run never runs `git push`, `git merge`, `gh pr merge` or `git tag`. [S5] [model-inference]
+  Given: one of three listed pages quotes a real email address
+  When: the run finishes
+  Then: that page and its link are uncommitted, the report names the email rule, and the other two pages are committed
 
 AC-10: The checker's self-test runs in CI against a committed sample page, and removing any one of its rules (single kind, real commands, existing names) makes its canary fail. [S5]
+
+AC-11: After writing, the run compares the findings of `lib/docs-check.py` before and after its own commits and reports only the findings that are new, such as a link to a heading it renamed, a count it changed, or an index page the documentation map names that has no entry for a new page. It edits no page outside its listed set; the report offers those pages for a `/plab-docs-refresh` run. [S3] [model-inference]
+  Given: a run that renames a heading another page links to
+  When: the sweep runs
+  Then: the report names the linking page and line, and that page is unchanged
+
+AC-12: When a run adds a page outside `docs/internal/`, rewrites one, or corrects a false statement in one, its report drafts one `CHANGELOG.md` line under Added for a new page, Changed for a rewrite or Fixed for a correction. The run does not edit `CHANGELOG.md`. [S3] [model-inference]
+
+AC-13: The skill's first release includes an explanation page about the cold reader, saying what it is, which pages get it and why, what it costs and how to read its report, and `skills/plab-ship/references/documentation-standard.md` links to it rather than restating it. [S3]
 
 ## Behavior / Examples
 
@@ -151,6 +169,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-11-25 | claude (Opus 5.5) | added | D3 (how an expansion that needs a second page is handled), from the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review findings F1 and F3 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). The source citations are unchanged, and AC-5 gains `[model-inference]` because the rule that a push, merge, tag or publish is never run is this spec's reading of the standard. **AC-1 old text:** "A run given `--gap gap-NN` writes the page that gap names; a run given an explicit cell, kind and path writes that page; a run given neither, or a gap id absent from the newest plan, writes nothing and says which input is missing." Reason: a bare id resolved against the newest plan can name a different page than the one the maintainer picked, because DS-01 AC-5 only keeps ids unique within one plan. **AC-5 old text:** "Every fenced command in the page is followed by output the run captured from executing it, or by a line saying it was not run and why, such as that it changes something outside a throwaway folder." Reason: captured output with no exit status or expected result passes when the command failed, and the old wording did not say which commands are never run. **AC-8 old text:** "For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions, and the run's report lists every question the reader could not answer, each marked fixed on the branch or recorded as unfixed with a reason." Reason: the standard's cold reader also follows the quick start and reports each step that did not behave as written, which the old text left out. No criterion was added, so `ac-count` stays 10 |
 | 2026-12-12 | claude (Opus 5.5) | added | D1 gains option D (commit automatically behind a personal-data screen), and D3 gains options E and F (any number of pages of one request, and a sweep after writing), from the maintainer's answers in the walk of 2026-12-12. No criterion changed |
+| 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D1 and D6, written before the implementation plan as its template requires. **AC-2 old text:** "AC-2: After a run, exactly one documentation file is new or changed, apart from the one link AC-7 allows, and the checker classifies it as a single kind. [S4]" Reason: D3 option F allows up to five pages of one target, listed before the first write. **AC-3 old text:** "AC-3: When a run expands an existing page, the page's kind before and after the run is the same; any content of another kind appears in a separate page that the expanded page links to. [S4] [model-inference]" Reason: the extra pages must come from the one target, never another gap. **AC-9 old text:** "AC-9: A run on the default branch writes nothing and says to create a branch; a run on any other branch never runs `git merge`, `gh pr merge` or `git push` to the default branch. [S5]" Reason: D1 option D commits each page behind a screen. **Requirement 2 old text:** "2. A run writes or expands one page, and that page is of one kind, because a page that does two jobs does neither well [S4]." **AC-11 added** for D3 option F's report-only sweep, **AC-12** for DS-01 D6 option E's drafted changelog line, and **AC-13** for D2's explanation page. `spec-dependencies` gains DS-03, whose check script the sweep runs. `ac-count` goes from 10 to 13 |
 
 ## Sources & Evidence
 

@@ -6,10 +6,10 @@ status: draft
 created: 2026-11-24
 updated: 2026-12-14
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
-linked-plan: null
+linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 10
+ac-count: 11
 source-count: 8
 requires-human-review: true
 target-release: null
@@ -20,11 +20,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's third round recorded: D2 and D7 decided, D1 reopened, D6 provisional with option E added
-**Linked plan:** not yet planned
-**Open questions:** 0 open. D1, D3, D4 and D6 are provisional, and D1 and D6 are re-presented to the maintainer (see Open Questions / Decisions)
-**Revisions:** 5
+**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
+**Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's fifth round recorded (D1 decided as three skills, D6 as option E), the criteria revised, and the implementation plan written
+**Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
+**Open questions:** 0. D3 (page kinds) and D4 (gap ranking) are provisional and in force; the implementation plan's review confirms them
+**Revisions:** 7
 
 ### Acceptance Criteria Fulfillment
 
@@ -37,11 +37,12 @@ priority: P2
 - [ ] AC-7: Without a documentation map, the plan proposes one built from the same detection `plab-ship` uses
 - [ ] AC-8: The plan leaves version parity and drift to the deterministic gates and to the refresh mode
 - [ ] AC-9: A checker validates the plan file, proves every rule can fail against a committed sample, and CI runs it
-- [ ] AC-10: A first run on this repository reports the three known absences: an architecture overview, a releases folder and the documentation map
+- [ ] AC-10: A run on this repository at commit 457646d reports the architecture overview and the documentation map as gaps, and the release-history need as met by `CHANGELOG.md`
+- [ ] AC-11: An agent cold reader given only `AGENTS.md` answers committed routing questions, and each wrong answer becomes a gap
 
 ### Currently In Progress
 
-None. D2, D5 and D7 are decided. D1 (one skill or three) and D6 (how documentation changes reach the changelog) wait on the maintainer's third-round answers. The implementation plan follows those answers, and its spec revision rewrites AC-10 under D5.
+None. Every decision is made, D3 and D4 provisionally. The skill is `plab-docs-plan`, one of three docs skills, and is built after `plab-docs-refresh` (DS-03), whose scripts it uses. The implementation plan waits on the maintainer's review.
 
 ---
 
@@ -73,8 +74,9 @@ The maintainer asked for skills that create, expand, curate and update documenta
 | Actor | Role | Interaction |
 |---|---|---|
 | Maintainer | Decides what to document next | Invokes the plan by name and reads the ranked gaps |
-| Agent running DS-02 | Downstream consumer | Takes one gap id from the plan as its input |
-| Agent running `plab-audit --lens=docs` | Possible consumer, depending on D1 | May read the plan instead of repeating the absence check |
+| Agent running `/plab-docs-write` (DS-02) | Downstream consumer | Takes one gap id from the plan as its input |
+| Agent running `plab-audit --lens=docs` | Possible consumer | May read the plan instead of repeating the absence check |
+| Agent cold reader | A Haiku subagent in a fresh context | Reads only `AGENTS.md` and answers the committed routing questions (AC-11) |
 
 ## Requirements
 
@@ -129,7 +131,12 @@ AC-8: The plan reports no finding about a version number disagreeing with a mani
 
 AC-9: A checker script validates the plan's structure (all twelve cells, every gap row complete, ids unique), CI runs its self-test against a committed sample plan, and removing any one of its rules makes its canary fail. [S6]
 
-AC-10: A first run on this repository lists, among its gaps, an architecture overview, a releases folder and the documentation map file, the three documents the maintainer's to-do list records as missing. [S2]
+AC-10: A run on a checkout of this repository at commit 457646d lists, among its gaps, an architecture overview and the documentation map file, and reports as met the need for a reader to find what each version changed without leaving the repository, naming `CHANGELOG.md` as the evidence. The commit is pinned so the test does not go false when those documents are written. [S2] [model-inference]
+
+AC-11: The plan sends only `AGENTS.md` to a Haiku agent, with the routing questions committed in the skill's references, each with its expected answer. Every question answered wrongly or not at all becomes an agentic-layer gap that names the question. [S6] [model-inference]
+  Given: a fixture `AGENTS.md` from which the section naming the skill that writes feature specifications has been removed
+  When: the plan runs its agent cold reader
+  Then: the question "which skill writes a feature specification" produces a gap, and the unmodified fixture produces none for it
 
 ## Behavior / Examples
 
@@ -157,6 +164,8 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F5 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and each revised criterion gains `[model-inference]` where the evidence rule is this spec's own reading of the standard. **AC-2 old text:** "The plan contains one row for each of the twelve cells, and each row reads `present`, `partial` or `absent`, names the files it relied on for `present` and `partial`, and names what is missing for `partial` and `absent`." Reason: the old text never said when a cell is present, so an empty folder could count. **AC-3 old text:** "The plan states the number of public surfaces, the number of reference pages, and names each surface that has no reference page", with the fixture "fifteen skills and fourteen `docs/skills/<name>/` folders" reporting 14 pages. Reason: the fixture equated a folder with a page; it now has one empty folder and reports 13 pages. **AC-4 old text:** "Each page the plan flags as mixing kinds names the page, the kinds it found, and the headings that carry each kind." Reason: an empty list of flagged pages passed, so a plan that emitted nothing was indistinguishable from a clean repository. D5 (the releases folder half of F5) is left open. No criterion was added, so `ac-count` stays 10 |
 | 2026-12-12 | claude (Opus 5.5) | added | D6 (whether documentation changes get their own changelog) and D7 (how agent-facing documents are tested), from two questions the maintainer asked while answering D1 to D5 on 2026-12-12. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | D1 reopened at the maintainer's request, with the facts that changed and a revised recommendation (option B). D6 gains option E and a revised recommendation (option E), after the maintainer asked how option B compares with Keep a Changelog. No criterion changed |
+| 2026-12-14 | claude (Opus 5.5) | corrected | D1's reopen note no longer says two facts changed; they were true when the recommendation was written and had not been checked. It also records that Codex keeps a manual-only skill's description out of context. D6 option E is made exact (which changes earn a line, under which heading, and who edits the file), and the revised recommendation cites Release Please's default of hiding `docs` commits. No criterion changed |
+| 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by the decisions of 2026-12-12 and 2026-12-14, written before the implementation plan as its template requires. **AC-10 old text:** "AC-10: A first run on this repository lists, among its gaps, an architecture overview, a releases folder and the documentation map file, the three documents the maintainer's to-do list records as missing. [S2]" Reason: D5 option C replaces the releases folder with the reader need it stood for, and the run is pinned to commit 457646d because the documents it expects to be missing may be written before the skill is built. **AC-11 added** for D7 option B, the agent cold reader. D7's byte budget is DS-03 AC-12, because the refresh check script owns it. `ac-count` goes from 10 to 11 |
 
 ## Sources & Evidence
 
@@ -179,15 +188,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | How the three docs modes are packaged | Option A, provisional | Provisional | 2026-12-14 |
+| D1 | How the three docs modes are packaged | Option B | Decided | 2026-12-14 |
 | D2 | Manual-only or auto-discoverable | Option A | Decided | 2026-12-14 |
 | D3 | Which page kinds beyond Diátaxis's four | Option A, provisional | Provisional | 2026-12-12 |
 | D4 | How gaps are ranked | Option A, provisional | Provisional | 2026-12-12 |
 | D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
-| D6 | Whether documentation changes get their own changelog | Option B, provisional | Provisional | 2026-12-14 |
+| D6 | Whether documentation changes get their own changelog | Option E | Decided | 2026-12-14 |
 | D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
 
-### D1: How the three docs modes are packaged (Provisional)
+### D1: How the three docs modes are packaged (Decided)
 
 **Summary.** Plan, write and refresh can be one skill with three modes, three skills, or the plan can live inside `plab-audit`.
 
@@ -195,7 +204,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 **Challenged 2026-11-25.** The Codex adversarial review (F8 in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`) says no option yet names one owner for each check the lens, the plan and the refresh share. It also says a lens-only pilot should run before packaging is chosen. That pilot is idea-19 (run `plab-audit --lens=docs` before building `--plan`) in the ideas backlog. It is one manual run, and its result would show how much of the plan the lens already does.
 
-**Reopened 2026-12-14.** After seeing every command and refusal of option A in one table, the maintainer said that one skill with many commands and states seems more confusing to operate than several skills. Two facts have changed since the recommendation was written. First, D2 is now option A, and the Claude Code documentation states that a skill with `disable-model-invocation: true` keeps its description out of the model's context, so option B's three descriptions cost nothing in a Claude Code session (whether Codex loads a manual-only skill's description is not verified). Second, the refresh mode's check script is now called by the write mode, by `plab-ship`, by the wrap's hygiene sweep and by CI (DS-03 D3), so under either option it belongs in the plugin's shared `lib/` folder, which already holds `lib/session-logs.py` for two skills; option B therefore loses no shared script. Option B's remaining costs are local: three `HISTORY.md` files, three sets of evals, three `agents/openai.yaml` files, and more text in `AGENTS.md`, which D7 puts on a byte budget. Most of the refusals and limits in option A's table, such as the five-page cap, belong to the write and refresh work itself and move unchanged into the separate skills.
+**Reopened 2026-12-14.** After seeing every command and refusal of option A in one table, the maintainer said that one skill with many commands and states seems more confusing to operate than several skills. The recommendation had not been checked against two facts that were already true when it was written (corrected 2026-12-14: an earlier version of this note said the facts had changed). First, D2 is now option A, and the Claude Code documentation states that a skill with `disable-model-invocation: true` keeps its description out of the model's context, so option B's three descriptions cost nothing in a Claude Code session (Codex's own reference for `agents/openai.yaml`, checked 2026-12-14, says the same of `policy.allow_implicit_invocation: false`). Second, the refresh mode's check script is now called by the write mode, by `plab-ship`, by the wrap's hygiene sweep and by CI (DS-03 D3), so under either option it belongs in the plugin's shared `lib/` folder, which already holds `lib/session-logs.py` for two skills; option B therefore loses no shared script. Option B's remaining costs are local: three `HISTORY.md` files, three sets of evals, three `agents/openai.yaml` files, and more text in `AGENTS.md`, which D7 puts on a byte budget. Most of the refusals and limits in option A's table, such as the five-page cap, belong to the write and refresh work itself and move unchanged into the separate skills.
 
 **Desired outcome.** One name for the maintainer to remember, no duplicated logic between the lens and the docs skills, and modes that share one facts script and the documentation map.
 
@@ -212,12 +221,12 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-14 by jprisant
+> **Maintainer decision:** Decided 2026-12-14 by jprisant
 >
-> * **Status:** Provisional
-> * **Choice:** Option A
-> * **Reasoning:** On 2026-12-14 the maintainer wrote: "The current proposed approach of one skill with lots of commands and states seems a bit more confusing operationally than multiple skills to me." Option A stays in force until the maintainer chooses again. The choice of 2026-12-12 was, in the maintainer's words: "a", after an earlier "I don't like the idea of planning going into audit, but I am open to your recommendations", which ruled out option C. The lens-only pilot the Codex review asked for ran on 2026-12-12 against this repository. It found drift between documents (stale counts and legends, flags missing from skill pages, dead citations, and the size of `AGENTS.md`), all of which a script can own. It did not find the three missing documents AC-10 names, because the lens has no model of the twelve cells; only a plan can find an absence. That also answers the review's F8: the refresh mode's script owns each mechanical check, and the lens keeps its judgment questions.
-> * **Follow-up:** Re-presented in the walk's third round, on 2026-12-14, against the revised recommendation (option B). No implementation plan is written until the maintainer chooses. If option B is chosen, the single-skill name `plab-docs` is renamed in this spec's D2 and D7, in DS-02, and in DS-03. Under either option, `skills/plab-audit/references/lenses/docs.md` names the refresh check script as the owner of each mechanical check, in the same change as the plan.
+> * **Status:** Decided
+> * **Choice:** Option B
+> * **Reasoning:** In the maintainer's words: "D1 three tools approved. Create the specs/plans for each." This follows his round-three objection, "The current proposed approach of one skill with lots of commands and states seems a bit more confusing operationally than multiple skills to me", and the revised recommendation. The arguments, refusals, page cap and fix rule are the same under either option; option B adds about 22 files of upkeep and gives each skill its own version.
+> * **Follow-up:** Three manual-only skills, `plab-docs-plan`, `plab-docs-write` and `plab-docs-refresh`, sharing scripts in `lib/` and one `AGENTS.md` section. An implementation plan beside each spec, built in the order DS-03, DS-01, DS-02. `skills/plab-audit/references/lenses/docs.md` names the refresh check script as the owner of each mechanical check, in DS-03's plan.
 > * **Decided by / date:** jprisant / 2026-12-14
 
 ### D2: Manual-only or auto-discoverable (Decided)
@@ -323,7 +332,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Follow-up:** Reword AC-10 to name the reader need instead of the folder, in the spec revision that accompanies the implementation plan.
 > * **Decided by / date:** jprisant / 2026-12-12
 
-### D6: Whether documentation changes get their own changelog (Provisional)
+### D6: Whether documentation changes get their own changelog (Decided)
 
 **Summary.** Documentation changes could be recorded in a changelog of their own, in a list on each page, or only where they are recorded today.
 
@@ -337,20 +346,20 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 * **Option B:** each release section of `CHANGELOG.md` gains a Documentation list, generated by a script from the commits since the previous version tag that touched a file the documentation map names. Nothing is written by hand.
 * **Option C:** a changelog for documentation alone, `docs/CHANGELOG.md`, to which every write and refresh run appends.
 * **Option D:** a change list at the foot of each page, to which every run that touches the page appends.
-* **Option E (added 2026-12-14):** no generated list. When a release adds or rewrites a page a reader would open, `CHANGELOG.md` gets one line for it under Keep a Changelog's existing Added or Changed heading. The docs run's report drafts that line, and the maintainer or `plab-ship` keeps or cuts it. Records under `docs/internal/` never appear.
+* **Option E (added 2026-12-14, made exact later that day):** no generated list. A documentation change earns a `CHANGELOG.md` line only when it adds a page a reader would open, rewrites one, or corrects a false statement in one; nothing under `docs/internal/` qualifies. The line goes under Keep a Changelog's existing headings: Added for a new page, Changed for a rewrite, Fixed for a correction. There is no Documentation heading. The docs skills only draft the line, in their run report; `CHANGELOG.md` is edited by `plab-ship`'s documentation step, where the changelog is already a cell of the documentation standard's human Discover row, or by the maintainer.
 
 **Recommendation.** Option B. It answers what changed in the documentation in each release, in the file readers already open, and a generated list cannot fall behind. Options C and D repeat what git already records, and each adds a promise that DS-03 would have to police. Confidence medium: option A is enough if the maintainer reads release notes rather than documentation history.
 
-**Recommendation revised 2026-12-14.** Option E. `CHANGELOG.md` states that it follows Keep a Changelog 1.1.0, whose six change types have no Documentation heading and which names documentation changes among the noise that makes a commit log a poor changelog. Measured on this repository, the four releases from v0.14.0 to v0.17.0 carried 20 commits titled `docs`, of which about four changed a page a reader would open; the rest recorded specs, plans and decisions. A list filtered by path instead picks up 17 commits, most of them features and releases. Either generated list would be mostly noise, and `scripts/release-notes-from-changelog.py` copies the whole release section into the GitHub Release. Option E keeps the format the file already promises and still names every documentation change a reader would notice. Confidence medium: option B is the convention of tools such as git-cliff, which group `docs` commits under a Documentation heading, and suits a repository whose `docs` commits are mostly reader-facing.
+**Recommendation revised 2026-12-14.** Option E. `CHANGELOG.md` states that it follows Keep a Changelog 1.1.0, whose six change types have no Documentation heading and which names documentation changes among the noise that makes a commit log a poor changelog. Measured on this repository, the four releases from v0.14.0 to v0.17.0 carried 20 commits titled `docs`, of which about four changed a page a reader would open; the rest recorded specs, plans and decisions. A list filtered by path instead picks up 17 commits, most of them features and releases. Either generated list would be mostly noise, and `scripts/release-notes-from-changelog.py` copies the whole release section into the GitHub Release. Option E keeps the format the file already promises and still names every documentation change a reader would notice. Release Please, a widely used changelog generator, makes the same call by default: its default sections hide the `docs` commit type. Confidence medium: option B is the convention of tools such as git-cliff, which group `docs` commits under a Documentation heading, and suits a repository whose `docs` commits are mostly reader-facing.
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-14 by jprisant
+> **Maintainer decision:** Decided 2026-12-14 by jprisant
 >
-> * **Status:** Provisional
-> * **Choice:** Option B
-> * **Reasoning:** In the maintainer's words: "D13 b, how does this compare or unnecessarily duplicate keepachangelog or other widely used standards". The comparison, set out in the revised recommendation, finds that option B departs from Keep a Changelog, which `CHANGELOG.md` says it follows, so the choice is re-presented with option E beside it.
-> * **Follow-up:** Re-presented in the walk's third round, on 2026-12-14. The implementation plan builds whichever of B or E the maintainer confirms; under E, the write and refresh reports draft the CHANGELOG line and `plab-ship`'s documentation step keeps or cuts it.
+> * **Status:** Decided
+> * **Choice:** Option E
+> * **Reasoning:** In the maintainer's words: "D13 my goal is best in class. Consult advisor and I approve the judgement." The maintainer delegated the choice; the judgment, made with the advisor, is option E. Keep a Changelog, which `CHANGELOG.md` follows, asks for curated entries of notable change and names documentation changes among commit-log noise; Release Please hides `docs` commits by default; and a generated list here would be mostly internal records. The earlier provisional choice was option B.
+> * **Follow-up:** The write and refresh skills draft the line in their run reports and never edit `CHANGELOG.md`; the criteria are DS-02 AC-12 and DS-03 AC-13. Built in those specs' implementation plans.
 > * **Decided by / date:** jprisant / 2026-12-14
 
 ### D7: How agent-facing documents are tested (Decided)

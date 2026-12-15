@@ -4,12 +4,12 @@ title: "Docs refresh: find the documentation that is no longer true, and propose
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-12
+updated: 2026-12-14
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
-linked-plan: null
+linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 10
+ac-count: 13
 source-count: 5
 requires-human-review: true
 spec-dependencies: [DS-01]
@@ -21,11 +21,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded, and D3 added and decided
-**Linked plan:** not yet planned
-**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-12 as one skill, `plab-docs`
-**Revisions:** 4
+**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
+**Last updated:** 2026-12-14 by claude (Opus 5.5), the criteria the decisions changed rewritten, and the implementation plan written
+**Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
+**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
+**Revisions:** 5
 
 ### Acceptance Criteria Fulfillment
 
@@ -36,13 +36,16 @@ priority: P2
 - [ ] AC-5: A document that promises something about itself and does not deliver it is reported, marked as judged by a model
 - [ ] AC-6: Every finding names its file and line, the claim, the evidence it is false, and a proposed fix
 - [ ] AC-7: A finding a deterministic gate should have caught is reported as a gate gap, not only as a document fix
-- [ ] AC-8: A default run covers the documents changed or cited since the latest version tag, and a full run covers every document
-- [ ] AC-9: No document changes until the maintainer says yes, and accepted fixes land on one branch
+- [ ] AC-8: The mechanical checks cover every mapped document on every run; the judge covers documents changed since the latest tag, or all with --all
+- [ ] AC-9: Only script-found, repository-computed fixes whose target still matches are applied without asking, on a branch; everything else is asked
 - [ ] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
+- [ ] AC-11: Ship, wrap and a report-only Gate step run the check script read-only, and the Gate fails only when the script is broken
+- [ ] AC-12: Each always-loaded agent document has a committed byte budget, and the check reports any file over it
+- [ ] AC-13: The report drafts a Fixed line for each reader-facing correction, and the run never edits CHANGELOG.md
 
 ### Currently In Progress
 
-None. D1 to D3 were decided on 2026-12-12. This spec's check script is now needed first, because the write mode's sweep (DS-02 D3), `plab-ship`, `plab-wrap-session` and the Gate (D3) all run it. Its spec revision rewrites AC-8, AC-9 and Requirement 7.
+None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. This skill is built first, because the write skill's sweep, `plab-ship`, `plab-wrap-session` and the Gate all run its check script. The implementation plan waits on the maintainer's review.
 
 ---
 
@@ -69,7 +72,7 @@ The maintainer asked for skills that curate and update documentation, not only c
 
 | Actor | Role | Interaction |
 |---|---|---|
-| Maintainer | Accepts or rejects each fix | Invokes the refresh by name, between releases or before one |
+| Maintainer | Accepts or rejects each asked fix | Invokes `/plab-docs-refresh`, between releases or before one |
 | Facts script | Deterministic checker | Runs every mechanical check and reports findings with evidence |
 | Judge agent | Model reading for what scripts cannot check | Reports self-promises and tense contradictions, each marked as judged |
 
@@ -89,7 +92,7 @@ The maintainer asked for skills that curate and update documentation, not only c
 
 ### Conduct
 
-7. The refresh proposes and the maintainer disposes: nothing changes without a yes, and work lands on a branch through the merge check [S5].
+7. The refresh changes nothing its report does not list. It applies a fix without asking only under the objective rule of D2, asks about every other finding with a suggested patch and its confidence, and lands its work on a branch through the merge check [S5].
 8. The mode follows the checker pattern: a committed sample, a canary proven to fail, and a CI self-test [S5].
 
 ## Acceptance Criteria
@@ -117,11 +120,26 @@ AC-6: Every finding carries the file, the line, the claim as written, the eviden
 
 AC-7: A finding of a kind an existing gate is meant to catch, such as a version number or a dash, is reported under "gate gaps", naming the gate, in addition to the document fix. [S3]
 
-AC-8: A run without options covers documents changed since the latest version-shaped tag, plus documents that cite a file changed since that tag; `--all` covers every document the documentation map names. [model-inference]
+AC-8: Every run applies the mechanical checks to every document the documentation map names. The judge reads only the documents changed since the latest version-shaped tag, or citing a file changed since it; with no such tag it reads every document, and `--all` widens it to every document. [model-inference]
+  Given: a skill added since the latest tag, and `AGENTS.md` unchanged since it
+  When: a run without options happens
+  Then: the mechanical checks report `AGENTS.md`'s stale skill count, and the judge does not read `AGENTS.md`
 
-AC-9: After a run and before a yes, `git status --porcelain` shows no change except the refresh's own report; after a yes, the accepted fixes are applied on one branch other than the default branch. [S5]
+AC-9: A fix is applied without asking only when all three hold: a script check found it, the replacement text is computed from the repository, and the target line still matches the text the report quoted. Such fixes are committed on one branch other than the default branch and listed in the report. Every other finding is asked, each with a suggested patch and a confidence. A run on the default branch applies nothing, and after any run `git status --porcelain` shows no change the report does not list. [S5] [model-inference]
+  Given: a stale skill count found by the script and a self-promise found by the judge
+  When: the run finishes on a branch
+  Then: the count is fixed in a commit the report lists, and the self-promise is asked with a suggested patch
 
 AC-10: The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, each paired with a valid lookalike that must stay clean (a fenced example, an example sentence and a dated historical count), and removing any one rule makes its canary fail. [S5] [model-inference]
+
+AC-11: `lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken, never on a finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]
+
+AC-12: The check script reports each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, whose size in bytes exceeds the budget recorded for it in a committed configuration file. Each file's first budget is its size when the check lands, rounded up to the next 1,024 bytes, and raising a budget is a reviewed change to that file. [S5] [model-inference]
+  Given: a fixture `AGENTS.md` one byte over its recorded budget
+  When: the check runs
+  Then: it reports the file, its size and its budget, and the same file at its budget is clean
+
+AC-13: When a run applies or proposes a fix that corrects a false statement in a page outside `docs/internal/`, its report drafts one `CHANGELOG.md` line under Fixed. The run does not edit `CHANGELOG.md`. [S4] [model-inference]
 
 ## Behavior / Examples
 
@@ -148,6 +166,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | 2026-11-25 | claude (Opus 5.5) | revised | D1 gains option D and its recommendation moves from A to D; D2's recommendation adds a re-check of each target before applying. Both follow the Codex adversarial review of 2026-11-25; no acceptance criterion changed |
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Four acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F7 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and `[model-inference]` is added where the rule is this spec's own reading. **AC-1 old text:** "Given a document that cites `skills/plab-x/missing.md`, which does not exist, the refresh reports that file and line with the finding \"path does not exist\"." **AC-2 old text:** "Given a document that cites `--no-such-flag` for a skill whose scripts and `argument-hint` define no such flag, or names a `plab-` skill with no `skills/<name>/` folder, the refresh reports it." **AC-3 old text:** "Given a document stating \"Fifteen general-purpose agent skills\" in a repository with sixteen `skills/*/SKILL.md` files, the refresh reports the count, the stated number and the real number." Reason for all three: a literal matcher would report this spec's own deliberately missing path, invalid flag and sample count, and would propose replacing a past release's count with today's. **AC-10 old text:** "The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, and removing any one rule makes its canary fail." Reason: a canary with no valid lookalike cannot show that the checker leaves examples and history alone. No criterion was added, so `ac-count` stays 10 |
 | 2026-12-12 | claude (Opus 5.5) | added | D2 gains option D (apply high-confidence fixes by an objective rule, and ask about the rest), and D3 (where else the script checks run) is added, from the maintainer's answers and questions in the walk of 2026-12-12. No criterion changed |
+| 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D6 and D7, written before the implementation plan as its template requires. **AC-8 old text:** "AC-8: A run without options covers documents changed since the latest version-shaped tag, plus documents that cite a file changed since that tag; `--all` covers every document the documentation map names. [model-inference]" Reason: D1 option D runs the mechanical checks on every mapped document and scopes only the judge. **AC-9 old text:** "AC-9: After a run and before a yes, `git status --porcelain` shows no change except the refresh's own report; after a yes, the accepted fixes are applied on one branch other than the default branch. [S5]" Reason: D2 option D applies script-found, repository-computed fixes without asking. **Requirement 7 old text:** "7. The refresh proposes and the maintainer disposes: nothing changes without a yes, and work lands on a branch through the merge check [S5]." **AC-11 added** for D3 option C's read-only callers, **AC-12** for DS-01 D7's byte budget, whose first value is this spec's own rule, and **AC-13** for DS-01 D6 option E's drafted changelog line. `ac-count` goes from 10 to 13 |
 
 ## Sources & Evidence
 
@@ -160,7 +179,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 ### Unverified Claims
 
 - "Counts stated in prose, such as the number of skills, are checked against the repository." - appears in Requirements and AC-3
-- "A run without options covers documents changed since the latest version-shaped tag" - appears in AC-8, pending D1
+- "The judge reads only the documents changed since the latest version-shaped tag" - appears in AC-8
 
 ## Open Questions / Decisions
 
