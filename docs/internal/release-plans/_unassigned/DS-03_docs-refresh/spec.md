@@ -4,9 +4,9 @@ title: "Docs refresh: find the documentation that is no longer true, and propose
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-12
+updated: 2026-12-14
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
-linked-plan: null
+linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
 ac-count: 13
@@ -21,10 +21,10 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-12 by claude (Opus 5.5), the maintainer's answers from the walk of 2026-12-12 recorded, and D3 added and decided
-**Linked plan:** not yet planned
-**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-12 as one skill, `plab-docs`
+**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
+**Last updated:** 2026-12-14 by claude (Opus 5.5), the criteria the decisions changed rewritten, and the implementation plan written
+**Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
+**Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
 **Revisions:** 5
 
 ### Acceptance Criteria Fulfillment
@@ -45,7 +45,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. D1 to D3 were decided on 2026-12-12. This spec's check script is now needed first, because the write mode's sweep (DS-02 D3), `plab-ship`, `plab-wrap-session` and the Gate (D3) all run it. Its spec revision rewrites AC-8, AC-9 and Requirement 7.
+None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. This skill is built first, because the write skill's sweep, `plab-ship`, `plab-wrap-session` and the Gate all run its check script. The implementation plan waits on the maintainer's review.
 
 ---
 

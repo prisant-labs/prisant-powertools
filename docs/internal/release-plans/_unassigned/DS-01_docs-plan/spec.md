@@ -6,7 +6,7 @@ status: draft
 created: 2026-11-24
 updated: 2026-12-14
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
-linked-plan: null
+linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
 ac-count: 11
@@ -20,10 +20,10 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built, and no implementation plan exists
-**Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's third round recorded: D2 and D7 decided, D1 reopened, D6 provisional with option E added
-**Linked plan:** not yet planned
-**Open questions:** 0 open. D1, D3, D4 and D6 are provisional, and D1 and D6 are re-presented to the maintainer (see Open Questions / Decisions)
+**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
+**Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's fifth round recorded (D1 decided as three skills, D6 as option E), the criteria revised, and the implementation plan written
+**Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
+**Open questions:** 0. D3 (page kinds) and D4 (gap ranking) are provisional and in force; the implementation plan's review confirms them
 **Revisions:** 7
 
 ### Acceptance Criteria Fulfillment
@@ -42,7 +42,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. D2, D5 and D7 are decided. D1 (one skill or three) and D6 (how documentation changes reach the changelog) wait on the maintainer's third-round answers. The implementation plan follows those answers, and its spec revision rewrites AC-10 under D5.
+None. Every decision is made, D3 and D4 provisionally. The skill is `plab-docs-plan`, one of three docs skills, and is built after `plab-docs-refresh` (DS-03), whose scripts it uses. The implementation plan waits on the maintainer's review.
 
 ---
 
