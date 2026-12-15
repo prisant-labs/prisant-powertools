@@ -179,15 +179,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
-| D1 | How the three docs modes are packaged | Option A | Decided | 2026-12-12 |
-| D2 | Manual-only or auto-discoverable | Option A, provisional | Provisional | 2026-12-12 |
+| D1 | How the three docs modes are packaged | Option A, provisional | Provisional | 2026-12-14 |
+| D2 | Manual-only or auto-discoverable | Option A | Decided | 2026-12-14 |
 | D3 | Which page kinds beyond Diátaxis's four | Option A, provisional | Provisional | 2026-12-12 |
 | D4 | How gaps are ranked | Option A, provisional | Provisional | 2026-12-12 |
 | D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
-| D6 | Whether documentation changes get their own changelog | (none) | Open | (none) |
-| D7 | How agent-facing documents are tested | (none) | Open | (none) |
+| D6 | Whether documentation changes get their own changelog | Option B, provisional | Provisional | 2026-12-14 |
+| D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
 
-### D1: How the three docs modes are packaged (Decided)
+### D1: How the three docs modes are packaged (Provisional)
 
 **Summary.** Plan, write and refresh can be one skill with three modes, three skills, or the plan can live inside `plab-audit`.
 
@@ -212,15 +212,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Decided 2026-12-12 by jprisant
+> **Maintainer decision:** Provisional 2026-12-14 by jprisant
 >
-> * **Status:** Decided
+> * **Status:** Provisional
 > * **Choice:** Option A
-> * **Reasoning:** In the maintainer's words: "a", after an earlier "I don't like the idea of planning going into audit, but I am open to your recommendations", which ruled out option C. The lens-only pilot the Codex review asked for ran on 2026-12-12 against this repository. It found drift between documents (stale counts and legends, flags missing from skill pages, dead citations, and the size of `AGENTS.md`), all of which a script can own. It did not find the three missing documents AC-10 names, because the lens has no model of the twelve cells; only a plan can find an absence. That also answers the review's F8: the refresh mode's script owns each mechanical check, and the lens keeps its judgment questions.
-> * **Follow-up:** Write an implementation plan for one manual-only skill, `plab-docs`, with `--plan`, `--write` and `--refresh`. In the same change, `skills/plab-audit/references/lenses/docs.md` names the refresh mode's script as the owner of each mechanical check. Tracked in this spec until the plan exists.
-> * **Decided by / date:** jprisant / 2026-12-12
+> * **Reasoning:** On 2026-12-14 the maintainer wrote: "The current proposed approach of one skill with lots of commands and states seems a bit more confusing operationally than multiple skills to me." Option A stays in force until the maintainer chooses again. The choice of 2026-12-12 was, in the maintainer's words: "a", after an earlier "I don't like the idea of planning going into audit, but I am open to your recommendations", which ruled out option C. The lens-only pilot the Codex review asked for ran on 2026-12-12 against this repository. It found drift between documents (stale counts and legends, flags missing from skill pages, dead citations, and the size of `AGENTS.md`), all of which a script can own. It did not find the three missing documents AC-10 names, because the lens has no model of the twelve cells; only a plan can find an absence. That also answers the review's F8: the refresh mode's script owns each mechanical check, and the lens keeps its judgment questions.
+> * **Follow-up:** Re-presented in the walk's third round, on 2026-12-14, against the revised recommendation (option B). No implementation plan is written until the maintainer chooses. If option B is chosen, the single-skill name `plab-docs` is renamed in this spec's D2 and D7, in DS-02, and in DS-03. Under either option, `skills/plab-audit/references/lenses/docs.md` names the refresh check script as the owner of each mechanical check, in the same change as the plan.
+> * **Decided by / date:** jprisant / 2026-12-14
 
-### D2: Manual-only or auto-discoverable (Provisional)
+### D2: Manual-only or auto-discoverable (Decided)
 
 **Summary.** Whether the docs skill fires on its own or only when invoked by name.
 
@@ -237,13 +237,13 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-12 by jprisant
+> **Maintainer decision:** Decided 2026-12-14 by jprisant
 >
-> * **Status:** Provisional
+> * **Status:** Decided
 > * **Choice:** Option A
-> * **Reasoning:** In the maintainer's words: "a, but depending on how it is implemented, it should likely be involved by ship or wrap?", given in a first round of answers the maintainer called preliminary, and not restated in the second round. A manual-only skill cannot be invoked by the model, so ship and wrap cannot call it as a skill, but they can run its script; DS-03 D3 decides where.
-> * **Follow-up:** Carry `disable-model-invocation: true` and `policy.allow_implicit_invocation: false`, which `scripts/codex-invocation-check.py` checks together, and confirm the choice when the implementation plan is reviewed.
-> * **Decided by / date:** jprisant / 2026-12-12
+> * **Reasoning:** In the maintainer's words: "D2 ok", in the walk's third round, read as confirming the provisional choice of 2026-12-12: "a, but depending on how it is implemented, it should likely be involved by ship or wrap?". A manual-only skill cannot be invoked by the model, so ship and wrap cannot call it as a skill, but they can run its script, which DS-03 D3 places in each of them.
+> * **Follow-up:** Every docs skill carries `disable-model-invocation: true` and `policy.allow_implicit_invocation: false`, which `scripts/codex-invocation-check.py` checks together. Tracked in this spec until the implementation plan exists.
+> * **Decided by / date:** jprisant / 2026-12-14
 
 ### D3: Which page kinds beyond Diátaxis's four (Provisional)
 
@@ -323,7 +323,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Follow-up:** Reword AC-10 to name the reader need instead of the folder, in the spec revision that accompanies the implementation plan.
 > * **Decided by / date:** jprisant / 2026-12-12
 
-### D6: Whether documentation changes get their own changelog (Open)
+### D6: Whether documentation changes get their own changelog (Provisional)
 
 **Summary.** Documentation changes could be recorded in a changelog of their own, in a list on each page, or only where they are recorded today.
 
@@ -345,14 +345,15 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Provisional 2026-12-14 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Provisional
+> * **Choice:** Option B
+> * **Reasoning:** In the maintainer's words: "D13 b, how does this compare or unnecessarily duplicate keepachangelog or other widely used standards". The comparison, set out in the revised recommendation, finds that option B departs from Keep a Changelog, which `CHANGELOG.md` says it follows, so the choice is re-presented with option E beside it.
+> * **Follow-up:** Re-presented in the walk's third round, on 2026-12-14. The implementation plan builds whichever of B or E the maintainer confirms; under E, the write and refresh reports draft the CHANGELOG line and `plab-ship`'s documentation step keeps or cuts it.
+> * **Decided by / date:** jprisant / 2026-12-14
 
-### D7: How agent-facing documents are tested (Open)
+### D7: How agent-facing documents are tested (Decided)
 
 **Summary.** The cold reader tests human pages; nothing yet tests the documents an agent reads, such as `AGENTS.md` and each `SKILL.md`.
 
@@ -370,9 +371,10 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-14 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Option B
+> * **Reasoning:** In the maintainer's words: "D14 b".
+> * **Follow-up:** The refresh check script gains a byte budget for each always-loaded agent document, starting with `AGENTS.md`, and the plan mode gains an agent cold reader: a Haiku agent that reads only `AGENTS.md` and answers a fixed set of routing questions, each wrong answer becoming a gap. The questions and their expected answers are committed beside the skill, so a change to them is reviewed like a change to the test. The cold-reader explanation page owed under DS-02 D2 covers both readers. Tracked in this spec until the implementation plan exists.
+> * **Decided by / date:** jprisant / 2026-12-14
