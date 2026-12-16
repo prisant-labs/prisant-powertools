@@ -25,7 +25,7 @@ priority: P2
 **Last updated:** 2026-12-15 by claude (Opus 5.5), AC-11 and AC-12 changed to a fixed, blocking size limit, and the plan changed to match
 **Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
-**Revisions:** 6
+**Revisions:** 7
 
 ### Acceptance Criteria Fulfillment
 
@@ -66,6 +66,7 @@ The maintainer asked for skills that curate and update documentation, not only c
 - Version parity between documents and manifests, which the deterministic gates own [S3].
 - Finding missing documents. That is DS-01 (docs plan).
 - Writing new pages. That is DS-02 (docs write).
+- Specs, implementation plans, release plans and idea notes, which record intent and are supposed to age (DS-01 D8).
 - Prose style, spelling and grammar [S3].
 
 ## Users / Actors
@@ -168,6 +169,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | 2026-12-12 | claude (Opus 5.5) | added | D2 gains option D (apply high-confidence fixes by an objective rule, and ask about the rest), and D3 (where else the script checks run) is added, from the maintainer's answers and questions in the walk of 2026-12-12. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D6 and D7, written before the implementation plan as its template requires. **AC-8 old text:** "AC-8: A run without options covers documents changed since the latest version-shaped tag, plus documents that cite a file changed since that tag; `--all` covers every document the documentation map names. [model-inference]" Reason: D1 option D runs the mechanical checks on every mapped document and scopes only the judge. **AC-9 old text:** "AC-9: After a run and before a yes, `git status --porcelain` shows no change except the refresh's own report; after a yes, the accepted fixes are applied on one branch other than the default branch. [S5]" Reason: D2 option D applies script-found, repository-computed fixes without asking. **Requirement 7 old text:** "7. The refresh proposes and the maintainer disposes: nothing changes without a yes, and work lands on a branch through the merge check [S5]." **AC-11 added** for D3 option C's read-only callers, **AC-12** for DS-01 D7's byte budget, whose first value is this spec's own rule, and **AC-13** for DS-01 D6 option E's drafted changelog line. `ac-count` goes from 10 to 13 |
 | 2026-12-15 | claude (Opus 5.5) | revised | The size rule becomes a fixed limit that blocks, after the maintainer answered "enforce best practices... whatever that is" when asked what limit `AGENTS.md` should have. **AC-11 old text:** "`lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken, never on a finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]" **AC-12 old text:** "The check script reports each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, whose size in bytes exceeds the budget recorded for it in a committed configuration file. Each file's first budget is its size when the check lands, rounded up to the next 1,024 bytes, and raising a budget is a reviewed change to that file. [S5] [model-inference]" Reason: a first budget equal to the current size rounded up (35,840 bytes) would have approved a file Codex already cut at 32,768 bytes, and raising the budget with each addition limits nothing. The 32,768-byte cut is Codex's; 24,576 is this spec's own choice, made under that delegation. Blocking on size alone is an exception to D3 option C, whose step otherwise still reports without blocking. `AGENTS.md` was cut to 20,373 bytes in the same pull request, and source S6 is added |
+| 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
 
 ## Sources & Evidence
 
