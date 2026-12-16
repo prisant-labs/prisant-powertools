@@ -79,7 +79,7 @@ Exit 1 names each gap: fix the words and build again, and never edit the report 
 
 ### 5. Ask
 
-Show the answer, then each numbered finding under Asked and Judged by a model: the place, the sentence, why it looks wrong, the proposed line and the confidence. Take one line, such as `1 y, 3 n` or `ok` for all of them. Silence approves nothing. Mention the unverified findings by number only, and never present one as false.
+Show the answer, then each numbered finding under Asked and Judged by a model: the place, the sentence, why it looks wrong, the proposed line and the confidence. Take one line, such as `1 y, 3 n`, or `ok` for every finding with a proposed line. A finding without one needs a direction, such as `2 delete` or `4 say it is planned`, so say which those are. Silence approves nothing. Mention the unverified findings by number only, and never present one as false.
 
 Apply the accepted ones by id, which may be several at once:
 

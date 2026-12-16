@@ -23,7 +23,7 @@ The skill runs only when you type its name.
 
 3. Wait for the summary. It says what was wrong, what was corrected, and which numbered findings need your answer.
 
-4. Answer in one line. `1 y, 3 n` accepts the first finding and declines the third. `ok` accepts all of them. A finding you leave out stays open.
+4. Answer in one line. `1 y, 3 n` accepts the first finding and declines the third. `ok` accepts every proposed line. Some findings have no proposed line, because only you know the right words. Answer those with what you want, such as `2 delete` or `4 say it is planned`. A finding you leave out stays open.
 
 5. Review the commits, then merge the branch as you merge any other. `/plab-ship` can do it for you.
 
