@@ -21,10 +21,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-15 by claude (Opus 5.5), D3 (page kinds) and D4 (gap ranking) decided at option A
+**Last updated:** 2026-12-15 by claude (Opus 5.5), D3 (page kinds), D4 (gap ranking) and D8 (planning files are not documentation) decided at option A
 **Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
-**Open questions:** every recorded decision is settled. One question raised on 2026-12-15 is not recorded below yet: whether specs, implementation plans and release plans are documentation the docs skills cover. It is settled before Phase 1 is built
-**Revisions:** 7
+**Open questions:** 0. D1 to D8 are decided
+**Revisions:** 8
 
 ### Acceptance Criteria Fulfillment
 
@@ -67,6 +67,7 @@ The maintainer asked for skills that create, expand, curate and update documenta
 - Finding documents that are no longer true. That is DS-03 (docs refresh).
 - Version parity between documents and manifests, which the repository's deterministic gates own [S4].
 - Grading prose style, spelling or grammar [S4].
+- Specs, implementation plans, release plans and idea notes, which record intent and are supposed to age (D8).
 - Replacing `plab-ship`'s per-branch documentation block. A ship still fills its twelve cells for the change it carries [S3].
 
 ## Users / Actors
@@ -166,6 +167,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | 2026-12-14 | claude (Opus 5.5) | revised | D1 reopened at the maintainer's request, with the facts that changed and a revised recommendation (option B). D6 gains option E and a revised recommendation (option E), after the maintainer asked how option B compares with Keep a Changelog. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | corrected | D1's reopen note no longer says two facts changed; they were true when the recommendation was written and had not been checked. It also records that Codex keeps a manual-only skill's description out of context. D6 option E is made exact (which changes earn a line, under which heading, and who edits the file), and the revised recommendation cites Release Please's default of hiding `docs` commits. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by the decisions of 2026-12-12 and 2026-12-14, written before the implementation plan as its template requires. **AC-10 old text:** "AC-10: A first run on this repository lists, among its gaps, an architecture overview, a releases folder and the documentation map file, the three documents the maintainer's to-do list records as missing. [S2]" Reason: D5 option C replaces the releases folder with the reader need it stood for, and the run is pinned to commit 457646d because the documents it expects to be missing may be written before the skill is built. **AC-11 added** for D7 option B, the agent cold reader. D7's byte budget is DS-03 AC-12, because the refresh check script owns it. `ac-count` goes from 10 to 11 |
+| 2026-12-15 | claude (Opus 5.5) | added | D8 (whether planning files are documentation), raised while the maintainer answered D3, and the Non-Goals line that records its answer. DS-02 and DS-03 gain the same line. No criterion changed, because AC-1 already covers only the files the documentation map matches |
 
 ## Sources & Evidence
 
@@ -195,6 +197,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | D5 | What AC-10's "releases folder" requires | Option C | Decided | 2026-12-12 |
 | D6 | Whether documentation changes get their own changelog | Option E | Decided | 2026-12-14 |
 | D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
+| D8 | Whether planning files are documentation | Option A | Decided | 2026-12-15 |
 
 ### D1: How the three docs modes are packaged (Decided)
 
@@ -387,3 +390,29 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Reasoning:** In the maintainer's words: "D14 b".
 > * **Follow-up:** The refresh check script gains a byte budget for each always-loaded agent document, starting with `AGENTS.md`, and the plan mode gains an agent cold reader: a Haiku agent that reads only `AGENTS.md` and answers a fixed set of routing questions, each wrong answer becoming a gap. The questions and their expected answers are committed beside the skill, so a change to them is reviewed like a change to the test. The cold-reader explanation page owed under DS-02 D2 covers both readers. Tracked in this spec until the implementation plan exists.
 > * **Decided by / date:** jprisant / 2026-12-14
+
+### D8: Whether planning files are documentation (Decided)
+
+**Summary.** Specs, implementation plans, release plans and idea notes sit under `docs/internal/`, so the documentation map counts them as technical documentation.
+
+**Context.** They are 71 of the 80 Markdown files under `docs/internal/` on 2026-12-15. They record what was intended when they were written, so many of their statements are meant to stop being true. A hand run of the planned page-kind rules over 11 of them gave no label that fit. They already have their own checks, `scripts/frontmatter-check.py` and `scripts/doc-lifecycle-check.py`. The question came up when the maintainer asked, while answering D3, how technical and architecture documents fit the page kinds.
+
+**Desired outcome.** The docs skills report on the pages someone reads to use, understand or change the plugin as it is now, and are not swamped by records of past intent.
+
+**Options / approaches.**
+
+* **Option A:** outside. The documentation map lists the spec, plan and release-plan folders and `docs/internal/ideas/` under `not-docs`. The release index, the plan template and the folder's README stay in.
+* **Option B:** inside, with a ninth page kind, "planning record".
+* **Option C:** inside, with the eight kinds as they are.
+
+**Recommendation.** Option A. It matches what the maintainer asked the docs skills to cover, and it changes one line of data. Option B was recommended first, on the same day, without going back to that request. Confidence high.
+
+---
+
+> **Maintainer decision:** Decided 2026-12-15 by jprisant
+>
+> * **Status:** Decided
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "Yes, skip them", after "my initial intend for the docs skills was about the user, technical, and agent document at the \"public repo\" level of sort."
+> * **Follow-up:** `.claude/plab-ship.local.md` carries the rule for this repository. DS-03 Phase 1 adds the same two globs to the built-in map in `lib/docs-map.py`, so that a repository with no map file follows it too.
+> * **Decided by / date:** jprisant / 2026-12-15

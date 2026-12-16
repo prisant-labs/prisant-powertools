@@ -4,7 +4,7 @@ title: "Docs write: create or expand one documentation page of one kind, with re
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-14
+updated: 2026-12-15
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -22,10 +22,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-14 by claude (Opus 5.5), the criteria the decisions changed rewritten, and the implementation plan written
+**Last updated:** 2026-12-15 by claude (Opus 5.5), a Non-Goals line added for DS-01 D8 (planning files are not documentation)
 **Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built third, after DS-03 (docs refresh) and DS-01 (docs plan)
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-write`
-**Revisions:** 5
+**Revisions:** 6
 
 ### Acceptance Criteria Fulfillment
 
@@ -66,6 +66,7 @@ The maintainer asked for skills that create and expand documentation [S1]. The d
 
 - Deciding what to write. That is DS-01 (docs plan), or the maintainer naming the cell, kind and path.
 - Rewriting a page that is out of date. That is DS-03 (docs refresh).
+- Specs, implementation plans, release plans and idea notes, which are not documentation here (DS-01 D8).
 - Guide bundles in four formats, which `plab-guide` produces [S5].
 - Merging, tagging or releasing, which `plab-ship` does [S5].
 
@@ -170,6 +171,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Three acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review findings F1 and F3 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). The source citations are unchanged, and AC-5 gains `[model-inference]` because the rule that a push, merge, tag or publish is never run is this spec's reading of the standard. **AC-1 old text:** "A run given `--gap gap-NN` writes the page that gap names; a run given an explicit cell, kind and path writes that page; a run given neither, or a gap id absent from the newest plan, writes nothing and says which input is missing." Reason: a bare id resolved against the newest plan can name a different page than the one the maintainer picked, because DS-01 AC-5 only keeps ids unique within one plan. **AC-5 old text:** "Every fenced command in the page is followed by output the run captured from executing it, or by a line saying it was not run and why, such as that it changes something outside a throwaway folder." Reason: captured output with no exit status or expected result passes when the command failed, and the old wording did not say which commands are never run. **AC-8 old text:** "For a human-layer page, the run sends only that page to a Sonnet cold reader with the standard's five questions, and the run's report lists every question the reader could not answer, each marked fixed on the branch or recorded as unfixed with a reason." Reason: the standard's cold reader also follows the quick start and reports each step that did not behave as written, which the old text left out. No criterion was added, so `ac-count` stays 10 |
 | 2026-12-12 | claude (Opus 5.5) | added | D1 gains option D (commit automatically behind a personal-data screen), and D3 gains options E and F (any number of pages of one request, and a sweep after writing), from the maintainer's answers in the walk of 2026-12-12. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D1 and D6, written before the implementation plan as its template requires. **AC-2 old text:** "AC-2: After a run, exactly one documentation file is new or changed, apart from the one link AC-7 allows, and the checker classifies it as a single kind. [S4]" Reason: D3 option F allows up to five pages of one target, listed before the first write. **AC-3 old text:** "AC-3: When a run expands an existing page, the page's kind before and after the run is the same; any content of another kind appears in a separate page that the expanded page links to. [S4] [model-inference]" Reason: the extra pages must come from the one target, never another gap. **AC-9 old text:** "AC-9: A run on the default branch writes nothing and says to create a branch; a run on any other branch never runs `git merge`, `gh pr merge` or `git push` to the default branch. [S5]" Reason: D1 option D commits each page behind a screen. **Requirement 2 old text:** "2. A run writes or expands one page, and that page is of one kind, because a page that does two jobs does neither well [S4]." **AC-11 added** for D3 option F's report-only sweep, **AC-12** for DS-01 D6 option E's drafted changelog line, and **AC-13** for D2's explanation page. `spec-dependencies` gains DS-03, whose check script the sweep runs. `ac-count` goes from 10 to 13 |
+| 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
 
 ## Sources & Evidence
 

@@ -175,7 +175,7 @@ prisant-powertools/
 ├── docs/
 │   ├── skills/              # one usage guide per skill
 │   ├── status-skills.md     # every skill's current version, invocation and output location
-│   └── internal/            # specs, implementation plans and release plans
+│   └── internal/            # architecture overview, decision records, specs and plans
 ├── references/              # shared authoring guidance the skills load
 ├── lib/                     # shared executable helpers
 ├── scripts/                 # CI gates: dashes, version parity, skill drift, doc lifecycle

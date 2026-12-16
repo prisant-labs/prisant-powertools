@@ -10,6 +10,8 @@ Eight of the fifteen ship with `disable-model-invocation: true` and run only whe
 
 The reason each of the eight is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
 
+How the parts fit together, and which skills share code, is in `docs/internal/architecture.md`. Which files count as documentation is in `.claude/plab-ship.local.md`.
+
 ## Design frame
 
 **This plugin is built for its maintainer's own use.** The repository is public because there is no reason for it not to be, not because the skills target an adoption curve. Where a general-purpose choice and a personally-useful choice diverge, the personally-useful one wins.
