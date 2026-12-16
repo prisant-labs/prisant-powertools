@@ -1,0 +1,7 @@
+{
+  "about": "What a user can call, and where the page for it belongs. A page counts only when it has real content, so an empty folder is never a page.",
+  "sources": [
+    {"name": "skill", "glob": "skills/*/SKILL.md", "folder": "docs/skills/{name}", "file": "docs/skills/{name}.md", "proposed_path": "docs/skills/{name}/README.md"},
+    {"name": "command", "glob": "commands/*.md", "folder": null, "file": "docs/commands/{name}.md", "proposed_path": "docs/commands/{name}.md"}
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "about": "What each of the twelve cells needs before it counts as present. A cell is one of three readers at one of four depths, from skills/plab-ship/references/documentation-standard.md. Review this file as you would a test: change a probe only together with a check in test-derive-docs-facts.py that fails without the change.",
+  "cells": {
+    "human/discover": {"question": "Does a person know that it exists?", "probes": [
+      {"id": "readme", "required": true, "test": "real_file_glob", "globs": ["README*"], "needs": "a README", "kind_needed": "how-to", "reader": "human", "proposed_path": "README.md"},
+      {"id": "changes", "required": true, "test": "real_file_glob", "globs": ["CHANGELOG*", "RELEASES*", "docs/releases/*"], "needs": "a record of what each version changed", "kind_needed": "changelog", "reader": "human", "proposed_path": "CHANGELOG.md"}]},
+    "human/use": {"question": "Can a person use it correctly the first time?", "probes": [
+      {"id": "start", "required": true, "test": "heading_in_layer", "layer": "human", "regex": "quick ?start|getting started|install|usage", "needs": "a quick start", "kind_needed": "how-to", "reader": "human", "proposed_path": "README.md"},
+      {"id": "example", "required": true, "test": "fenced_code_in_layer", "layer": "human", "needs": "a command or an example to copy", "kind_needed": "how-to", "reader": "human", "proposed_path": "README.md"}]},
+    "human/understand": {"question": "Is the reason recorded for a person who uses it?", "probes": [
+      {"id": "why", "required": true, "test": "heading_in_layer", "layer": "human", "regex": "\\bwhy\\b|design|rationale|limits|when not to use|how it works|background", "needs": "how it works, why, and when not to use it", "kind_needed": "explanation", "reader": "human", "proposed_path": "docs/how-it-works.md"}]},
+    "human/trust": {"question": "Can a person tell that it worked, and recover when it did not?", "probes": [
+      {"id": "recover", "required": true, "test": "heading_in_layer", "layer": "human", "regex": "troubleshoot|faq|common problems|\\berrors?\\b", "needs": "troubleshooting", "kind_needed": "how-to", "reader": "human", "proposed_path": "docs/troubleshooting.md"},
+      {"id": "expected", "required": true, "test": "heading_in_layer", "layer": "human", "regex": "^(how to )?(upgrad|migrat)|expected output|what you should see|it worked", "needs": "what a successful run or an upgrade looks like", "kind_needed": "how-to", "reader": "human", "proposed_path": "docs/upgrade.md"}]},
+    "technical/discover": {"question": "Can a maintainer find the parts?", "probes": [
+      {"id": "overview", "required": true, "test": "name_or_title", "layer": "technical", "regex": "architecture(?![ -]decision)|overview|structure", "needs": "an architecture overview", "kind_needed": "explanation", "reader": "technical", "proposed_path": "docs/internal/architecture.md"},
+      {"id": "index", "required": true, "test": "real_file_glob", "layer": "technical", "globs": ["*INDEX*", "docs/status*"], "needs": "an index or a status page", "kind_needed": "reference", "reader": "technical", "proposed_path": "docs/status.md"},
+      {"id": "map", "required": true, "test": "tracked_glob", "globs": [".claude/plab-ship.local.md"], "needs": "a documentation map, which tells tools which files are documentation", "kind_needed": "reference", "reader": "technical", "proposed_path": ".claude/plab-ship.local.md"}]},
+    "technical/use": {"question": "Can a maintainer build, test and release it?", "probes": [
+      {"id": "commands", "required": true, "test": "heading_in_layer", "layer": "technical", "regex": "^(how to )?(build|test|releas)(s|e|ing)?\\b(?! plan)", "needs": "the build, test and release commands", "kind_needed": "how-to", "reader": "technical", "proposed_path": "docs/internal/build-test-release.md"},
+      {"id": "config", "required": true, "test": "tracked_glob", "globs": ["*.schema.json", "docs/*config*"], "needs": "a schema or a page for its settings", "kind_needed": "reference", "reader": "technical", "proposed_path": "docs/internal/configuration.md"}]},
+    "technical/understand": {"question": "Is the reason behind each big choice recorded?", "probes": [
+      {"id": "decisions", "required": true, "test": "heading_in_layer", "layer": "technical", "kind": "decision-record", "regex": "options|alternatives|rejected", "needs": "a decision record with the options that lost", "kind_needed": "decision-record", "reader": "technical", "proposed_path": "docs/decisions/0001-first-decision.md"}]},
+    "technical/trust": {"question": "Can a maintainer show that it works, and undo a bad change?", "probes": [
+      {"id": "undo", "required": true, "test": "heading_in_layer", "layer": "technical", "except": ["*template*"], "regex": "rollback|roll back|undo|failure modes|failure", "needs": "how to undo a bad change", "kind_needed": "how-to", "reader": "technical", "proposed_path": "docs/internal/undo-a-change.md"},
+      {"id": "tests", "required": true, "test": "tracked_glob", "globs": ["tests/*", "scripts/test-*", "*/test-*"], "needs": "tests", "kind_needed": "reference", "reader": "technical", "proposed_path": "tests/"}]},
+    "agentic/discover": {"question": "Does an agent know what is here?", "probes": [
+      {"id": "agents", "required": true, "test": "real_file_glob", "globs": ["AGENTS.md"], "needs": "an AGENTS.md", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"},
+      {"id": "descriptions", "required": true, "test": "skills_described", "min_words": 10, "needs": "a description on every skill that says when to use it", "kind_needed": "skill-reference", "reader": "agentic", "proposed_path": "skills/"}]},
+    "agentic/use": {"question": "Does an agent have the exact commands?", "probes": [
+      {"id": "commands", "required": true, "test": "heading_in_layer", "layer": "agentic", "kind": "agent-instructions", "regex": "\\b(build|commands|validate|test|run)", "needs": "the exact commands", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"},
+      {"id": "harnesses", "required": true, "test": "text_in_layer", "layer": "agentic", "kind": "agent-instructions", "all": ["Claude Code", "Codex"], "needs": "how to use it in both Claude Code and Codex", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"}]},
+    "agentic/understand": {"question": "Does an agent know the rules, and why they exist?", "probes": [
+      {"id": "rules", "required": true, "test": "heading_in_layer", "layer": "agentic", "kind": "agent-instructions", "regex": "conventions|\\brules\\b|design frame|engineering discipline", "needs": "the rules that the code does not show, each with its reason", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"}]},
+    "agentic/trust": {"question": "Can an agent check its own work?", "probes": [
+      {"id": "checks", "required": true, "test": "tracked_glob", "globs": ["evals/*", "scripts/*check*"], "needs": "a check that an agent can run", "kind_needed": "reference", "reader": "agentic", "proposed_path": "evals/"},
+      {"id": "unverified", "required": true, "test": "heading_in_layer", "layer": "agentic", "regex": "unverified|known limits|not verified|what remains", "needs": "what remains unproved", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"}]}
+  }
+}
