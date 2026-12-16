@@ -312,6 +312,23 @@ jobs:
         if: always()
         run: python3 skills/plab-org-profile-readme/scripts/test-profile-scripts.py
 
+      # plab-docs-refresh (DS-03). The report checker breaks the committed sample
+      # once per rule, so exit 2 means a rule has gone blind. The script tests
+      # build throwaway git repositories and also read the skill's own text.
+      - name: The docs refresh report checker, against its committed sample
+        if: always()
+        run: python3 skills/plab-docs-refresh/scripts/report-check.py --self-test
+
+      - name: The docs refresh scripts and skill text
+        if: always()
+        run: python3 skills/plab-docs-refresh/scripts/test-refresh-scripts.py
+
+      # Three documentation pages for each skill (DS-03 AC-14). The skills that
+      # predate the rule are listed in the script, and the list only shrinks.
+      - name: Every skill has its three documentation pages
+        if: always()
+        run: python3 scripts/skill-docs-check.py
+
       # The session pair, plab-wrap-session and plab-continue-session. These
       # four suites existed and passed locally but never ran here, so the
       # tag-sort defect fixed in PR #60 shipped past a green CI. Each builds

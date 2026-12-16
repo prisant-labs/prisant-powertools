@@ -284,6 +284,9 @@ def test_skill_text():
     check("the skill names the merge rule rather than a path to the check", "solo-repo merge rule" in text)
     check("a missing check fails closed", "never a pass" in text)
     check("the cold reader names a model", re.search(r"cold reader[^\n]*Sonnet|Sonnet[^\n]*cold reader", all_text, re.I))
+    check("step 3 runs the documentation check read-only, and only with a map",
+          "docs-check.py" in text and "reads and never writes" in text and "When `doc_map.source` is `settings`" in text)
+    check("a documentation finding elsewhere never blocks the merge", "never let it block the merge" in text)
     check("the report opens in plain English, with both kinds of value",
           "## In Plain English" in text and "End-user value" in text and "Technical value" in text
           and "1. **In plain English.**" in text)

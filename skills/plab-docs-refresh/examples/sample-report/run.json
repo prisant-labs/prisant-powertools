@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "repo": "sample",
+  "head": "77ad00b2b7d20223481b8db7b952e0165b874d70",
+  "map": {
+    "source": "detected"
+  },
+  "latest_version_tag": "v1.0.0",
+  "findings": [
+    {
+      "id": "count-stale:AGENTS.md:3:16e018ec",
+      "rule": "count-stale",
+      "status": "false",
+      "file": "AGENTS.md",
+      "line": 3,
+      "claim": "Two general-purpose agent skills for the sample repository.",
+      "span": "Two",
+      "evidence": "the text says Two and the repository has 3 skills",
+      "fix": {
+        "old": "Two general-purpose agent skills for the sample repository.",
+        "new": "Three general-purpose agent skills for the sample repository.",
+        "auto": true,
+        "basis": "counted from skills/*/SKILL.md"
+      },
+      "proposal": "Replace Two with Three.",
+      "gate": null
+    },
+    {
+      "id": "path-missing:README.md:3:3b2226b2",
+      "rule": "path-missing",
+      "status": "false",
+      "file": "README.md",
+      "line": 3,
+      "claim": "The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.",
+      "span": "skills/plab-x/missing.md",
+      "evidence": "path does not exist: `skills/plab-x/missing.md` is not in the repository",
+      "fix": {
+        "old": "The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.",
+        "new": "The guide is `docs/guide.md`.\n\nIt holds the rules.\n\nRead it first.",
+        "auto": false,
+        "basis": "the maintainer's answer"
+      },
+      "proposal": "Correct the path, or delete the reference.",
+      "gate": null
+    },
+    {
+      "id": "name-missing:README.md:5:ebd1200f",
+      "rule": "name-missing",
+      "status": "false",
+      "file": "README.md",
+      "line": 5,
+      "claim": "Run `plab-ghost` first.",
+      "span": "plab-ghost",
+      "evidence": "there is no `skills/plab-ghost/` folder",
+      "fix": {
+        "old": "Run `plab-ghost` first.",
+        "new": null,
+        "auto": false,
+        "basis": "the maintainer's answer"
+      },
+      "proposal": "Name a current skill, or delete the mention.",
+      "gate": null
+    },
+    {
+      "id": "ignored-cite:README.md:7:35e0384f",
+      "rule": "ignored-cite",
+      "status": "false",
+      "file": "README.md",
+      "line": 7,
+      "claim": "See `private/notes.md` for the details.",
+      "span": "private/notes.md",
+      "evidence": "git ignores `private/notes.md`, so nobody who clones the repository can open it",
+      "fix": null,
+      "proposal": "Cite a tracked file, or say what the file holds instead of pointing at it.",
+      "gate": null
+    },
+    {
+      "id": "dash-excluded:docs/dash.md:3:1b93795b",
+      "rule": "dash-excluded",
+      "status": "unverified",
+      "file": "docs/dash.md",
+      "line": 3,
+      "claim": "An em-dash -- here.",
+      "span": "--",
+      "evidence": "1 line(s) hold an em-dash or an en-dash, and the dash gate excludes this file by name",
+      "fix": null,
+      "proposal": "Keep the exclusion if the dashes are the subject of the page; otherwise remove it.",
+      "gate": {
+        "name": "scripts/check-dashes.py",
+        "reason": "the file is in its EXCLUSIONS set"
+      }
+    },
+    {
+      "id": "flag-missing:docs/notes.md:3:02bccc8d",
+      "rule": "flag-missing",
+      "status": "false",
+      "file": "docs/notes.md",
+      "line": 3,
+      "claim": "`plab-a` accepts `--no-such-flag` on every run. `plab-a` accepts `--known` too.",
+      "span": "--no-such-flag",
+      "evidence": "neither the argument hint nor the scripts of `plab-a` define `--no-such-flag`",
+      "fix": null,
+      "proposal": "Name a flag the skill defines, or delete the mention.",
+      "gate": null
+    },
+    {
+      "id": "version-claim:docs/notes.md:7:c07b8ffc",
+      "rule": "version-claim",
+      "status": "false",
+      "file": "docs/notes.md",
+      "line": 7,
+      "claim": "`plab-a` 1.0.0 is the current version.",
+      "span": "plab-a 1.0.0",
+      "evidence": "`plab-a` is at 1.1.0, and the text says 1.0.0",
+      "fix": {
+        "old": "`plab-a` 1.0.0 is the current version.",
+        "new": "`plab-a` 1.1.0 is the current version.",
+        "auto": true,
+        "basis": "read from skills/plab-a/SKILL.md"
+      },
+      "proposal": "Replace 1.0.0 with 1.1.0.",
+      "gate": {
+        "name": "scripts/version-parity-check.py",
+        "reason": "docs/notes.md:7 is not one of the places that gate reads"
+      }
+    },
+    {
+      "id": "path-missing:docs/notes.md:11:dd347782",
+      "rule": "path-missing",
+      "status": "unverified",
+      "file": "docs/notes.md",
+      "line": 11,
+      "claim": "The file `scripts/later.py` will be added in the next release.",
+      "span": "scripts/later.py",
+      "evidence": "path does not exist: `scripts/later.py` is not in the repository; the sentence is conditional or about the future",
+      "fix": null,
+      "proposal": "Correct the path, or delete the reference.",
+      "gate": null
+    },
+    {
+      "id": "path-missing:skills/plab-a/SKILL.md:13:8ac1e06d",
+      "rule": "path-missing",
+      "status": "false",
+      "file": "skills/plab-a/SKILL.md",
+      "line": 13,
+      "claim": "The limits are in `references/gone.md`.",
+      "span": "references/gone.md",
+      "evidence": "path does not exist: `references/gone.md` is not in the repository",
+      "fix": null,
+      "proposal": "Correct the path, or delete the reference.",
+      "gate": null
+    },
+    {
+      "id": "judged-self-promise:docs/log.md:3:bd06475a",
+      "rule": "judged-self-promise",
+      "status": "judged",
+      "file": "docs/log.md",
+      "line": 3,
+      "claim": "Every change to this page is recorded at the end of it.",
+      "span": "Every change to this page is recorded at the end of it.",
+      "evidence": "The page ends without any record of changes.",
+      "fix": {
+        "old": "Every change to this page is recorded at the end of it.",
+        "new": "Changes to this page are in the git history.",
+        "auto": false,
+        "basis": "proposed by the judge"
+      },
+      "proposal": "Replace the line as shown.",
+      "gate": null,
+      "confidence": "medium"
+    }
+  ],
+  "gate_gaps": [
+    "dash-excluded:docs/dash.md:3:1b93795b",
+    "version-claim:docs/notes.md:7:c07b8ffc"
+  ],
+  "judge_scope": {
+    "mode": "since-tag",
+    "tag": "v1.0.0",
+    "documents": [
+      {
+        "file": "README.md",
+        "why": "cites docs/guide.md"
+      },
+      {
+        "file": "docs/guide.md",
+        "why": "changed since the tag"
+      },
+      {
+        "file": "docs/log.md",
+        "why": "changed since the tag"
+      },
+      {
+        "file": "skills/plab-c/SKILL.md",
+        "why": "changed since the tag"
+      }
+    ]
+  },
+  "checked": {
+    "documents": 13,
+    "rules": [
+      "path-missing",
+      "name-missing",
+      "flag-missing",
+      "count-stale",
+      "ignored-cite",
+      "version-claim",
+      "dash-excluded",
+      "budget-over"
+    ],
+    "skills": 3,
+    "budgets": "not configured"
+  },
+  "run": {
+    "branch": "docs/refresh",
+    "default_branch": "main",
+    "may_apply": true,
+    "judged_read": [
+      "docs/log.md"
+    ],
+    "judged_missing": [
+      "README.md",
+      "docs/guide.md",
+      "skills/plab-c/SKILL.md"
+    ],
+    "dropped": [
+      {
+        "where": "docs/log.md:3",
+        "quote": "This sentence is not on the page.",
+        "reason": "the quote is not on that line"
+      }
+    ],
+    "applied": {
+      "count-stale:AGENTS.md:3:16e018ec": "9b96e5cb8e307be8d43b156d67da17802a341747",
+      "version-claim:docs/notes.md:7:c07b8ffc": "9b96e5cb8e307be8d43b156d67da17802a341747",
+      "path-missing:README.md:3:3b2226b2": "ce7f99d31ab2913b3d8e72d4e6b488fe82bb0d8a",
+      "name-missing:README.md:5:ebd1200f": "ce7f99d31ab2913b3d8e72d4e6b488fe82bb0d8a"
+    },
+    "held": {
+      "judged-self-promise:docs/log.md:3:bd06475a": "the line has changed since the report"
+    },
+    "answers": {
+      "judged-tense:CHANGELOG.md:1:00000000": "accepted",
+      "judged-self-promise:docs/log.md:3:bd06475a": "accepted",
+      "path-missing:README.md:3:3b2226b2": "accepted",
+      "name-missing:README.md:5:ebd1200f": "accepted",
+      "flag-missing:docs/notes.md:3:02bccc8d": "declined"
+    }
+  }
+}

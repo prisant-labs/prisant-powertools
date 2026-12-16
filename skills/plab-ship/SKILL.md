@@ -56,6 +56,7 @@ Follow `references/documentation-standard.md`. This step comes before verificati
 - Fill all twelve cells for the branch: each of human, technical and agentic docs, at each of the discover, use, understand and trust depths. A cell records the file updated, the file already correct, or why it does not apply.
 - Use the repository's documentation map from `doc_map`. When `doc_map.source` is `detected`, propose a map in the record's Unverified section.
 - List every new flag, command, path and skill name on the block's `**New surface:**` line, each in backticks. Each must appear in a human-layer file.
+- When `doc_map.source` is `settings`, run the documentation check, which reads and never writes: `python <this skill's base directory>/../../lib/docs-check.py --repo <project root> --json`. Fix on the branch every finding whose `file` is a document the branch changed, or record why it stays. Name every other finding in one line under Unverified, and never let it block the merge. Exit 2 means the check could not prove itself: record "docs check: broken" under Unverified, and never call the documents checked. Without a map of its own a repository gets too many false claims, so record "docs check: not run, no documentation map" instead.
 - For a feature or a behaviour change, run the cold reader the standard describes, on Sonnet, and fix the gaps it reports. For a fix that changes no behaviour, record why it did not run.
 
 Commit the documentation to the branch and push it.

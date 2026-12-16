@@ -118,6 +118,7 @@ COUNT_SHAPES = [
     (("manual",), re.compile(r"\b(?:each of the|the same) %s (?:is %s|ships with|also carry)" % (NUMBER, MANUAL), re.I)),
     (("any",), re.compile(r"\b(?:the|all) %s (?:agent )?skills\b" % NUMBER, re.I)),
 ]
+STANDING_COUNT_RE = re.compile(r"\*\*Skills:?\*\*|\bskills, one folder each", re.I)
 
 
 class Broken(Exception):
@@ -588,8 +589,12 @@ def rule_count_stale(repo, lines):
                     stated = number_of(word)
                     if stated == counts.get(scope) or (scope == "any" and (stated < 5 or stated in counts.values())):
                         continue
-                    sentence, _, _ = line.sentence(start)
-                    if guarded(line, sentence, "fence", "example-sentence", "history") or COUNT_TIED_RE.search(sentence):
+                    sentence, at, _ = line.sentence(start)
+                    # A labelled count and the folder tree stand for the present, whatever else is on the line.
+                    standing = STANDING_COUNT_RE.search(line.text)
+                    said = "" if standing else sentence
+                    if (guarded(line, said, "history") or COUNT_TIED_RE.search(said)
+                            or not standing and guarded(line, said, "fence") or guarded(line, said[:start - at], "example-sentence")):
                         continue
                     if scope == "any" and page_skill(line.doc):
                         continue  # a skill's page may count another project's skills

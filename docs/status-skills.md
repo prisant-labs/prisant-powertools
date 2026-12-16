@@ -2,7 +2,7 @@
 
 The current configuration of every skill in `prisant-powertools`, as declared in the repository. One row per skill, plus the setup each one needs and where its output lands.
 
-**Plugin version:** 0.17.0 **Skills:** 15 (7 auto-discoverable, 8 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-12
+**Plugin version:** 0.17.0 **Skills:** 16 (7 auto-discoverable, 9 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-15
 
 > This file describes what the repository declares, not what is installed on any given machine. To check a local install, read `~/.claude/plugins/installed_plugins.json`.
 
@@ -13,7 +13,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | Skill | Version | Invocation | Argument hint | Output lands in |
 |---|---|---|---|---|
 | `plab-ai-review` | 1.3.0 | Auto + explicit | `<doc.md> [--reviewer codex\|gpt\|gemini] [--dispatch] [--respond] [--collect] [--close]` | Beside the source doc, plus `_archive/` on `--close` |
-| `plab-audit` | 1.1.1 | **Explicit only** | `<path> [--appraise\|--audit\|--roadmap] [--type ...] [--lens=docs] [--out <path>]` | `_output/plab-audit/<repo>_<YYYY-MM-DD>/` |
+| `plab-audit` | 1.1.2 | **Explicit only** | `<path> [--appraise\|--audit\|--roadmap] [--type ...] [--lens=docs] [--out <path>]` | `_output/plab-audit/<repo>_<YYYY-MM-DD>/` |
 | `plab-current-status` | 1.1.1 | **Explicit only** | `[<byline>] [--no-fetch]` | `_local/_status/YYYY-MM-DD_<model>_<byline>.md` (gitignored) |
 | `plab-project-pulse` | 1.1.1 | **Explicit only** | `[--quick\|--week] [--date YYYY-MM-DD] [--config <path>] [--digest <file>] [--out <dir>]` | `<output_dir>/YYYY-MM-DD/`, private, outside any repository or ignored by it |
 | `plab-usage-audit` | 1.1.1 | **Explicit only** | `[--date YYYY-MM-DD] [--config <path>] [--digest <file>] [--out <dir>]` | `<output_dir>/YYYY-MM-DD_claude-usage/`; a tracked folder only when the settings allow it |
@@ -24,9 +24,10 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-resolve-open-items` | 1.2.0 | Auto + explicit | `[--backlog \| <document>]` | Each item's home document; the walk record and any backlog file in `_local/decisions/` |
 | `plab-spec` | 1.3.4 | Auto + explicit | `--effort <id> [--target-release vX.Y.Z] [--revise] [--dry-run]` | `docs/internal/release-plans/_unassigned/` by default |
 | `plab-strategy-brief` | 1.1.1 | Auto + explicit | `[paste raw thinking]` | `_output/plab-strategy-brief/` |
-| `plab-wrap-session` | 1.12.0 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
+| `plab-wrap-session` | 1.13.0 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
 | `plab-ship` | 1.3.0 | **Explicit only** | `[<branch\|PR> ...] [--release] [--no-fetch]` | `_local/_shipped/YYYY-MM-DD_<byline>.md` (gitignored), plus merges and any release |
 | `plab-org-profile-readme` | 1.1.0 | **Explicit only** | `<org> [--setup] ["<instructions>"]` | A branch and one pull request in `<org>/.github`; nothing local |
+| `plab-docs-refresh` | 1.0.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
 
 **Explicit only** means the skill carries `disable-model-invocation: true` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. It never fires on its own and is absent from the auto-loaded skill listing. It runs when you type its name and only then. **`plab-init-project`, `plab-audit`, `plab-release-plan`, `plab-current-status`, `plab-usage-audit`, `plab-project-pulse`, `plab-ship` and `plab-org-profile-readme` carry it now.** `plab-release-plan` carried it through 1.3.0, was auto-discoverable from 1.4.0 to 1.5.1, and carries it again from 1.6.0, provisionally. `plab-spec` carried it through 1.2.1 and is now auto-discoverable, using an explicit do-NOT-fire clause in its description instead of the binary flag.
 
@@ -34,7 +35,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 
 ## Per-skill detail
 
-### `plab-wrap-session` 1.12.0
+### `plab-wrap-session` 1.13.0
 
 The most-used skill in the plugin. Writes a structured session log and hands off to `plab-continue-session`.
 
@@ -178,7 +179,7 @@ Pairs with `plab-wrap-session` and `plab-continue-session`, which write and read
 
 ---
 
-### `plab-audit` 1.1.1, explicit only
+### `plab-audit` 1.1.2, explicit only
 
 Audits a repository into a five-file bundle: what it is worth, what is wrong with it, and what to do next.
 
@@ -285,6 +286,25 @@ Keeps a GitHub organization's profile README to a standard and true to its publi
 
 ---
 
+### `plab-docs-refresh` 1.0.0, explicit only
+
+Finds documentation that is no longer true, corrects what a script can prove, and asks about the rest.
+
+| Property | Value |
+|---|---|
+| Invocation | `disable-model-invocation: true`, from 1.0.0 |
+| Output | A report at `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`; one commit of computed corrections on the current branch, and one for each round of accepted answers |
+| Scripts | `lib/docs-check.py` and `lib/docs-map.py`, shared; `apply-fixes.py`; `build-report.py`; `report-check.py`, its own output gate, which proves nine rules against the committed sample on every run; `test-refresh-scripts.py` |
+| Agents | One Sonnet judge for each group of at most 12 pages and 120,000 bytes; above four groups it asks first |
+| Setup required | Python 3 and git. A documentation map at `.claude/plab-ship.local.md`; without one the skill stops and asks |
+| References | 2 files |
+
+**The script decides what is false, and the model only suggests.** A correction is applied without asking only when a script found the statement and computed the new text from the repository. What the judge finds is always asked.
+
+**Nothing is applied on the default branch, and a changelog is never edited.** `apply-fixes.py` enforces both, so neither depends on the model following the text.
+
+---
+
 ## Why the manual-only skills are manual-only
 
 Moved here from `AGENTS.md` on 2026-12-15, so that an always-loaded file stays short. Each ruling keeps its original wording, in which "the parent brief" is the planning document the skill was built from. A new manual-only skill adds its reason here.
@@ -304,6 +324,8 @@ Moved here from `AGENTS.md` on 2026-12-15, so that an always-loaded file stays s
 `plab-ship` ships gated from its first version, 1.0.0, under SH-01 (the ship skill). It merges pull requests and publishes versions, with `--release` or, in a repository that releases on merge, through the version a merged pull request carries, so an accidental run has effects outside the session; and "ship" and "merge" are ordinary words in a conversation about work. Its no-fire eval uses the maintainer's own close-out prompt as its input, because that prompt is the closest thing to a request that is not an invocation.
 
 `plab-org-profile-readme` ships gated from its first version, 1.0.0, under RM-01 (the org profile README skill). It writes to an organization's public `.github` repository and opens pull requests there, and "update the README" is an ordinary request about any repository's own README, which a skill that fired on it would hijack.
+
+`plab-docs-refresh` ships gated from its first version, 1.0.0, under DS-03 (docs refresh). It commits to documents on a branch, so an accidental run changes files, and "docs" and "refresh" are ordinary words in a conversation about work. Its no-fire eval asks whether the docs are still up to date, which is the closest thing to a request that is not an invocation.
 
 `plab-spec` carried the same flag through v0.4.3 and no longer does. Its description now carries an explicit do-NOT-fire clause instead, which is the mechanism that took `plab-continue-session` from over-triggering to correct: a narrowed description is a better instrument than a binary gate, because it can distinguish a request from a mention.
 

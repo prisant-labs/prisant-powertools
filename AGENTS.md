@@ -4,11 +4,11 @@ Agent navigation entrypoint for the `prisant-powertools` plugin.
 
 ## What this is
 
-Fifteen general-purpose agent skills for the work around the work: scaffolding a repository for agent-assisted development, closing and resuming coding sessions, turning raw thinking into a decision-ready brief, producing guide bundles, getting a second model to review a document, auditing a repository and reordering its backlog on evidence, carrying a feature from written specification through to a taggable release plan, walking the maintainer through the questions and decisions a session leaves open, writing a dated, ranked status snapshot of a repository, auditing a week of the owner's own Claude Code usage, rolling every repository the owner keeps into one weekly pulse, shipping finished branches: documented, verified, merged and reported, and keeping a GitHub organization's profile README to a standard.
+Sixteen general-purpose agent skills for the work around the work: scaffolding a repository for agent-assisted development, closing and resuming coding sessions, turning raw thinking into a decision-ready brief, producing guide bundles, getting a second model to review a document, auditing a repository and reordering its backlog on evidence, carrying a feature from written specification through to a taggable release plan, walking the maintainer through the questions and decisions a session leaves open, writing a dated, ranked status snapshot of a repository, auditing a week of the owner's own Claude Code usage, rolling every repository the owner keeps into one weekly pulse, shipping finished branches: documented, verified, merged and reported, keeping a GitHub organization's profile README to a standard, and finding the documentation that is no longer true.
 
-Eight of the fifteen ship with `disable-model-invocation: true` and run only when invoked by name. Codex does not read that field, so the same eight also carry `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, which Codex reads instead; `scripts/codex-invocation-check.py` fails CI when a skill carries one flag without the other.
+Nine of the sixteen ship with `disable-model-invocation: true` and run only when invoked by name. Codex does not read that field, so the same nine also carry `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, which Codex reads instead; `scripts/codex-invocation-check.py` fails CI when a skill carries one flag without the other.
 
-The reason each of the eight is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
+The reason each of the nine is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
 
 How the parts fit together, and which skills share code, is in `docs/internal/architecture.md`. Which files count as documentation is in `.claude/plab-ship.local.md`.
 
@@ -139,6 +139,16 @@ Keep a GitHub organization's profile README to a standard and true to its public
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-org-profile-readme`.
 
+### Docs skills
+
+They share the documentation map (`lib/docs-map.py`), the check (`lib/docs-check.py`) and the writing rules in `references/documentation-guide.md`. `plab-ship` and `plab-wrap-session` run the check read-only.
+
+#### plab-docs-refresh
+
+Find documentation that is no longer true. A script checks every page, a Sonnet judge reads the pages changed since the last release, and only a correction computed from the repository is applied without asking, on a branch. It never edits `CHANGELOG.md`.
+
+**Invocation:** manual only (`disable-model-invocation: true`). `/plab-docs-refresh`.
+
 ---
 
 ## Build and validate
@@ -150,6 +160,8 @@ Keep a GitHub organization's profile README to a standard and true to its public
 - `scripts/release-check.py`, also run by that workflow, holds the pull request rules for releasing on merge (RL-01), and does nothing in a repository that lacks `RELEASING.md` and `.github/release-on-merge.json`: it prints `NOT OPTED IN` and passes, which is this repository's state until the opt-in phase. Once a repository opts in, it fails a pull request whose configuration lacks `surfaces`, `test_command` or `plugin`, whose version bump is not the size the conventional titles since the latest version tag call for, whose version has no CHANGELOG section, whose `HISTORY.md` still reads `Unreleased` in a Release cell, or whose change to a skill's description or body carries no `Behaviour evals: N/M passed` line in the pull request body. The pull request title and body reach it through `env:`, never through `${{ }}` in a `run:` line. `scripts/version-parity-check.py` gains location L7 in the same change, which reads the surfaces that configuration lists and fails when one disagrees with `library.json`. Both scripts prove each rule against throwaway fixtures before every run, and exit 2 when they cannot.
 - `lib/docs-check.py`, also run by that workflow, reports documentation claims the repository disproves. It blocks only when `AGENTS.md` or `CLAUDE.md` is over its limit in `.github/docs-budgets.json`: shorten or move text to fit, and never raise a limit without the maintainer's decision.
 - `scripts/skill-drift-check.py`, also run by that workflow, mechanizes the hygiene-sweep's Check 4 recipe in CI: a skill whose folder changed since the latest version tag, the nearest one shaped like `v1.2.3` so that the merge check's `pre-merge/*` backup tags are skipped, must have bumped its own version and recorded it in `HISTORY.md`, reported ADVISORY while no release is in progress and ENFORCED once `library.json`'s own version has moved.
+- `scripts/skill-docs-check.py`, also run by that workflow, holds each skill to three pages in `docs/skills/<name>/`: `README.md`, `reference.md` and `examples.md`. Its `OLDER` list names the skills still to convert; delete a name when you convert its pages.
+- `lib/docs-check.py`, also run by that workflow, blocks only when it is broken or an agent document is over its limit in `.github/docs-budgets.json`. Shorten or move text to fit, because Codex stops reading at 32,768 bytes.
 - Skill behaviour suite: `claude plugin eval .` runs the cases in `evals/` (trigger and side-effect checks for every skill), with the exact flags in `evals/README.md`. Always pass `--no-publish`, because the default publishes the report to claude.ai. Run it locally before a release; it is deliberately not in CI, because every case is a full Claude session on the maintainer's credential. `evals/README.md` also gives the measured cost and what the suite does not cover.
 - A second workflow publishes releases: `.github/workflows/publish-release.yml` fires when a `v*` tag is pushed, asks `scripts/release-notes-from-changelog.py` for that version's CHANGELOG section, and creates the GitHub Release from it. It chooses no version, writes no file, and creates no tag, and in a repository that releases on merge it serves only a tag the maintainer pushes by hand; the tag is the trigger rather than the product, and the notes are the entry the maintainer already wrote. It exists because a hand-cut tag is only a git ref, so thirteen tags sat with zero Releases until the backfill of 2026-09-14. Fixed-width content is stripped, because release notes are read on a web page and in the mobile app where monospace wraps badly, and a tag with no matching CHANGELOG section fails the run rather than publishing an empty release.
 - `scripts/codex-invocation-check.py`, also run by that workflow, fails when a skill is manual-only in one harness and not the other: `disable-model-invocation: true` in `SKILL.md` for Claude Code, `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. A new manual-only skill needs both.

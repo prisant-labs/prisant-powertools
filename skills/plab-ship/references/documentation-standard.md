@@ -42,7 +42,7 @@ An empty cell is the failure this format exists to expose. "Docs updated" hides 
 - **The reason is recorded where the rule is.** "Do not hard-wrap prose" is weak. The same rule followed by the measurement behind it survives a future agent's temptation to undo it.
 - **Limits are stated plainly.** Say what a tool does not prove, such as that a pattern screen does not rule out a secret.
 - **The same word means the same thing.** Do not vary a name for elegance across the layers. A reader searches for the word they were given.
-- **Update what the change made false.** Search the documents for the old name, the old flag and the old count. A stale sentence does more harm than a missing one.
+- **Update what the change made false.** Run `lib/docs-check.py` where the repository has a documentation map, and search the documents for the old name, the old flag and the old count. A stale sentence does more harm than a missing one.
 - **Write for someone who was not in the session.** Do not rely on context that exists only in the conversation that produced the change.
 
 ## The new-surface gate
