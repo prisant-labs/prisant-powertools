@@ -9,7 +9,8 @@ This folder is a **plugin utility**, not a skill.
 | File | Purpose | Consumers | Since |
 |------|---------|-----------|-------|
 | `session-logs.py` | The session-log rules both session skills share: where the store is, including the main checkout's store from a linked worktree; which logs exist; which logs another session wrote while this one ran; which log a wrap carries Waiting on You items from; and which logs continue offers. Stdlib only, reads and never writes, loaded by file path through `importlib`. Its fixture suite is `test-session-logs.py` beside it | `plab-wrap-session`, `plab-continue-session` | plab-wrap-session 1.10.0 (W-07) |
-| `docs-map.py` | The documentation map: the four layer globs, the optional `.claude/plab-ship.local.md` override, which layer a path belongs to, and the list of mapped documents. Stdlib only, reads and never writes, loaded by file path. Its fixture suite is `test-docs-map.py` | `plab-ship`'s facts script and record checker, and the documentation check planned in DS-03 (docs refresh) | plab-ship 1.3.0 (DS-03) |
+| `docs-map.py` | The documentation map: the four layer globs, the optional `.claude/plab-ship.local.md` override, which layer a path belongs to, and the list of mapped documents. Stdlib only, reads and never writes, loaded by file path. Its fixture suite is `test-docs-map.py` | `plab-ship`'s facts script and record checker, and `docs-check.py` | plab-ship 1.3.0 (DS-03) |
+| `docs-check.py` | The mechanical documentation check: dead paths, unknown flags and skill names, stale counts, citations of ignored files, gate gaps, and agent documents over their size limit. A claim the script cannot settle is `unverified`, never `false`. Stdlib only, reads and never writes. Its fixture suite is `test-docs-check.py`, and its committed sample is `examples/docs-check-sample/` | The Gate workflow now, and `plab-docs-refresh` once DS-03 (docs refresh) builds it | Unreleased (DS-03) |
 | `render-mermaid.py` | Find Mermaid source blocks in HTML, render via `mmdc` to external `<slug>_diagram-N.svg` files referenced by `<img>` (in-place atomic write; external SVG as of plab-guide 2.1.0, was inline through 2.0.0); graceful degrade when `mmdc` is missing | `plab-guide` | plab-guide |
 
 ## Distinction from `scripts/`
@@ -38,3 +39,4 @@ Some `lib/` scripts shell out to external CLIs. Document the dependency in the t
 | `render-mermaid.py` | `mmdc` (Mermaid CLI) | `npm install -g @mermaid-js/mermaid-cli` |
 | `session-logs.py` | `git`, to find the main checkout from a worktree; without it the store is the checkout's own, and the result says so | ships with git |
 | `docs-map.py` | `git`, to list tracked files; without it the command exits 2 | ships with git |
+| `docs-check.py` | `git`, for tracked files, ignored files, renames and tags; without it the command exits 2 | ships with git |

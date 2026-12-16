@@ -398,6 +398,27 @@ jobs:
         if: always()
         run: python3 scripts/release-on-merge.py --self-test
 
+      # DS-03 (docs refresh). lib/docs-check.py reads every file the documentation
+      # map names for claims that are no longer true. Its self-test proves each of
+      # eight rules fails when removed and each valid lookalike stays clean, so exit 2
+      # means a rule has gone blind. Never read it as clean.
+      - name: The docs check proves each rule can fail
+        if: always()
+        run: python3 lib/docs-check.py --self-test
+
+      - name: The docs check, against its fixture repositories
+        if: always()
+        run: python3 lib/test-docs-check.py
+
+      # Report only, by decision (DS-03 D3, option C). This step prints what the check
+      # finds on this tree. It fails when the script is broken (exit 2), or when an
+      # agent document is over the limit in .github/docs-budgets.json (exit 1), and
+      # never on any other finding. Blocking on more waits until a few weeks of
+      # reports show the false-alarm rate.
+      - name: The docs check reports on this tree and blocks only on an agent document's size
+        if: always()
+        run: python3 lib/docs-check.py --report-only
+
       # RL-01 (release on merge). scripts/run-tests.py is the one test command
       # the release workflow reruns on the merged commit before it tags, and
       # it holds a copy of every python3 step in this job and in dash-check.

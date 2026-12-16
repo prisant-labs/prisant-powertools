@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A script that finds documentation that is no longer true.** `python lib/docs-check.py` reads every documentation file and reports dead paths, unknown flags and skill names, stale skill counts, citations of ignored files, stale version claims, and agent documents over their size limit. It uses no model and changes nothing. CI runs it on every pull request and blocks only when `AGENTS.md` or `CLAUDE.md` is over the limit in `.github/docs-budgets.json`.
+
 ### Changed
 
 - **`/plab-ship` 1.3.0 no longer counts planning files as documentation.** In a repository with no `.claude/plab-ship.local.md`, specs, plans, release plans and idea notes under `docs/internal/` are left out of its documentation map, because they record what was intended and are supposed to age. The map's rules moved to `lib/docs-map.py`, so the planned documentation check reads the same ones.

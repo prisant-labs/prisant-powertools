@@ -172,7 +172,7 @@ Per D1, the release folder is not a view onto specs that live elsewhere - the sp
 | `CHANGELOG.md` | Move items from Unreleased to the version section | [ ] |
 | `README.md` | Bump any version references / capability list | [ ] |
 | `AGENTS.md` | Reflect new or renamed skills | [ ] |
-| `docs/skills/README.md` | Sync per-skill version table | [ ] |
+| `docs/status-skills.md` | Sync per-skill version table | [ ] |
 | `skills/*/HISTORY.md` | Append the version's changes | [ ] |
 | `library.json` | Bump the plugin version in the canonical manifest | [ ] |
 | `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` | **Regenerate, never hand-edit.** Both are generated from `library.json` | [ ] |
