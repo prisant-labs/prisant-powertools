@@ -9,3 +9,5 @@ metadata:
 # A
 
 Write each decision into `docs/decisions.md`. The rules are in `references/rules.md`.
+
+The limits are in `references/gone.md`.

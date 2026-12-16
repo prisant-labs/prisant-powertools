@@ -465,12 +465,19 @@ def rule_path_missing(repo, lines):
                 continue
             full = posixpath.normpath(posixpath.join(posixpath.dirname(line.doc) if link else "", path))
             first = path.split("/")[0]
+            # On a skill's page, `references/x.md` is first the skill's own file.
+            own = "skills/%s/%s" % (skill, path) if skill and not link and "/" in path else ""
+            own_folder = own and "skills/%s/%s" % (skill, first) in repo.dirs
+            own_once = own in repo.past
+            if own_once or (first == "references" and line.doc.startswith("skills/")):
+                full = own
             tracked_once = full in repo.past
             if not link and "/" not in path:
                 if path in repo.names or path not in repo.past_names:
                     continue
             elif not link and not tracked_once:
-                if (first not in repo.dirs and first not in repo.skills) or (skill and first != "skills" and first not in repo.skills and "skills/%s/%s" % (skill, first) not in repo.dirs):
+                here = first in repo.skills or full == own or (own_folder if skill and first != "skills" else first in repo.dirs)
+                if not here:
                     continue
             sentence, a, b = line.sentence(start)
             if guarded(line, sentence, "fence", "example-sentence", "history") or repo.ignored([full]):
@@ -481,7 +488,7 @@ def rule_path_missing(repo, lines):
                 unsure = "this document declares itself unfinished"
             elif not link and "/" not in path:
                 unsure = "a file of that name was tracked once, and the text gives no folder"
-            elif not link and skill and first != "skills":
+            elif not link and skill and first != "skills" and full != own:
                 unsure = "a skill's page may mean another project"
             elif not link and names_another_repo(repo, line, a, b):
                 unsure = "the sentence names another repository"
@@ -491,8 +498,10 @@ def rule_path_missing(repo, lines):
             moved = repo.renamed_to(full)
             if moved:
                 proposal = "The file was renamed to `%s`." % moved
-                if not unsure and not link and token == path:
-                    fix = swap(line, start, end, moved, "git records one rename, from `%s` to `%s`" % (full, moved))
+                # A skill's page names its own files from the skill's folder, so a file that left the skill has no computed fix.
+                home = "skills/%s/" % skill if full == own else ""
+                if not unsure and not link and token == path and moved.startswith(home):
+                    fix = swap(line, start, end, moved[len(home):], "git records one rename, from `%s` to `%s`" % (full, moved))
             yield finding("path-missing", "unverified" if unsure else "false", line, token, why + ("; " + unsure if unsure else ""), fix, proposal)
 
 
@@ -801,6 +810,7 @@ def show(result):
 PLANTED = [
     ("path-missing", "README.md", "false", "skills/plab-x/missing.md"),
     ("path-missing", "docs/notes.md", "unverified", "scripts/later.py"),
+    ("path-missing", "skills/plab-a/SKILL.md", "false", "references/gone.md"),
     ("name-missing", "README.md", "false", "plab-ghost"),
     ("flag-missing", "docs/notes.md", "false", "--no-such-flag"),
     ("count-stale", "AGENTS.md", "false", "Two"),

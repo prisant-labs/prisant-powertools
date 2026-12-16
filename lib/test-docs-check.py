@@ -148,11 +148,16 @@ def main():
         check("on a skill's page an unknown flag is unverified, and another command's flag and a CSS variable are clean", flags == [("--gone", "unverified")], flags)
         check("a path that exists is clean", not [f for f in dc.analyse(repo, only=["docs/extra.md"])["findings"] if f["rule"] == "path-missing"])
         dc.fixture_git(repo, "mv", "docs/old.md", "docs/new.md")
+        dc.fixture_git(repo, "mv", "skills/plab-a/references/rules.md", "skills/plab-a/limits.md")
         dc.fixture_git(repo, "rm", "-q", "docs/gone.md")
         dc.fixture_git(repo, "commit", "-q", "-m", "four")
         found = {f["span"]: f for f in dc.analyse(repo, only=["docs/extra.md"])["findings"]}
         check("a renamed file carries a computed fix", found["docs/old.md"]["fix"] and "`docs/new.md`" in found["docs/old.md"]["fix"]["new"], found.get("docs/old.md"))
         check("a deleted file is false and carries no fix", found["docs/gone.md"]["status"] == "false" and not found["docs/gone.md"]["fix"], found.get("docs/gone.md"))
+        own = [f for f in dc.analyse(repo, only=["skills/plab-a/SKILL.md"])["findings"] if f["span"] == "references/rules.md"]
+        check("a skill's own file, gone with its folder, is false and names where it went",
+              len(own) == 1 and own[0]["status"] == "false" and "the file was renamed to `skills/plab-a/limits.md`" in own[0]["proposal"].lower()
+              and "The rules are in `limits.md`." in own[0]["fix"]["new"], own)
         want = "| **Skills** | 3: three auto-discoverable, 0 manual-only |"
         check("three wrong counts on one line share one corrected line", {found[s]["fix"]["new"] for s in ("9", "eight", "seven")} == {want},
               [found[s]["fix"] for s in found if found[s]["fix"]])
