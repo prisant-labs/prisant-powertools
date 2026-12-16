@@ -194,7 +194,7 @@ All are in the skill's `scripts/` folder. Run each with the skill's own folder, 
 
 | Script | Does | Exit 0 | Exit 1 | Exit 2 |
 |---|---|---|---|---|
-| `derive-log-facts.py` | Prints the facts of a wrap: the frontmatter fields, the carry-forward, the five checks and the verification facts | Printed | Not used | The folder is not a directory, or `lib/session-logs.py` is missing |
+| `derive-log-facts.py` | Prints the facts of a wrap: the frontmatter fields, the carry-forward, the five checks and the verification facts | Printed | Not used | The folder is not a directory, `lib/session-logs.py` is missing, or the file given to `--count-decisions` does not exist |
 | `check-log.py` | Runs every gate of the log self-check in one call | Every gate passed | A gate found a real problem | A gate could not prove itself, or the log could not be read |
 | `dash-check.py` | Looks for an em-dash or en-dash. Proves its own detector first | Clean | A dash was found | The detector failed its proof, or the log could not be read |
 | `path-citation-check.py` | Checks that the paths a log cites exist. Proves its own detector first | Clean | A path does not exist | The detector failed its proof, or the log could not be read |

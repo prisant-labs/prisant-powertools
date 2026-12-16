@@ -149,7 +149,7 @@ Both are in the skill's `scripts/` folder. Run them with the skill's own folder,
 | | `--fetch-timeout <seconds>` | The budget of every network command: the fetch and the three `ls-remote` calls. The default is 20 |
 | | `--json` | Prints the full report as JSON. Without it the output is Markdown, ready to paste under its heading |
 
-The text of `list-candidates.py` starts with the store and how it was found (`checkout`, `main-checkout` from a linked worktree, or `checkout-fallback` with a reason), the current branch and the mode.
+The text of `list-candidates.py` starts with the store and how it was found (`checkout`, `main-checkout` from a linked worktree, or `checkout-fallback` with a reason), the current branch and the mode. A log listed with `start unknown` was written before logs recorded when a session started.
 
 ## Limits
 

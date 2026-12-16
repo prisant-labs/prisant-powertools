@@ -113,7 +113,7 @@ Part 3 must show any tool that could not run, any command the auditor ran wrongl
 
 ### What an audit must do
 
-- **Read-only.** Nothing in the audited repository changes. The skill writes only inside the bundle folder.
+- **Read-only.** The skill edits no file of the audited repository, and writes only inside the bundle folder. A tool that it runs there can still leave a cache folder, such as `__pycache__/`, and the evidence file says so when it happens.
 - **A candidate is not a finding.** Each candidate from the tools or from reading is checked against what the repository has already decided. The outcome is recorded as one of three: publish it, narrow it to the part still open, or withdraw it and say where the answer was.
 - **A finding has a file path.** A claim that cannot be traced goes below the roadmap's break, as speculation, or nowhere.
 - **A tool's stated consequence is tested before it is repeated.**
@@ -157,9 +157,9 @@ A recommendation for a CI check is incomplete unless it says how the check would
 | Rule | The bundle fails when |
 |---|---|
 | R1 | `evidence.md` is missing, in any mode |
-| R2 | `evidence.md` lacks the three coverage headings: what was read, what was sampled and what was skipped |
-| R3 | `evidence.md` does not name the decision records consulted |
-| R4 | A finding in `findings.md` carries no file path, or the file has no `## F-NN` headings |
+| R2 | `evidence.md` does not hold all three of these phrases: "what was read", "what was sampled" and "what was skipped" |
+| R3 | `evidence.md` does not hold the phrase "decision record" |
+| R4 | A finding in `findings.md` has no path in backticks with a file extension, such as `src/app.py:12`, or the file has no `## F-NN` headings. A name with no extension, such as `Makefile`, does not count |
 | R5 | `roadmap.md` has any number of horizontal breaks but one |
 | R6 | A roadmap item above the break cites no finding that exists, or the roadmap has no numbered items above the break |
 | R7 | A roadmap item below the break cites a finding |

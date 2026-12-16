@@ -24,7 +24,7 @@ Phrases that start it without the name: "help me think through", "brain dump", "
 |---|---|---|
 | The brief | `_output/plab-strategy-brief/<slug>-<YYYY-MM-DD>.md`, under the folder where the session started | No. The folder is meant to be gitignored |
 
-The slug is three to six words about the topic, in lowercase with hyphens. The `_output/` folder is shared with the plugin's other skills that write documents, such as [`plab-guide`](../plab-guide/README.md). The brief is a standalone markdown document that can be saved, shared and read later. The skill also summarizes it in its reply. It does not edit any file of yours.
+The slug is three to six words about the topic, in lowercase with hyphens. The `_output/` folder is shared with the plugin's other skills that write documents, such as [`plab-guide`](../plab-guide/README.md). The brief is a standalone markdown document that can be saved, shared and read later. The skill also summarizes it in its reply. It writes only the brief.
 
 ### The seven sections
 

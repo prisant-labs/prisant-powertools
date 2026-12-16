@@ -46,7 +46,7 @@ The skill works from what the repository holds. With only Git, the snapshot draw
 
 ## How to tell it worked
 
-- A new file is in `_local/_status/`, and it is the only file the skill wrote. An older snapshot is never edited or overwritten.
+- A new file is in `_local/_status/`, and it is the only file the skill wrote in the repository. An older snapshot is never edited or overwritten.
 - The reply ends with the result of the check, which reads `CLEAN: canary proved, ... satisfies every rule`.
 - The next snapshot names this one under "Changed Since Last Status". That is how the snapshots chain.
 - What the skill could not read is listed under "What I Don't Know". A snapshot with no such list in a repository with no remote, no logs and no specifications is wrong.

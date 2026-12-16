@@ -46,9 +46,9 @@ Each profile holds everything in the one before it. These are the items the skil
 | 6 | `_local/` | directory | all | Scratch space that Git ignores, for notes that stay on one computer |
 | 7 | `_local/README.md` | file | all | A note saying what the folder is for |
 | 8 | `AGENTS.md` | file | standard, public | Instructions for any AI agent. It follows the open format at agents.md |
-| 9 | `DESIGN.md` | file | standard, public | A design system for agents that build interfaces. Delete it if the project has none |
+| 9 | `DESIGN.md` | file | standard, public | A design system for agents that build interfaces, in the Google Stitch format. Delete it if the project has none |
 | 10 | `docs/internal/decisions/` | directory | standard, public | Where decision records live |
-| 11 | `docs/internal/decisions/README.md` | file | standard, public | What a decision record is, when to write one, and how agents use them |
+| 11 | `docs/internal/decisions/README.md` | file | standard, public | What a decision record is, when to write one, and how agents use them. The records follow [MADR](https://adr.github.io/madr/) version 4 |
 | 12 | `docs/internal/decisions/0001-initial-setup.md` | file | standard, public | The first record, which describes this setup |
 | 13 | `docs/internal/backlog.md` | file | standard, public | A table with a header row and no entries |
 | 14 | `docs/internal/release-plans/` | directory | standard, public | Where release plans go |
@@ -92,7 +92,7 @@ The skill prints one line for each item, and then a summary.
 
 ```text
 Initializing agentic development infrastructure...
-Profile: standard | Type: general | License: MIT
+Profile: standard | Type: general
 
 Created: AGENTS.md
 Exists:  README.md

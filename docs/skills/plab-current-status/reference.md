@@ -19,7 +19,7 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 
 ## Output
 
-The skill writes one file, and nothing else. It never edits an older snapshot, and it never overwrites one. When a file of that name exists, it picks another byline.
+The skill writes one file in the repository. The facts it gathers go to a temporary folder outside it. It never edits an older snapshot, and it never overwrites one. When a file of that name exists, it picks another byline.
 
 ```text
 _local/_status/YYYY-MM-DD_<model>_<byline>.md

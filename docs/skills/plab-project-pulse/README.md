@@ -75,4 +75,4 @@ python pulse-check.py <run folder>
 | The checker exits 2 | It could not prove its rules or could not read the folder | Treat the output as unverified, never as clean |
 | A dormant repository shows an old entry | Dormant repositories keep the entry they had when last refreshed, with that date on the card | Nothing is wrong. It refreshes when the repository next has a commit or a session log |
 | A waiting item's age restarted | Its wording changed between runs, and the age is matched by repository and text | Nothing to fix. It is a known limit |
-| Spend shows as unknown | No `projects.json` from the usage audit was given, or its folders matched no repository | Set `usage_projects_json` in the settings file to the `projects.json` for the same week. Spend that matches no repository is named in the gaps |
+| Spend shows as unknown | No `projects.json` from the usage audit was given, or its folders matched no repository | Pass the usage audit's `projects.json` for the same week to `build-pulse.py` with `--spend`. The settings key `usage_projects_json` is not read in this version. Spend that matches no repository is named in the gaps |

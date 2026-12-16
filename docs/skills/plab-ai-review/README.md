@@ -74,7 +74,7 @@ The findings land in the same places a paste would have filled. Step 5 then work
 
 - After step 2, the review file exists and every reviewer and analysis placeholder in it is empty.
 - After `--respond`, the file has a severity count, a numbered list of decisions, and a table of proposed actions.
-- After `--close`, your source document has the accepted changes, an `_archive` folder beside it holds the old copy and the finished review, and the backlog file has one dated heading for this review.
+- After `--close`, your source document has the accepted changes, an `_archive` folder beside it holds the old copy and the finished review, and, if a decision was left unresolved, the backlog file has one dated heading for this review.
 
 ## Troubleshooting
 

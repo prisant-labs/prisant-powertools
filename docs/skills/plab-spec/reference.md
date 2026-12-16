@@ -134,7 +134,7 @@ Every requirement and criterion either cites a source or carries `[model-inferen
 
 Where a source covers a whole paragraph, cite it once at the start, such as "Per [S1]:". Common knowledge needs no citation, such as the fact that Markdown has tables.
 
-The skill looks for sources in this order, and the first six need no further explanation: the linked strategy brief, the effort itself, the linked GitHub issue (through `gh-issue:`), an ADR or decision record, a prior spec, and authoritative external documentation. After them come a named maintainer's or expert's writing, a community reference, and last the model's own knowledge, which is marked `[model-inference]`.
+The skill looks for sources in this order, and the first four need no further explanation: the linked strategy brief, the effort itself, the linked GitHub issue (through `gh-issue:`), an ADR or decision record, a prior spec, and authoritative external documentation. After them come a named maintainer's or expert's writing, a community reference, and last the model's own knowledge, which is marked `[model-inference]`.
 
 | Class | Is | Examples |
 |---|---|---|
@@ -196,7 +196,7 @@ Its own references, in the plugin, are loaded as needed: `spec-template.md` and 
 | `scripts/frontmatter-check.py` | Each field of a spec, taken alone, against `docs/internal/schemas/spec.schema.json`: the status value, the dates and the type of each field |
 | `scripts/doc-lifecycle-check.py` | Rules across documents, such as supersession written in both directions |
 
-Both run in this repository's CI. Neither reads the body, so nothing but the skill's phase 6 compares `ac-count` with the body.
+Both run in this repository's CI. The second, `doc-lifecycle-check.py`, also compares `ac-count` with the number of criteria in the body's checklist.
 
 ## Limits
 

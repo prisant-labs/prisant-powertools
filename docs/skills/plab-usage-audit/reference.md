@@ -99,7 +99,7 @@ Each open ask carries `asked_count`, the number of consecutive audits that raise
 | R1, files | `README.md`, `01` to `05` or `data/README.md` is missing, or `data/` holds no `.json` file |
 | R2, five-minute version | `README.md` has no level-2 heading that starts with `Five-minute version`, or its table lacks `ID` and `Who acts` columns |
 | R3, recommendations | `05-recommendations.md` has no recommendation, an id is not in the date form, the ids carry more than one date, or a recommendation lacks a valid `Who acts` or `Mechanism` line |
-| R4, method notes | `data/README.md` lacks any of these level-2 headings, in this order: `Windows`, `Exclusion method`, `Reconciliation`, `Commands`, `Ledger`, `Agents`, `Verification`, `Not measured` |
+| R4, method notes | The level-2 headings of `data/README.md` are not exactly these, in this order: `Windows`, `Exclusion method`, `Reconciliation`, `Commands`, `Ledger`, `Agents`, `Verification`, `Not measured` |
 | R5, routing table | The `## Agents` table has no `Model` column, or a row has an empty model |
 | R6, verification | `## Verification` is missing or empty. It lists each correction, or says `No corrections.` and names the verifier's model |
 | R7, JSON | A `.json` file or a line of a `.jsonl` file does not parse |
@@ -124,7 +124,7 @@ Each open ask carries `asked_count`, the number of consecutive audits that raise
 | `claude_settings` | The Claude Code settings file to watch for drift. The default is `~/.claude/settings.json` |
 | `change_register` | A file of dated rows that record configuration changes. A changed key with no row after the last audit is reported as unregistered |
 | `workflow_tolerance_usd` | How far per-workflow costs may exceed the workflow lane total before it is a finding |
-| `automated.entrypoints`, `automated.dir_patterns` | What marks a session as automated: an entrypoint, or a fragment of the transcript folder's name. The flat key `noise_patterns` also works |
+| `automated.entrypoints`, `automated.dir_patterns` | What marks a session as automated. `dir_patterns` holds fragments of the transcript folder's name, and the flat key `noise_patterns` also works. No script reads `entrypoints` in this version: background sessions and `sdk-cli` sessions always count as automated |
 | `project_aliases` | Patterns that turn transcript folder names into short labels. The key `aliases` also works |
 | `decision_sources` | Files that record what you were asked and what you decided. The scorecard reads them |
 | `credential_files` | Files checked by key name and modification date only. No agent opens them |
@@ -137,12 +137,12 @@ The skill runs these for you. Each can also be run alone, from the skill's `scri
 
 | Script | Usage | Exit 0 | Exit 1 | Exit 2 |
 |---|---|---|---|---|
-| `collect.py` | `--start <date> --end <date> [--focus-start <date>] [--cutoff <UTC time>] [--tz <zone>] [--base <folder>] [--out <folder>] [--ledger <file>] [--config <settings>] [--exclude-session <id> ...] [--price-file <file>]`, or `--reproduce <row id> --ledger <file> [--mapping <file>]` | Measured, with no finding | An unpriced model, model drift or a missing child file. The files are written | The transcript root is not a folder, or an input is broken |
+| `collect.py` | `--start <date> --end <date> [--focus-start <date>] [--cutoff <UTC time>] [--tz <zone>] [--base <folder>] [--out <folder>] [--ledger <file>] [--config <settings>] [--exclude-session <id> ...] [--price-file <file>]`, or `--reproduce <row id> --ledger <file> [--mapping <file>]` | Measured, with no finding | An unpriced model, model drift or a missing child file, and the files are written. Also a period that the `--ledger` file already holds, and then nothing is written | The transcript root is not a folder, or an input is broken |
 | `derive-audit-facts.py` | `--config <settings> --data <folder> --ledger <file> --state <file> --out <file>`, or `--config <settings> --state <file> --commit-state --facts <file>` | No finding and no gap | A workflow cost gap over tolerance, a reproduction mismatch or an unregistered settings change | `--data` is missing or unreadable |
 | `shipped.py` | `--config <settings> --start <date> --end <date> --prior-start <date> [--out <file>]`, or `--pulse-facts <file> [--out <file>]` | Written | A repository could not be swept, named in `gaps` | No root is readable, or the input file is missing |
 | `scrub.py` | `<bundle> [--private-pattern <text> ...]` | Every readable file was scrubbed, even when nothing needed it | Not used | The bundle folder does not exist |
 | `bundle-check.py` | `<bundle> [--private-pattern <text> ...]`, or `--self-test` | The self-test passed and every rule passed | The self-test passed and a rule failed | The self-test failed, or the folder or its `data/` is missing |
-| `ledger.py` | `append --ledger <file> --row-json <file>`, `append-run --ledger <file> --date <date> --agents <file> [--plan-session <n> --plan-weekly <n> --plan-read-at <UTC time>]`, `latest`, `show` | Done, or the row was found | A refused duplicate, no matching row, or an agent with no model, after the row was written | Broken |
+| `ledger.py` | `append --ledger <file> --row-json <file>`, `append-run --ledger <file> --date <date> --agents <file> [--period-start <date>] [--minutes <n>] [--dollars <n>] [--plan-session <n> --plan-weekly <n> --plan-read-at <UTC time>]`, `latest --ledger <file> --period-start <date> --period-end <date> --population <name> [--mapping <file>]`, `show --ledger <file> --row-id <id> [--mapping <file>]` | Done, or the row was found | A refused duplicate, no matching row, or an agent with no model, after the row was written | Broken |
 | `check-placement.py` | `<output-dir> [--allow-tracked]` | The folder is outside any repository, or inside one that ignores it | The folder is inside a repository that does not ignore it | Git could not be run |
 | `discover.py`, `sweep.py` | Copies of the scripts of `plab-project-pulse`, used by `shipped.py` | See the [pulse reference](../plab-project-pulse/reference.md#scripts) | | |
 | `settings.py` | A module, not a command. It reads the settings file for the other scripts | | | |

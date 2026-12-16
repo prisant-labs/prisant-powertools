@@ -210,7 +210,7 @@ The release is the closure boundary. When it ships, everything under its folder 
 |---|---|---|
 | `sequence` | Yes | Two digits, matching the folder name. Never changes |
 | `target-version` | Yes | `vX.Y.Z`. A prediction, so edit it freely, and never rename the folder to match |
-| `title` | Yes | By convention `"Release plan: vX.Y.Z"`. Quote it, because it holds a colon |
+| `title` | Yes | The template writes `"Release plan NN: <theme>"`, and the schema file shows `"Release plan: v1.4.0"`. Neither form is checked. Quote it, because it holds a colon |
 | `type` | Yes | Always `release-plan` |
 | `status` | Yes | `draft`, `in-progress` or `complete` |
 | `created`, `updated` | Yes | ISO dates |

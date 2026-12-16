@@ -102,7 +102,7 @@ Answers are applied in the same pass that reads them, without asking.
 2. **The heading's trailing status.** `### D3: <Title> (Open)` becomes `### D3: <Title> (Decided)`.
 3. **The maintainer block.** The pending block becomes `Maintainer decision: <Status> <date> by <handle>`, with `Status`, `Choice`, `Reasoning`, `Follow-up` and `Decided by / date`.
 
-The seven statuses are `Open`, `Needs info`, `Decided`, `Provisional`, `Deferred`, `Canceled` and `Superseded`, as defined in [`decisions-section.md`](../../../references/decisions-section.md). A walk writes the last five. A `provisional` answer quotes your words of doubt in `Reasoning`, and the choice stays in force. Every `Decided` or `Provisional` block carries a `Follow-up` that names the next action and where it is tracked, or says `None needed.`
+The seven statuses are `Open`, `Needs info`, `Decided`, `Provisional`, `Deferred`, `Canceled` and `Superseded`, as defined in [`decisions-section.md`](../../../references/decisions-section.md). A walk writes four of them: `Decided`, `Provisional`, `Deferred` and `Canceled`. A `provisional` answer quotes your words of doubt in `Reasoning`, and the choice stays in force. Every `Decided` or `Provisional` block carries a `Follow-up` that names the next action and where it is tracked, or says `None needed.`
 
 An item's Summary, Context, Desired outcome, Options, Recommendation, Confidence and default text are never edited. The skill chooses one handle before the first write, from the first filled maintainer block in the documents it gathered, in the order the session touched them, and otherwise from `git config user.name`. The walk record names the source.
 
@@ -116,7 +116,7 @@ A document whose working tree is on another branch is never written. The skill p
 
 ### What asks first
 
-Only these: deleting, pushing or merging, posting outside the repository, and editing outside it. Nothing else is asked after your answer line.
+Only these: deleting, pushing, merging or tagging, posting outside the repository, and editing outside it. Nothing else is asked after your answer line.
 
 ### Offers
 

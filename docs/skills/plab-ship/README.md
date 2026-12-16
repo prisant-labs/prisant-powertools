@@ -11,7 +11,7 @@ The skill runs only when you type its name. It is built for its maintainer, whos
 
 1. Have Python 3 and Git, and the GitHub command line `gh` signed in. Then ask your agent "what does your merge rule say?" A good answer names the rule and the command that runs the merge check. Without a rule, nothing will merge.
 
-2. Finish the branch. The skill makes one pass and does no new feature work. Then, in Claude Code, name the branch. It can be pushed with a pull request, or local only:
+2. Finish the branch. The skill makes one pass and does no new feature work. It commits the documents it writes to your branch, and pushes them. Then, in Claude Code, name the branch. It can be pushed with a pull request, or local only:
 
    ```text
    /plab-ship feat/my-branch
@@ -23,7 +23,7 @@ The skill runs only when you type its name. It is built for its maintainer, whos
 
 4. Read the report. It opens with what the work gives people who use the project, and then says what merged, what stayed open and why, and what needs your decision. The record of the run is in `_local/_shipped/`.
 
-To publish a version too, add `--release`. To work offline, or when a fetch would hang, add `--no-fetch`. A repository that releases on merge needs no flag. The [reference](reference.md#the-version) explains all three.
+To publish a version too, add `--release`. To work offline, add `--no-fetch`. A repository that releases on merge needs no flag. The [reference](reference.md#the-version) explains all three.
 
 ## When to use it
 
@@ -67,7 +67,7 @@ Technical value: The new option is covered by the existing test suite, so a late
 | A branch stayed open, with test output in the report | Its tests, build or validation scripts failed | Fix them on the branch, and run the skill again |
 | `screen-branch.py` FINDINGS in the report | A file holds a credential shape, has a name that usually holds one, or `_local/` is tracked | Open the named file. If the match is a false alarm, merge the branch yourself. [An example](examples.md#how-to-read-a-screen-that-finds-something) |
 | `VERDICT: ask` naming `release` | A release pull request needs your merge rule to accept `--release` | Add the sentence in the [reference](reference.md#letting---release-merge-a-release-pull-request) to your rule |
-| The first step hangs | `git fetch` cannot reach the remote | Run again with `--no-fetch`. The comparison with the remote then becomes a named gap |
+| The first step waits for up to a minute | `git fetch` cannot reach the remote. It stops after 60 seconds, and the comparison with the remote becomes a named gap | Nothing, or add `--no-fetch` to skip the wait |
 | `ship-check.py` names a rule, such as R8 | The record and the real commits disagree, or its format is wrong | The [reference](reference.md#the-rules-of-ship-checkpy) says what to do for each rule |
 | The run stopped partway | A crash, a closed session or a limit | Run it again and name the branches still open. This is safe, because each merge is checked again, and the new run writes its own record |
 

@@ -175,7 +175,7 @@ The twelve cells, and what each one asks of a change, are in [`references/docume
 
 ### The documentation map
 
-A map at `.claude/plab-ship.local.md` has four lines of comma-separated globs between two `---` lines. In a glob, `*` also matches `/`.
+A map at `.claude/plab-ship.local.md` has up to four lines of comma-separated globs between two `---` lines. A line that you leave out keeps its default. In a glob, `*` also matches `/`.
 
 ```markdown
 ---
@@ -211,10 +211,10 @@ derive-ship-facts.py [--repo <root>] [--json] [--out <file>] [--no-fetch] [--gh 
 | `--repo <root>` | The current folder | The repository to read |
 | `--json` | Accepted, with no effect | The output is always JSON |
 | `--out <file>` | The facts print to the screen | Writes the JSON to a file, which belongs outside the repository, and prints one summary line |
-| `--no-fetch` | The script fetches | Skips `git fetch`, which becomes a named gap |
+| `--no-fetch` | The script fetches | Skips `git fetch`, which otherwise waits for up to 60 seconds. The skipped fetch becomes a named gap |
 | `--gh <exe>` | `gh` | The GitHub CLI executable. The tests name an absent one |
 
-The script writes nothing except the `--out` file. A `git fetch` may update remote-tracking refs, which changes no tracked or untracked file. A source that cannot be read becomes a named gap, never an empty result.
+The script writes nothing except the `--out` file. It runs `git fetch --prune`, which updates and removes your copies of the remote's branches. No file and no local branch changes. A source that cannot be read becomes a named gap, never an empty result.
 
 The facts hold these top-level keys. The skill puts every entry of `gaps` under Unverified in the record.
 
@@ -230,7 +230,7 @@ The facts hold these top-level keys. The skill puts every entry of `gaps` under 
 | `doc_map` | The globs, the source (`settings` or `detected`), and how many tracked files each layer holds |
 | `gaps` | Each source that could not be read, and why |
 
-The latest version tag is found by listing tags and keeping only those shaped like a version, sorted by number, because `git describe` returns backup tags named `pre-merge/<date>-<branch>`. Measured in one repository on 2026-11-05, a check that started from a backup tag saw 8 changed files, where the true range since the last release held 1,149.
+The latest version tag is found by listing the tags in the current branch's history and keeping only those shaped like a version, sorted by number, because `git describe` returns backup tags named `pre-merge/<date>-<branch>`. Measured in one repository on 2026-11-05, a check that started from a backup tag saw 8 changed files, where the true range since the last release held 1,149.
 
 ### screen-branch.py
 

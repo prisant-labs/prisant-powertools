@@ -53,7 +53,7 @@ When the checked page is identical to the current one, no branch is made, no pul
 
 ### The pull request body
 
-The checker's rule R14 requires these headings. A section with nothing in it says "None."
+The checker's rule R14 requires `## From the repositories`, and also `## From your instructions` when you gave instructions. It does not check the other parts. A section with nothing in it says "None."
 
 | Section | Holds |
 |---|---|
@@ -82,7 +82,7 @@ Each has a sample page in [`examples/standards/`](../../../skills/plab-org-profi
 | `order` | `category` | `alphabetical` | `latest_release` |
 | `featured` | None | None | At least one, set in `--setup` |
 
-The status labels for all three are 🟢 Stable, 🟡 Beta, 🟠 Pre-release and 🟤 Maintenance. Catalog adds the tags 🚀 Start here, 🆕 New and 🧪 Experimental. A project is Stable when its newest stable release is 1.0 or later. It is Beta when it is released but below 1.0, or has only a prerelease. It is Pre-release when it has no release. Maintenance is used only when the project's own README says development has stopped.
+The status labels for all three are 🟢 Stable, 🟡 Beta, 🟠 Pre-release and 🟤 Maintenance. Catalog adds the tags 🚀 Start here, 🆕 New and 🧪 Experimental. A project is Stable when its newest stable release is 1.0 or later, or when it is a live service. It is Beta when it is released but below 1.0, or has only a prerelease. It is Pre-release when it has no release. Maintenance is used only when the project's own README says development has stopped.
 
 ## The standard
 

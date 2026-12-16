@@ -5,7 +5,7 @@
 
 Audit a repository, and get back a folder of five files that tell you what the repository is and is worth, what is wrong with it, and what to do next, in order. Every problem it reports names a file, and every item on the list of what to do cites a problem. Every option and rule is in the [reference](reference.md), real runs are in the [examples](examples.md), and the reason for its main rule is in [how the audit works](how-it-works.md).
 
-The skill runs only when you type its name. It never fires on its own, and it never changes the repository it audits.
+The skill runs only when you type its name. It never fires on its own, and it edits no file of the repository it audits. It writes only into its own bundle folder, though a tool that it runs there can leave a cache folder behind.
 
 ## Quick start
 
@@ -73,7 +73,7 @@ The skill is also the wrong tool for anything about an audit log or audit trail 
 
   Replace the sample's folder with your own bundle.
 
-- The repository you audited has no new or changed files. `git status` there shows nothing.
+- The repository you audited has no changed files. If `git status` there shows an untracked `__pycache__/`, a tool that the audit ran left it, and you can delete it.
 - `evidence.md` says what was read, what was sampled and what was skipped. An audit that claims to have read everything in a large repository is not believable.
 
 A short bundle is a result. If the audit finds little, and says so, that is the honest answer. Keep the repository's decision records where the skill can find them from its root, because the audit can only reconcile against what it finds.

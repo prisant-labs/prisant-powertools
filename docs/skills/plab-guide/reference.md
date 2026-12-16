@@ -65,7 +65,7 @@ Twelve sections, always in this order.
 | 8 | In-Depth Breakdown | Four layers, each deeper than the one before: surface, structural, mechanical and expert |
 | 9 | Frequently Asked Questions | At least 3 groups and 8 questions |
 | 10 | Similar Tools & Alternatives | A comparison table |
-| 11 | Additional & Third-Party Resources | Links from outside the project |
+| 11 | Additional & Third-Party Resources | At least five links, under four headings: Official, Community, Deep-Dive and Related |
 | 12 | Sources & Evidence | The citations, which claim rests on which source, and the gaps |
 
 The file begins with frontmatter, and a banner after the title when the confidence is not high. Each major section ends with `Section confidence: <level>.` A claim in the body cites a source as `[S<n>]`, and every source cited is listed in section 12.
@@ -93,7 +93,7 @@ A card is built from the skill's locked template, `assets/templates/quick-refere
 - A card of class `ref` has a rule on its left, for tables to look things up in. A card of classes `span-6 summary` is a closing banner across the page.
 - The body text is 6.75 pt, in Segoe UI or a fallback, with Consolas for code.
 - It uses one accent colour, so that it prints well in black and white.
-- It holds no installation steps, no "what is X" entries and no marketing text.
+- It holds no long installation guide, no "what is X" entries and no marketing text.
 
 The look is set by a block of CSS variables at the top of the template, so one edit changes every card.
 
@@ -111,9 +111,9 @@ The complete list has more than twelve size variables and more than twelve colou
 
 | Value | Meaning |
 |---|---|
-| `high` | Every claim cited from a primary source, with at least three sources and at least one of class A |
-| `medium` | A mix of sourced and inferred claims, with one or two sources and at least one of class A |
-| `low-confidence draft` | Mostly speculation, or no verified source |
+| `high` | At least three sources, at least one of them class A, and at most two unverified claims in the body |
+| `medium` | One or two sources, at least one of them class A, and at most five unverified claims in the body |
+| `low-confidence draft` | No verified source, or only sources of class C |
 
 The overall value is in the frontmatter and the manifest. A banner after the title names the limit when it is not `high`.
 
@@ -245,8 +245,8 @@ It needs `pdftoppm`. It counts pixels and not words, because a page with a diagr
 | Exit | Meaning |
 |---|---|
 | 0 | Every page meets the floor |
-| 1 | Wrong arguments |
-| 2 | `pdftoppm` was not found, or the PDF could not be read |
+| 1 | The PDF does not exist |
+| 2 | Wrong arguments, `pdftoppm` was not found, or the PDF could not be read |
 | 4 | A page is below the floor |
 
 ### measure-html-body-chars.py
@@ -260,8 +260,7 @@ It counts the visible characters in the body, leaving out scripts, styles and ta
 | Exit | Meaning |
 |---|---|
 | 0 | At or above the threshold |
-| 1 | Wrong arguments |
-| 2 | The file was not found or could not be read |
+| 2 | Wrong arguments, or the file was not found or could not be read |
 | 5 | Below the threshold, with a list of fixes |
 
 ### validate-template-fingerprint.py

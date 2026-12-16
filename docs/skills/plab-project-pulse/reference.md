@@ -72,7 +72,7 @@ The state file named in the settings, `state_path`, is updated after validation.
 - **No repository is changed.** No fetch, pull, checkout, commit, stash, reset, branch change or branch deletion.
 - **No agent opens a credential file.** The rules block in the skill's `references/workflow.md` goes unchanged into every agent prompt.
 - **Every agent names a model.** The defaults are Sonnet and Haiku, and a short scout is re-run once on the next tier. The next section lists them.
-- **All output is private.** The skill never commits, pushes or publishes, and `check-placement.py` refuses a folder that git would track.
+- **All output is private.** The skill never commits, pushes or publishes, and `check-placement.py` refuses a folder that git would track, unless it is run with `--allow-tracked`, which the skill never does.
 
 ## Agents it starts
 
@@ -162,11 +162,11 @@ The skill runs these for you. Each can also be run alone, from the skill's `scri
 | `readiness.py` | `candidates --pulse <file> --out <file> [--max <n>]`, then `build --candidates <file> --judge <file> --out <file>` | The file was written and every candidate was judged | `build` wrote the file, but the judge returned nothing usable for at least one candidate, named in `gaps` | An input could not be read or is malformed |
 | `render.py` | `--pulse <file> --out <file> [--readiness <file>] [--template <file>]` | The dashboard was written | Not used | An input could not be read or is malformed |
 | `pulse-check.py` | `<dir>`, or `--self-test` | The self-test passed and every rule passed | The self-test passed and a rule failed | The self-test failed, or the folder could not be read |
-| `check-placement.py` | `<output-dir> [--allow-tracked]` | The folder is outside any repository, or inside one that ignores it | The folder is inside a repository that does not ignore it | Git could not be run, so placement cannot be decided |
+| `check-placement.py` | `<output-dir> [--allow-tracked]` | The folder is outside any repository, or inside one that ignores it, or `--allow-tracked` was given | The folder is inside a repository that does not ignore it | Git could not be run, so placement cannot be decided |
 
 `--spend` takes the `projects.json` that the usage audit wrote for the same week. `build-pulse.py` encodes each repository's path the way Claude Code names a transcript folder, and sets `spend_usd` to the focus week's `cost_total` for that folder and its worktrees. That figure excludes the advisor, because the file has no advisor figure for each project. Spend that matches no repository is named in `gaps`.
 
-`derive-pulse-facts.py` values given as flags override the same values read from `--config`. Every sweep call is read-only, one of `log`, `status --porcelain`, `rev-list`, `rev-parse`, `for-each-ref`, `worktree list`, `stash list` and `branch --no-merged`, and none writes, prunes or fetches. The sweep counts the merge check's `pre-merge/*` backup tags apart from release tags.
+`derive-pulse-facts.py` values given as flags override the same values read from `--config`. Every sweep call is read-only, one of `log`, `status --porcelain`, `rev-list`, `rev-parse`, `for-each-ref`, `worktree list`, `stash list`, `branch --no-merged`, `remote get-url` and `check-ignore`, and none writes, prunes or fetches. The sweep counts the merge check's `pre-merge/*` backup tags apart from release tags.
 
 ## The eleven rules
 
@@ -182,7 +182,7 @@ The skill runs these for you. Each can also be run alone, from the skill's `scri
 | R6 | The ranked waiting list is not every repository's waiting items, oldest first |
 | R7 | `totals.repos` differs from the number of records, or active plus dormant differs from it |
 | R8 | An agent names no model, or returned more than it was assigned |
-| R9 | The nine headings of `coverage.md` are not all there, in order |
+| R9 | The level-2 headings of `coverage.md` are not exactly the nine, in order |
 | R10 | The number of `class="repo-card"` elements in `dashboard.html` differs from the number of repositories |
 | R11 | A `--week` run has no `readiness.json`, or it is malformed: a judge with no model, ranks that skip, a repository not in `pulse.json`, criteria that are not exactly the seven, a missing `evidence`, or a count or level that disagrees with the criteria |
 
