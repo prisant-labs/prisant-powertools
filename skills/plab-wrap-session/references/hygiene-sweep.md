@@ -49,7 +49,7 @@ The first two bullets are `derive-log-facts.py`'s `check3-release` field. The th
 
 Compare what the session changed against what documents it, in both directions.
 
-Stale docs, caught by reading:
+Stale docs, caught by script and by reading. In a project with a documentation map (`.claude/plab-ship.local.md`), `lib/docs-check.py` at the plugin root owns dead paths, unknown flags and skill names, stale counts, citations of ignored files, stale version claims and agent documents over their size limit. It is read-only, and the wrap runs it instead of re-deriving those by reading. What remains for reading:
 
 - Skill or component version bumped but its usage doc still shows the old version
 - Feature behavior changed but README or reference docs describe the old behavior

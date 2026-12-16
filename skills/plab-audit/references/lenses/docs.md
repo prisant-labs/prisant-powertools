@@ -19,6 +19,19 @@ What is not written that should be.
 
 Not whether a document is old. Whether what it says is still true.
 
+The mechanical checks in this section have one owner, `lib/docs-check.py` at the plugin root, which is read-only. An audit under this lens runs it with `--repo <target> --json` and reads its report in place of finding these by eye. In a target with no documentation map, treat its findings as candidates to confirm, because it then cannot tell a path about the target from a path about something else.
+
+| Check | Owning rule in `lib/docs-check.py` |
+|---|---|
+| Examples and paths that no longer resolve | `path-missing` |
+| Flags and skill names that no longer exist | `flag-missing`, `name-missing` |
+| A tracked file citing a gitignored one | `ignored-cite` |
+| Counts stated in prose | `count-stale` |
+| Version numbers claimed outside the version-parity gate | `version-claim`, reported as a gate gap |
+| Length of an always-loaded agent document | `budget-over`, against `.github/docs-budgets.json` |
+
+Promises a file makes about itself and tense contradictions stay with the reader. No script judges them, and a finding of that kind is marked as judged.
+
 - **Standards claimed against standards in force.** A document naming an authority, a threshold or a schema that has since moved.
 - **Promises a file makes about itself.** A file saying "modifications will be recorded here" with no modifications recorded, or "this list is generated" for a list maintained by hand. These are the highest-yield staleness findings because the file states its own contract and the violation is checkable without external knowledge.
 - **Tense contradictions.** The same change described as scheduled in one entry and shipped in another. Look hardest inside a single unreleased section, where no release boundary has forced a reconciliation.

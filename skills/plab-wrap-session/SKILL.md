@@ -13,8 +13,8 @@ description: "Document and close agentic coding sessions with structured session
 argument-hint: "[mode: quick|final|deep|blocked] [--organize]"
 license: MIT
 metadata:
-  version: "1.12.0"
-  updated: 2026-11-17
+  version: "1.13.0"
+  updated: 2026-12-15
 ---
 
 # Wrap Session
@@ -66,7 +66,7 @@ Detect and judge before writing the log; resolve after it, in one numbered batch
 1. **Remote reconciliation**, from the script's `check1-remote` field: local branch vs its remote (ahead/behind), unpushed commits, remote branches, remote tags vs local. Parallel work from another checkout must surface at wrap time, not at the next release.
 2. **Working-tree and worktree state**, from `check2-worktree`: uncommitted changes, untracked files, stashes, worktrees.
 3. **Release and repo hygiene**, from `check3-release`: un-released CHANGELOG content and version fields vs the latest tag. The repo's own validation scripts, when it has them, are still run locally as a separate step, chained into one shell command (for example `python scripts/a.py && python scripts/b.py && ...`) so their combined output is read in one call rather than one call per script, and their results reported (never fixed silently) - the script has no way to know what those scripts are.
-4. **Documentation drift, both directions.** User or technical docs this session made stale: version tables, skill or feature READMEs vs source of truth, missing CHANGELOG entries. And the inverse, which is the direction that actually shipped here: a skill whose content changed since the last tag while its `metadata.version` did not move, or whose `HISTORY.md` has no entry for the version it currently ships, from the script's `check4-doc-drift` field. `references/hygiene-sweep.md` carries the recipe the field mirrors.
+4. **Documentation drift, both directions.** User or technical docs this session made stale: version tables, skill or feature READMEs vs source of truth, missing CHANGELOG entries. And the inverse, which is the direction that actually shipped here: a skill whose content changed since the last tag while its `metadata.version` did not move, or whose `HISTORY.md` has no entry for the version it currently ships, from the script's `check4-doc-drift` field. `references/hygiene-sweep.md` carries the recipe the field mirrors. When the project has `.claude/plab-ship.local.md`, the mechanical half of the stale-docs reading has a script: run `python <skill-dir>/../../lib/docs-check.py --repo <project-root> --json` once, read-only, and turn each finding in a document the session changed, or citing a file it changed, into one numbered proposal. A finding elsewhere is one line in the Hygiene Sweep section. Exit 2 is a named gap, never clean.
 5. **Session-log store**, from `check5-log-store`: logs from closed months sitting unfiled in the store the script reports. When the plan has moves and no collisions, file them as an auto action (see below) and record it; silent when there is nothing to file.
 
 **Resolution: one numbered batch, after the log.** For each finding, draft one concrete proposal (commit these files with this message, push, apply this doc update) and number it `H1`, `H2` and so on. Each proposal runs only when the maintainer approves its number. Unanswered and declined proposals stay recorded in the log and in the continuation prompt.

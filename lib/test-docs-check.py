@@ -173,6 +173,10 @@ def main():
         check("three wrong counts on one line share one corrected line", {found[s]["fix"]["new"] for s in ("9", "eight", "seven")} == {want},
               [found[s]["fix"] for s in found if found[s]["fix"]])
 
+        # The three skills that run the script, so that removing a call fails here.
+        for caller in ("skills/plab-ship/SKILL.md", "skills/plab-wrap-session/SKILL.md", "skills/plab-audit/references/lenses/docs.md"):
+            check("%s runs the documentation check" % caller, "lib/docs-check.py" in (HERE.parent / caller).read_text(encoding="utf-8"))
+
         # Broken inputs, and this repository.
         (tmp / "plain").mkdir()
         check("a folder that is not a repository is broken", run("--repo", tmp / "plain")[0] == 2)

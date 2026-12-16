@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.13.0 | 2026-12-15 | Unreleased | added | The hygiene sweep's documentation-drift check runs `lib/docs-check.py` read-only, in a project with a documentation map, and turns findings in changed documents into numbered proposals. |
 | 1.12.0 | 2026-11-17 | v0.16.0 | added | `references/frontmatter-schema.md` is the one list of log fields, and a CI test holds every other copy to it (D-10, log-format contract); the template's frontmatter blocks gain the two Tier 1 fields they lacked. A log that resumed records `resumed-from-outcome`, and `check-log.py` holds it to `resumed-from` (C-04, consumption disposition). |
 | 1.11.1 | 2026-11-12 | v0.14.0 | fixed | `check-log.py` fails a log stamped with its session's start time instead of the wrap's: `date` must be later than `session-start`, and the file name's time no earlier than the `carried-from` log's. |
 | 1.11.0 | 2026-11-12 | v0.14.0 | added | Closing Summary: every wrap tells the maintainer in the conversation what the session accomplished and what comes next in priority order, copied from the log just written, before any hygiene question. |
@@ -18,6 +19,10 @@
 | 1.5.0 | 2026-08-18 | v0.2.0 | added | `--organize` files old logs into `YYYY-MM/` folders. Hygiene sweep gained Check 5. |
 | 1.4.1 | 2026-08-18 | v0.1.2 | fixed | Dropped the "what did we do" trigger. Added `type:` to the frontmatter block and `machine:` to the Quick and Blocked templates. |
 | 1.4.0 | 2026-08-14 | v0.1.0 | migrated | First release in prisant-utilities. Migrated from a private upstream at version 1.4.0; prior history remains there. |
+
+## 1.13.0 - 2026-12-15
+
+**Added: the documentation check in the hygiene sweep.** In a project with a documentation map, Check 4 runs `lib/docs-check.py` once. A finding in a document the session changed becomes a numbered proposal, and a finding elsewhere is one line in the log. The check reads and never writes, and nothing is fixed without an approved number.
 
 ## 1.12.0 - 2026-11-17
 

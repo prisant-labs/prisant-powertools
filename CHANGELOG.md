@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`/plab-ship` 1.3.0 and `/plab-wrap-session` 1.13.0 run the documentation check.** In a repository with a documentation map (`.claude/plab-ship.local.md`), each runs `lib/docs-check.py` and acts on findings in the documents you changed. The check only reads. `/plab-audit` 1.1.2 uses the same script for its documentation lens.
 - **`/plab-ship` 1.3.0 no longer counts planning files as documentation.** In a repository with no `.claude/plab-ship.local.md`, specs, plans, release plans and idea notes under `docs/internal/` are left out of its documentation map, because they record what was intended and are supposed to age. The map's rules moved to `lib/docs-map.py`, so the planned documentation check reads the same ones.
 - **`plab-guide` no longer renders PDFs with installed Microsoft Edge.** `render-pdf.sh` and `check-toolchain.sh` now look for Google Chrome or Chromium only, and the "no browser found" message names only those two. On Windows, installed Edge can sign a fresh headless profile in to the Windows user's Microsoft account and sync their browser data into it, so the scripts avoid it. The fixture test now fails if an Edge binary reappears in either script's browser list, and the skill's docs list Chrome and Chromium only.
 
