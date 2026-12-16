@@ -755,7 +755,11 @@ def judge_scope(repo, parsed, everything):
 def analyse(root, budgets=None, everything=False, only=None):
     repo = Repo(root)
     repo.budgets, absent = load_budgets(repo, budgets)
-    parsed = {doc: lines_of(doc, read(repo.root / doc)) for doc in repo.documents}
+    wanted = {posixpath.normpath(str(p).replace("\\", "/")) for p in only or ()}
+    # A new page that is named is read before git tracks it, so it can be checked before it is committed.
+    fresh = [p for p in sorted(wanted & repo.files) if p not in repo.tracked and p.endswith(".md")
+             and repo.docs_map.layer_of(p, repo.map["globs"]) in repo.docs_map.LAYER_ORDER]
+    parsed = {doc: lines_of(doc, read(repo.root / doc)) for doc in [*repo.documents, *fresh]}
     # A document with a size limit is measured even when the map leaves it out.
     extra = {doc: lines_of(doc, read(repo.root / doc)) for doc in repo.budgets if doc in repo.files and doc not in parsed}
     found = []
@@ -767,7 +771,6 @@ def analyse(root, budgets=None, everything=False, only=None):
         found.append(finding("budget-over", "unverified", Line(doc, 0, doc, "prose", "present", False), doc,
                              "the budgets file sets a limit for `%s`, which does not exist" % doc, None, "Correct the budgets file."))
     if only:
-        wanted = {posixpath.normpath(str(p).replace("\\", "/")) for p in only}
         unknown = sorted(wanted - repo.files)
         if unknown:
             raise Broken("--files names a file that is not in the repository: %s" % ", ".join(unknown))

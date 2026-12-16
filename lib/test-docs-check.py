@@ -132,6 +132,10 @@ def main():
         code, out = run("--repo", repo, "--json", "--files", "AGENTS.md")
         found = json.loads(out)["findings"]
         check("--files reports only the named file", {f["file"] for f in found} == {"AGENTS.md"} and "3 skills" in found[0]["evidence"], found)
+        (Path(repo) / "docs" / "brand-new.md").write_text("# New\n\nThe rules are in [the list](no-such-page.md).\n", encoding="utf-8")
+        code, out = run("--repo", repo, "--json", "--files", "docs/brand-new.md")
+        check("--files reads a new page that git does not track yet", [f["rule"] for f in json.loads(out)["findings"]] == ["path-missing"], out[-600:])
+        (Path(repo) / "docs" / "brand-new.md").unlink()
         check("--files refuses a file that does not exist", run("--repo", repo, "--files", "nope.md")[0] == 2)
         check("no run changed the repository", dc.tree_hash(repo) == before)
 
