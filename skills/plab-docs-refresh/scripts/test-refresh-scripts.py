@@ -236,6 +236,13 @@ def test_guards(tmp):
     check("a file with uncommitted edits is held", code == 0 and "uncommitted edits" in said and b"An edit in progress." in target.read_bytes()
           and auto["id"] in read_json(out)["run"]["held"], said)
 
+    # The same held fix, declined, must stay declined once the file is clean again.
+    run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {auto["id"]: "n"}))
+    dc.fixture_git(repo, "commit", "-q", "-am", "the edit in progress is finished")
+    run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out)
+    check("a retry never applies a computed fix that was declined", auto["id"] not in read_json(out)["run"]["applied"]
+          and auto["fix"]["old"] in target.read_text(encoding="utf-8"), read_json(out)["run"])
+
     repo, _, out = start(tmp, "ids")
     fid = [f["id"] for f in read_json(out)["findings"] if f["status"] == "judged"][0]
     write(repo / "scratch.txt", "untracked\n")

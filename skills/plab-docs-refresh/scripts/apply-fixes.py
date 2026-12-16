@@ -242,7 +242,7 @@ def apply(repo, run, answers, dry):
     if answers is not None:
         chosen = take_answers(run, answers)
     else:
-        chosen = [f for f in run["findings"] if (f.get("fix") or {}).get("auto")]
+        chosen = [f for f in run["findings"] if (f.get("fix") or {}).get("auto") and state["answers"].get(f["id"]) != "declined"]
     chosen = [f for f in chosen if f["id"] not in state["applied"]]
     root_files = set((git(repo, "ls-files", "-z") or "").split("\0"))
     before = git(repo, "status", "--porcelain")
