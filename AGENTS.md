@@ -8,23 +8,7 @@ Fifteen general-purpose agent skills for the work around the work: scaffolding a
 
 Eight of the fifteen ship with `disable-model-invocation: true` and run only when invoked by name. Codex does not read that field, so the same eight also carry `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, which Codex reads instead; `scripts/codex-invocation-check.py` fails CI when a skill carries one flag without the other.
 
-`plab-init-project` scaffolds files into a repository root, its trigger phrases ("init", "initialize", "set up") are among the most common words in ordinary conversation, and it is run once per repository rather than routinely.
-
-`plab-audit` is gated by maintainer ruling of 2026-09-19: an audit is occasional and explicit, it is expensive to run by accident, and "audit" collides with dependency scanning and with audit logs as a runtime feature. The counter-argument is recorded in the parent brief and is not dismissed: a manual-only skill cannot displace a manual habit, so if the audit habit does not form, a weak description is no longer a candidate explanation and the dogfood gate is the only adoption signal left.
-
-`plab-release-plan` is gated again from 1.6.0 (v0.8.1), by maintainer ruling of 2026-10-17, recorded as provisional pending a review of the wider release plan. The skill has never been run here, it was built for release plans numbered in advance while versions are now assigned at ship time, and its hygiene gate (f) cites two files this repository does not have, so a readiness check it ran unprompted would fail for reasons unrelated to the release. It dropped the flag in 1.4.0 on the argument below; that argument assumed a skill in use, and this one is not yet.
-
-`plab-current-status` ships gated from its first version, 1.0.0 (v0.10.0), under CS-01 (current status skill). `plab-continue-session` and `plab-resolve-open-items` both answer a status question such as "where are we" directly, and a status skill that fired on those phrases would break that contract. The argument that a manual-only skill cannot displace a manual habit is weaker here than for `plab-audit`, because the habit it replaces is the maintainer typing a request for exactly this document.
-
-`plab-usage-audit` ships gated from its first version, 1.0.0 (v0.11.0), under UA-01 (usage audit skill). A weekly run launches up to nine agents and writes ledger rows, so an accidental run costs real money and pollutes the owner's history; and "how much have I spent" is a question `/usage` answers live, which a skill that fired on it would pre-empt.
-
-`plab-project-pulse` ships gated from its first version, 1.0.0 (v0.11.0), under PP-01 (project pulse skill). "What's next?" is an ordinary status question that `plab-continue-session` and `plab-resolve-open-items` answer directly, and a `--week` run launches up to ten agents across every repository.
-
-`plab-ship` ships gated from its first version, 1.0.0, under SH-01 (the ship skill). It merges pull requests and publishes versions, with `--release` or, in a repository that releases on merge, through the version a merged pull request carries, so an accidental run has effects outside the session; and "ship" and "merge" are ordinary words in a conversation about work. Its no-fire eval uses the maintainer's own close-out prompt as its input, because that prompt is the closest thing to a request that is not an invocation.
-
-`plab-org-profile-readme` ships gated from its first version, 1.0.0, under RM-01 (the org profile README skill). It writes to an organization's public `.github` repository and opens pull requests there, and "update the README" is an ordinary request about any repository's own README, which a skill that fired on it would hijack.
-
-`plab-spec` carried the same flag through v0.4.3 and no longer does. Its description now carries an explicit do-NOT-fire clause instead, which is the mechanism that took `plab-continue-session` from over-triggering to correct: a narrowed description is a better instrument than a binary gate, because it can distinguish a request from a mention.
+The reason each of the eight is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
 
 ## Design frame
 
@@ -60,121 +44,95 @@ The HOW stage of the pipeline carries a template rather than a skill: `docs/inte
 
 ## Skills
 
+Each entry says what a skill is for and how it starts. How each one works, its scripts, its output and its limits are in `docs/status-skills.md` and `docs/skills/<name>/README.md`; read those before changing a skill. Keep an entry to three or four sentences, because every byte here loads into every session.
+
 ### plab-wrap-session
 
-Document and close agentic coding sessions with structured session logs. Deep mode is the default: a full log with an evidence index, a pre-wrap hygiene sweep (remote divergence, release state, doc drift, working-tree reconciliation, unfiled session logs; the log is written first, then every proposal is asked in one numbered batch and the log amended with the answers), a mandatory "waiting on you" section with file links, an uncertainty ledger pairing confidence against blast radius so that a high-confidence high-impact assumption cannot hide between the two, a source-cited "what you may not realize" section, and a verbose copy-paste-ready continuation prompt in every mode. Every wrap closes with a summary in the conversation, copied from the log, of what was accomplished and what comes next in priority order. The facts and the sweep's detection results come from one call to `skills/plab-wrap-session/scripts/derive-log-facts.py` rather than from model recall and one command at a time, because the number of calls sets a wrap's cost. That call also reports this session's id and start time, which the log records as `session-id` and `session-start`, and names the log the wrap carries Waiting on You from: the log the session resumed from, else the newest one, recorded as `carried-from`. Another session's log written while this one ran is named as concurrent and never archived; a wrap may still carry its items, under the W-07 D7 rule (newest log overall), but carrying from it does not consume it, so continue still offers it. After a `/plab-continue-session` resume, the log also records whether the resumed plan survived, as `resumed-from-outcome` (`fulfilled`, `superseded` or `ignored`); `check-log.py` fails a log that carries `resumed-from` without the outcome, or the reverse, so a run of `ignored` values is a real signal that handoffs go unused. Every log field is listed once, in `skills/plab-wrap-session/references/frontmatter-schema.md`, and `test-check-log.py` fails when the template, a SKILL.md or a script disagrees with it, because the old copies had drifted by up to seven fields. Writes to `_local/_session-logs/`, which is expected to be gitignored; from a linked worktree, it writes to the main checkout's store. The session-log rules both skills share live in `lib/session-logs.py`. `--organize` runs instead of a wrap and files logs from closed months into `YYYY-MM/` subfolders via `skills/plab-wrap-session/scripts/organize-logs.py`, leaving the current and previous month flat.
+Close a session with a structured log in `_local/_session-logs/`: deep by default, with a hygiene sweep, a "waiting on you" list and a continuation prompt. The facts come from one call to `derive-log-facts.py`, the log is written before any question is asked, and `check-log.py` checks it. `--organize` files old logs into month folders instead.
 
 **Trigger:** `/plab-wrap-session`, "wrap up", "end of session", "session log", "close out"
 
----
-
 ### plab-continue-session
 
-Resume an interrupted work session by replaying its recorded handoff. The read-side companion to `/plab-wrap-session`. `skills/plab-continue-session/scripts/list-candidates.py` lists the session handoffs nobody has taken up from the last seven days, one per session; when more than one is waiting it asks which to resume, and when none is, it offers the newest log. It then reads the chosen log, reports what is blocked on the maintainer, surfaces the outstanding work and the named next action, and confirms before acting. Before presenting the handoff, it reconciles the log against live repository state via `skills/plab-continue-session/scripts/reconcile.py` (commits locally and on the remote, tags, branch existence, cited paths, next-action overlap) and leads the display with what changed since the log; a check that cannot complete names itself rather than reading as clean. Discovery pools the flat store with its `YYYY-MM/` month folders and the legacy locations, and from a linked worktree it reads the main checkout's store. Once the maintainer chooses what to work on, it titles the session in the Claude desktop app with a name the model derives from that work, because the app's own title comes from the first prompt, which for a resume is only the skill command; where no title tool exists, the step is skipped. Does not fire on status questions; those get answered directly.
+Resume from a recorded handoff: list the sessions nobody has taken up, reconcile the chosen log against the live repository, show what changed, and confirm before acting. Status questions such as "where are we" are answered directly, never by this skill.
 
 **Trigger:** `/plab-continue-session`, "continue", "resume", "pick up where we left off"
 
----
-
 ### plab-strategy-brief
 
-Transform messy thinking into a structured, decision-ready analysis document. Use when someone provides raw, unstructured thoughts and wants them organised, expanded, and turned into an actionable artifact. Not for summarising already-structured documents or for pure research queries with no raw thinking supplied.
+Turn raw, unstructured thinking into a decision-ready analysis document. Not for summarising a structured document, and not for research with no raw thinking supplied.
 
 **Trigger:** `/plab-strategy-brief`, "help me think through", "brain dump", "make sense of this", "strategy primer"
 
----
-
 ### plab-guide
 
-Generate a paired guide bundle for any topic: a standard Markdown guide, an ADHD-formatted variant, a quick-reference HTML page, and a 1-2 page PDF operator card. Accepts a repository URL, a tool name, or a concept.
+Generate a guide bundle for a repository URL, a tool or a concept: a Markdown guide, an ADHD-formatted variant, an HTML quick reference and a 1-2 page PDF card.
 
 **Trigger:** `/plab-guide`, "create a guide", "build a cheat sheet", "explain X with a quick reference"
 
----
-
 ### plab-ai-review
 
-Generate and synthesise structured peer reviews across models. Three modes: `--review` produces a self-contained review request for a second LLM, optionally dispatching it to Codex in the background with `--dispatch` instead of waiting for a manual paste; `--respond` adds requestor synthesis once the reviewer has filed findings; and `--close` archives the source and review, applies accepted changes, and writes unresolved decisions to a backlog. `--collect` fetches a dispatched job's findings into the document, by itself or through the no-flag auto-detect. Designed to be run in a different harness from the one that produced the document under review.
+Get a second model to review a document, then turn its findings into decisions. `--review` writes the request (`--dispatch` sends it to Codex), `--collect` fetches the findings, `--respond` synthesises them, and `--close` applies and archives.
 
 **Trigger:** `/plab-ai-review`, "review this with a second model", "get a second opinion", "peer review this"
 
----
-
 ### plab-spec
 
-Create a feature specification: the contract between intent and implementation. Writes a `spec.md` into a per-effort folder under `docs/internal/release-plans/`, carrying frontmatter, an agent-updated Task Summary block, numbered acceptance criteria each cited to a source, and links to the related effort and plan. Lands in `_unassigned/` by default, or straight into a release folder with `--target-release vX.Y.Z`. Defines WHAT to build; the implementation-plan template under `docs/internal/release-plans/` defines HOW and `/plab-strategy-brief` explores WHY. Refuses to write implementation steps.
+Write a feature specification with numbered, source-cited acceptance criteria into `docs/internal/release-plans/`. It defines WHAT to build and refuses to write implementation steps.
 
-**Invocation:** auto-discoverable as of 1.3.0. Fires on an explicit request to write a spec or turn requirements into acceptance criteria. Its description carries a do-NOT-fire clause for passing mentions of the word "spec", questions about an existing spec, and requests to implement one.
-
----
+**Invocation:** auto-discoverable, on an explicit request to write a spec or turn requirements into acceptance criteria. `/plab-spec`.
 
 ### plab-release-plan
 
-Aggregate every spec and implementation plan in scope of a release into one self-contained folder, and gate the tag on hygiene checks plus a doc-update checklist. Five subcommands: `--create` scaffolds the release folder and plan document, `--promote` and `--demote` move whole per-effort folders between `_unassigned/` and a release, `--update` regenerates the aggregation table from disk, `--gate` reports readiness read-only. The aggregation table is generated, never hand-edited. Refuses to add or modify acceptance criteria; those live in specs.
+Aggregate the specs and plans of one release into a folder, and gate the tag on hygiene checks. Its aggregation table is generated, never hand-edited, and it refuses to add or change acceptance criteria.
 
-**Invocation:** manual only (`disable-model-invocation: true`) from 1.6.0, provisionally; see the paragraph near the top of this file. `/plab-release-plan`. It was auto-discoverable from 1.4.0 to 1.5.1.
-
----
+**Invocation:** manual only (`disable-model-invocation: true`), provisionally. `/plab-release-plan`.
 
 ### plab-init-project
 
-Initialize agent development infrastructure in a repository: `AGENTS.md`, `CLAUDE.md`, gitignored `_local/_session-logs/`, and MADR v4 decision records. Three profiles: `minimal`, `standard`, `public`. Non-destructive and idempotent, so it is safe to run against a repository that already has some of this. Pairs with `plab-wrap-session` and `plab-continue-session`, which write and read the session logs it scaffolds.
+Scaffold `AGENTS.md`, `CLAUDE.md`, a gitignored session-log folder and decision records into a repository, in one of three profiles. Non-destructive and safe to run again.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-init-project`.
 
----
-
 ### plab-audit
 
-Audit a repository and produce a five-file bundle: what it is and is worth, what is wrong with it with a file path on every finding, and what to do next ranked and traceable. Three composable modes, `--appraise`, `--audit` and `--roadmap`, defaulting to all three. Detects repository type from disk (`agent-plugin`, `tauri`, `generic`) and runs that type's deterministic tools first, recording every command and exit code in a coverage statement naming what was read, sampled and skipped, so a missing tool becomes a recorded gap rather than a silence. Every candidate finding is reconciled against the repository's own recorded decisions before it is published; on the fixture run that specified the skill, that step withdrew 7 of 15 candidates including the two highest-ranked. Its own output is gated by `skills/plab-audit/scripts/bundle-check.py`, which CI runs against the committed sample under `skills/plab-audit/examples/sample-bundle/`.
+Audit a repository into a five-file bundle: what it is worth, what is wrong with it (a file path on every finding), and what to do next. Every candidate finding is reconciled against the repository's recorded decisions before it is published. `skills/plab-audit/scripts/bundle-check.py` gates the output.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-audit`.
 
----
-
 ### plab-resolve-open-items
 
-Walk the maintainer through the open questions, decisions and tasks a session has raised, take a one-line answer such as `D1 A, Q1: the NAS`, and write each answer back to its home document. Items are gathered from the conversation and from the "Open Questions / Decisions" sections of documents the session has touched, or from one document the maintainer names. Each answer lands on the three surfaces `references/decisions-section.md` defines, with a `Follow-up` line naming the work the decision causes, and every other copy of the item gets a pointer to its home. Silence is never acceptance: an omitted decision is left as found, and an omitted question proceeds on its stated default, recorded as assumed. Every walk writes a local walk record. Both the write-back and the record are checked by `skills/plab-resolve-open-items/scripts/walk-check.py`, which CI runs against the committed sample under `skills/plab-resolve-open-items/examples/sample-walk/`. `--backlog` sweeps the whole repository instead: `skills/plab-resolve-open-items/scripts/gather-backlog.py` returns every pending item from the specs, plans and release plans and the newest session log's Waiting on You list in one call, the agent sorts them into ready, moot and judgment tiers, writes a dated backlog file to `_local/decisions/`, and walks at most ten.
+Walk the maintainer through open questions, decisions and tasks, take a one-line answer, and write each answer back to its home document. Silence is never acceptance. `--backlog` sweeps the whole repository and walks at most ten items. `skills/plab-resolve-open-items/scripts/walk-check.py` gates the write-back and the walk record.
 
-**Invocation:** auto-discoverable from 1.0.0. Fires on an explicit request to walk what is pending: "walk me through the pending questions and decisions", "resolve open items". Its description carries do-NOT-fire clauses for a code walkthrough, a single standalone decision question, and a status question.
-
----
+**Trigger:** `/plab-resolve-open-items`, "walk me through the pending questions and decisions", "resolve open items"
 
 ### plab-current-status
 
-Write a dated, ranked status snapshot of the current repository to `_local/_status/YYYY-MM-DD_<model>_<byline>.md`: the answer first, what changed since the previous snapshot, what waits on the maintainer, what is next, pending and recent decisions each with a `Why here:` reason, what was accomplished, where the project is, and what is unknown. Every repository fact comes from one call to `skills/plab-current-status/scripts/derive-status-facts.py`, which reports a level (`git-only`, `logs`, `decisions`) and names every missing source as a gap, so the skill works in any git repository. Decisions come from `plab-resolve-open-items`'s `gather-backlog.py --answered-since`. Each snapshot is checked by `skills/plab-current-status/scripts/status-check.py`, whose self-test CI runs against the committed sample under `skills/plab-current-status/examples/sample-status/`. Each run writes a new file and never edits an old one.
+Write a dated, ranked status snapshot of this repository to `_local/_status/`, from one call to `skills/plab-current-status/scripts/derive-status-facts.py`. Each run writes a new file and never edits an old one.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-current-status`.
 
----
-
 ### plab-usage-audit
 
-Run the owner's weekly audit of their own Claude Code usage and write a dated, scrubbed bundle: spend by lane and by the model that actually ran, routing against the owner's rules, a reconciliation of last week against its published figure, a scorecard of past recommendations with the number of audits each open ask has waited, configuration drift against the owner's change register, lessons from the window's session logs, and ranked recommendations each tagged with who acts and a mechanism. `scripts/collect.py` measures transcripts with fixture-proven accounting rules and flags a model family whose newest model never ran; `scripts/derive-audit-facts.py` gathers every other fact in one call and reads credential files for key names and dates only; every agent names a model and receives a shared rules block that forbids opening a credential file; a verifier checks every number and every claim of an approval before the bundle is done. `references/positioning.md` sets out what it adds over `/usage`, `/insights` and the `session-report` plugin. Its output is gated by `skills/plab-usage-audit/scripts/bundle-check.py`, whose self-test CI runs against the committed sample under `skills/plab-usage-audit/examples/sample-bundle/`.
+Run the owner's weekly audit of their own Claude Code usage: spend, routing, past recommendations and configuration drift. Credential files are read for key names and dates only. `skills/plab-usage-audit/scripts/bundle-check.py` gates the output.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-usage-audit`.
 
----
-
 ### plab-project-pulse
 
-Roll up every repository under the owner's configured roots into one private weekly pulse: what shipped, what each project says is next, and what waits on the owner, ranked across projects with the age of each waiting item. `scripts/derive-pulse-facts.py` runs discovery, a read-only git sweep, optional `gh` enrichment, activity classification, carry-forward of dormant repositories, and the reading of fresh `plab-current-status` snapshots in one call, so a repository with a current snapshot costs no agent. Scouts read only the remaining active repositories, with a count check and one-tier escalation. `scripts/build-pulse.py` assembles `pulse.json` and writes the state file only after validation. In `--week`, `scripts/readiness.py` and one judge agent then rank the active repositories' work by readiness for a long autonomous run against seven criteria, three of them scored without a model. `scripts/render.py` writes a self-contained dashboard. Output is checked by `skills/plab-project-pulse/scripts/pulse-check.py`, whose self-test CI runs against the committed sample under `skills/plab-project-pulse/examples/sample-pulse/`. For one repository in depth, `plab-current-status` is the tool; the pulse reads its snapshots and never writes one.
+Roll every repository under the owner's configured roots into one private weekly pulse, ranked across projects. It reads `plab-current-status` snapshots and never writes one; for one repository in depth, use that skill.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-project-pulse`.
 
----
-
 ### plab-ship
 
-Carry finished branches over the line in one pass, then stop. For each branch: document it on the branch against `references/documentation-standard.md` (twelve cells, three layers by four depths, each naming the file updated, the file already correct, or why it does not apply, plus a Sonnet cold reader for a feature or behaviour change), verify it, screen it with `scripts/screen-branch.py` for tracked `_local/` files and credential shapes, then merge only on `VERDICT: merge` from the maintainer's merge check. In a repository that releases on merge (`release.on_merge` in the facts), the skill needs no flag, decides per branch whether to bump by the default rule in its step 3, carries the version in the branch's own pull request, and pushes no tag, because the release workflow tags it. The skill names the solo-repo merge rule rather than a path to the check, and it does not merge when the rule or the check is missing. Facts come from one call to `scripts/derive-ship-facts.py`, which reads the latest version by listing and sorting version-shaped tags, because `git describe` returns the merge check's backup tags. `--release` is this run's approval to publish, takes no number and no size, and the model decides patch, minor or major from what the changes do; only a repository with no version tag stops to ask. Each run writes a record to gitignored `_local/_shipped/`, appended as each merge lands, and `scripts/ship-check.py`, whose self-test CI runs against the committed sample under `skills/plab-ship/examples/sample-run/`, compares the record's documents list with the real commits. The closing report opens in plain English, split into end-user value and technical value, and the checker rejects a record without both.
+Document, verify, screen and merge finished branches, then report in plain English. It merges only on `VERDICT: merge` from the maintainer's merge check. The documentation bar is `skills/plab-ship/references/documentation-standard.md`. A release needs `--release`, or a repository that releases on merge.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-ship`.
 
----
-
 ### plab-org-profile-readme
 
-Keep a GitHub organization's profile README, `<org>/.github/profile/README.md`, to a standard and true to the organization's public repositories. `--setup` establishes the standard, `profile/standard.json` beside the page: one of three built-in standards (Catalog, Compact, Showcase) with seven options, the existing page adopted, or a custom one. Every later run reads the organization in one call to `skills/plab-org-profile-readme/scripts/derive-profile-facts.py`, which carries each private repository only as a SHA-256 digest of its name, updates the page from those facts or from a quoted instruction, and opens or updates one pull request whose branch starts `plab-org-profile-readme/`. It never merges. The page and the pull request body are gated by `skills/plab-org-profile-readme/scripts/profile-check.py`, fourteen rules whose self-test CI runs against the committed sample under `skills/plab-org-profile-readme/examples/sample-run/`. A user account is refused: user pages are out of scope.
+Keep a GitHub organization's profile README to a standard and true to its public repositories, through one pull request it never merges. Private repositories are handled only as a digest of their names. User accounts are out of scope.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-org-profile-readme`.
 
