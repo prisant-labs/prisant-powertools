@@ -3,93 +3,66 @@
 **Version:** 1.1.1
 **Source:** [`skills/plab-current-status/`](../../../skills/plab-current-status/)
 
-Write a dated status snapshot of the current repository: the answer first, what changed since the last snapshot, what waits on you, what is next, pending and recent decisions ranked with reasons, what was accomplished, and what is still unknown. Manual invocation only.
+Write one dated status snapshot of the repository you are in. It puts the answer first: where the project stands, what changed since the last snapshot, what waits on you, what an agent can do next, which decisions are pending, and what is still unknown. The facts come from one script, and not from the agent's memory. Every option and file is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
----
+The skill runs only when you type its name. A quick question such as "where are we?" does not start it. The agent answers that directly, and writes no file.
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Open Claude Code in a Git repository. Any repository works, with or without session logs, specifications or a remote.
 
-```
-/plab-current-status
-```
+2. Type:
 
-The snapshot lands in `_local/_status/YYYY-MM-DD_<model>_<byline>.md` in the repository root, for example `_local/_status/2026-10-28_opus-5-5_export-blocked-on-two-answers.md`. The model is the one that wrote it, so snapshots from different models can be compared later.
+   ```text
+   /plab-current-status
+   ```
 
-### Common Invocations
+   You can give a byline, which is a few words for the file name, such as `release-week-check`. Add `--no-fetch` when you are offline.
 
-```
-# Let the agent choose the byline
-/plab-current-status
+3. Read the reply. It gives the path of the snapshot, its first section, "The Answer", and the result of the check. If you stop reading there, you have a usable answer.
 
-# Choose the byline yourself
-/plab-current-status release-week-check
+4. Open the file when you want the ranked lists. It is in `_local/_status/`, in the root folder of the repository, and its name holds the date, the model and the byline, such as `2026-12-16_opus-5-5_subfolder-counting-is-next.md`.
 
-# Offline, or when a fetch would hang: compare with the remote as of the last fetch
-/plab-current-status --no-fetch
-```
+5. If decisions are pending, the skill offers `/plab-resolve-open-items`. That skill walks you through them, and this one does not.
 
-### Installation
+The skill works from what the repository holds. With only Git, the snapshot draws on commits, tags and the README. With session logs, it adds what they say waits on you. With specifications or plans that have a type in their frontmatter, it adds pending and recent decisions. The [reference](reference.md#the-level) lists the three levels.
 
-Ships with the `prisant-powertools` plugin. Nothing to install separately. Because it carries `disable-model-invocation: true`, it is absent from the auto-loaded skill listing and runs only when you type `/plab-current-status`.
+## When to use it
 
----
+- You want one document that says where a repository stands and what to do next, ranked, with the reason for each place in the ranking.
+- Several sessions or lines of work have run since you last looked, and you want them pulled together.
+- You are about to sit down with the open decisions, and want them ranked first. The snapshot ranks them, and `/plab-resolve-open-items` settles them.
 
-## When to Use
+## When to use something else
 
-- You want one document that says where a repository stands and what to do next, ranked, with reasons.
-- Several sessions or threads have run since you last looked, and you need them pulled together.
-- Before a planning sitting, so the snapshot can feed `/plab-resolve-open-items`.
+| You want | Use |
+|---|---|
+| A quick answer to "where are we?" | Ask it in the chat. The agent answers without writing a file |
+| To resume one session where it stopped | [`/plab-continue-session`](../plab-continue-session/README.md) |
+| To answer the open decisions | [`/plab-resolve-open-items`](../plab-resolve-open-items/README.md). A snapshot reports decisions and never edits them |
+| A view across all your repositories | [`/plab-project-pulse`](../plab-project-pulse/README.md), which reads these snapshots |
+| To know what is wrong with a repository | [`/plab-audit`](../plab-audit/README.md) |
+| To close a session and record it | [`/plab-wrap-session`](../plab-wrap-session/README.md) |
 
-## When NOT to Use
+## How to tell it worked
 
-- **A quick question such as "where are we?"** Ask it. The agent answers from context without writing a file, and this skill does not fire on its own.
-- **Resuming a session.** That is `/plab-continue-session`, which replays one session's handoff.
-- **Answering decisions.** That is `/plab-resolve-open-items`. A snapshot reports decisions and never edits them.
+- A new file is in `_local/_status/`, and it is the only file the skill wrote. An older snapshot is never edited or overwritten.
+- The reply ends with the result of the check, which reads `CLEAN: canary proved, ... satisfies every rule`.
+- The next snapshot names this one under "Changed Since Last Status". That is how the snapshots chain.
+- What the skill could not read is listed under "What I Don't Know". A snapshot with no such list in a repository with no remote, no logs and no specifications is wrong.
 
-## How It Works
+The skill comes with the `prisant-powertools` plugin, so there is nothing to install on its own.
 
-### 1. One script call gathers the facts
+## Troubleshooting
 
-`derive-status-facts.py` reads git (branch, head, tree, upstream after a fetch, the nearest release tag, commits), GitHub pull requests and each open one's check state through `gh`, the session logs, the previous snapshot, and the decisions sweep of `plab-resolve-open-items`, in one call. Facts from a script rather than from the model's memory is the same rule `plab-wrap-session` follows.
-
-### 2. It works in any repository
-
-The facts report a level, and the snapshot degrades with it:
-
-| Level | The repository has | The snapshot draws on |
+| What you see | Why | What to do |
 |---|---|---|
-| `git-only` | Git, nothing else | Commits, tags, pull requests and the README |
-| `logs` | Session logs in `_local/_session-logs/` | Adds the logs' Waiting on You lists and next actions |
-| `decisions` | Specs, plans or release plans with an Open Questions / Decisions section | Adds pending and recently answered decisions |
-
-Every source that is missing, such as no remote, no `gh`, or no logs, is named under What I Don't Know rather than silently left out.
-
-### 3. A window chains the snapshots
-
-Each snapshot covers the time since the previous one. With no previous snapshot, accomplishments run from the nearest release tag (a `pre-merge/*` backup tag never counts), and recent decisions from fourteen days back.
-
-### 4. A ranked list, not an inventory
-
-Waiting on You, What's Next and Pending Decisions are numbered, each item says why it ranks where it does, and each list shows at most ten items, naming where the rest are.
-
-## Output
-
-A single Markdown file. Its frontmatter carries the date, model, repository, branch, head, level, previous snapshot and three counts, so another tool can read it without parsing prose. The body is an "As of" paragraph and nine sections: The Answer; Changed Since Last Status; Waiting on You; What's Next; Pending Decisions; Recent Decisions; Accomplished; Where the Project Is; What I Don't Know. A worked example is [`skills/plab-current-status/examples/sample-status/`](../../../skills/plab-current-status/examples/sample-status/).
-
-## Its Own Gate
-
-`status-check.py` checks every snapshot the skill writes against eight rules: the location and name, the frontmatter, the sections and their order, a `Why here:` on every ranked item, counts matching the lists, a home path on every decision item, the previous snapshot named, and every gap mentioned. Each run first proves that every rule fails on a mutated copy of the committed sample, so a rule that has gone blind stops the run with exit 2 instead of passing everything. CI runs the self-test on every pull request.
-
-## Hard Constraints
-
-- The snapshot is the only file written. If `_local/_status/` is not gitignored, the skill asks before writing.
-- Decisions are reported, never answered or edited.
-- A repository fact the script did not report is read from a named source or listed as unknown, never recalled.
-- An existing snapshot is never overwritten or edited.
-
-## Tips
-
-- Run it before `/plab-resolve-open-items --backlog`: the snapshot ranks the decisions, and the walk settles them.
-- On this machine `~/.gitignore_global` ignores `_local/` in every repository, so the gitignore question rarely comes up here. It will on a machine without that file.
+| The skill asks before it writes, and offers to edit `.gitignore` | Git does not ignore `_local/_status/`, and a snapshot holds paths from your computer and frank notes | Say yes to adding `_local/` to `.gitignore`, or ignore it yourself |
+| The reply says the facts script exited with `BROKEN`, and stops | The folder is not a Git repository, or the decisions sweep could not read a file that exists | Start Claude Code in the repository, or fix the file the message names. Nothing is written from memory |
+| The checker reports `FINDINGS` and a rule such as `R4` | The snapshot broke a rule of its format | The skill fixes the file and checks again. If it did not, ask it to |
+| The reply says the checker was `BROKEN` | The checker could not prove its own rules | The snapshot is unverified, not checked. Run `status-check.py --self-test` to see why |
+| "Pull requests" is under "What I Don't Know" | The repository has no remote, or `gh` is not installed or not signed in | Install and sign in to `gh`, or accept the gap |
+| The comparison with the remote is "as of the last fetch" | You passed `--no-fetch`, or the fetch failed | Run again without `--no-fetch` when you are online |
+| A decision you expected is missing | The sweep reads only the files that are checked out, and a decision on another branch is not seen | Check out that branch, and run again |
+| Decisions show as "unrecognised" and are not ranked | A row's status word is outside the vocabulary of the decisions sweep | Correct the word in the document, and run again |
+| The skill says the previous snapshot is `none` and you have older notes | Only a file named `YYYY-MM-DD_<model>_<byline>.md` counts, so a note you wrote by hand is never read as one | Rename the note, or accept a fresh start |

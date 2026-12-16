@@ -326,6 +326,9 @@ def doc_map(repo):
 
 
 def derive(repo_arg, do_fetch, gh):
+    if not Path(repo_arg).is_dir():
+        raise Broken("no such folder: %s" % repo_arg)
+    repo_arg = Path(repo_arg).resolve()  # a relative folder would be applied twice, by cwd and by -C
     rc, out, err = run(["git", "-C", str(repo_arg), "rev-parse", "--show-toplevel"], repo_arg)
     if rc != 0:
         raise Broken("not a git repository: %s (%s)" % (repo_arg, first_line(err)))

@@ -3,285 +3,102 @@
 **Version:** 1.3.1
 **Source:** [`skills/plab-init-project/`](../../../skills/plab-init-project/)
 
-Initialize agentic development infrastructure in a project. Three profiles (minimal / standard / public), non-destructive, and idempotent.
+Set up a project so that you and your AI agents can work in it from the first day. The skill creates the instruction files that agents read, a folder for decision records, a place for notes that stay on your computer, and the usual project files such as a changelog and a licence. It never overwrites a file you already have, so you can run it on a new folder or on an old project. Every option and file is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
----
+The skill runs only when you type its name. It does not fire when you say "set up my project", because that sentence is common and the skill writes files into your project.
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Open Claude Code in the folder of your project. It can be empty, or it can hold work already.
 
-In an empty or existing directory:
+2. Type:
 
-```
-/plab-init-project
-```
+   ```text
+   /plab-init-project
+   ```
 
-The skill scaffolds the appropriate folders and seed files. It never overwrites existing files (except `.gitignore`, which it merges).
+3. Answer the two questions the skill asks: the name of the project, and one sentence about what it does. The skill uses the standard profile, the general project type and the MIT licence unless you say otherwise.
 
-### Common Invocations
+4. Read the list the skill prints. Each line starts with `Created:`, `Exists:` or `Updated:`, and the last line counts them. A project that already has a README shows `Exists:  README.md`, and the file is untouched.
 
-```
-# Standard profile (default) - private working projects
-/plab-init-project
+5. Unless you passed `--no-onboard`, the skill then walks you through the new files and helps you fill in the sections that are still blank.
 
-# Minimal profile - quick experiments
-/plab-init-project --profile minimal
+6. Look at what the skill made, and commit it yourself. The skill never commits.
 
-# Public open-source profile
-/plab-init-project --profile public
+To see what would happen first, add `--dry-run`. The skill then creates nothing and saves a list of what it would have created.
 
-# Preview what would be created without writing
+```text
 /plab-init-project --dry-run
-
-# Specify project type (general | code-python | code-node)
-/plab-init-project --type code-python
-
-# Skip the interactive onboarding pass
-/plab-init-project --no-onboard
 ```
 
-### Installation
+## Choose a profile
 
-Install via the prisant-labs marketplace:
+| Profile | Use it for | What you get |
+|---|---|---|
+| `minimal` | Experiments and throwaway work | `CLAUDE.md`, a README, a changelog, a licence, `.gitignore` and a `_local/` folder |
+| `standard` | Real work in a private repository. This is the default | Everything in `minimal`, plus `AGENTS.md`, `DESIGN.md`, decision records, a backlog, a place for release plans and a folder for release notes |
+| `public` | A project that other people will read and contribute to | Everything in `standard`, plus `CONTRIBUTING.md`, a code of conduct, a security policy, and templates for GitHub issues and pull requests |
 
-```bash
+You can raise the profile later. Run the skill again with `--profile public`, and it adds the new files and leaves the rest. The tree for each profile is in the [reference](reference.md#the-profiles).
+
+## When to use it
+
+- You start a project and want agents to find their instructions from the first session.
+- You have an older repository with no agent instructions, no decision records or no place for notes that stay local.
+- You keep several projects and want them to have the same shape.
+
+## When to use something else
+
+| You want | Use |
+|---|---|
+| To close a work session and keep a log of it | [`/plab-wrap-session`](../plab-wrap-session/README.md) |
+| To pick up a session again | [`/plab-continue-session`](../plab-continue-session/README.md) |
+| To write down what a feature must do | [`/plab-spec`](../plab-spec/README.md) |
+| To find out what is wrong with a repository that already exists | [`/plab-audit`](../plab-audit/README.md) |
+| A layout of your own, with agent instructions kept somewhere else | Do not run this skill. It gives every project the same layout |
+| A project type that is not `general`, `code-python` or `code-node` | Use `general`, then add your own files. The reference says how to add a type |
+
+Running the skill on a project that already has the structure is safe, and it does nothing new.
+
+## How to tell it worked
+
+- The last line reads `Summary: Created N files/directories, skipped M existing`, and adds `updated K` when it changed `.gitignore`.
+- `git status` lists the new files as untracked. Nothing is committed.
+- Git ignores `_local/`. This command prints the rule that does it:
+
+  <!-- expect: _local/ -->
+  ```bash
+  git check-ignore -v _local/README.md
+  ```
+  <!-- not run: it checks your own project, which is not this repository -->
+
+- The files hold no `{{` placeholders.
+
+## Install
+
+The skill comes with the `prisant-powertools` plugin, so there is nothing to install on its own. To get the plugin, type this in Claude Code:
+
+```text
 /plugin marketplace add prisant-labs/agent-plugins
 /plugin install prisant-powertools@prisant-labs
 ```
 
-Or symlink into a project:
+To use only this skill in one project, link its folder into the project instead:
 
 ```bash
 ln -s /path/to/prisant-powertools/skills/plab-init-project .claude/skills/plab-init-project
 ```
-
-### Invocation is manual only
-
-This skill ships with `disable-model-invocation: true`. It never fires on its own. Type `/plab-init-project` to run it.
-
-"init", "initialize", "set up project" and "scaffold" are ordinary words in any conversation about a repository, and this skill writes files into the project root. Requiring an explicit command is what keeps an offhand sentence from scaffolding a directory tree.
-
----
-
-## When to Use
-
-- A brand-new project with no agentic infrastructure
-- An existing repo where you want to add agent context, session logs, decision tracking
-- Migrating an older project to the current convention (the skill skips existing files; you choose what to upgrade)
-- Standardizing structure across multiple projects you work on
-
-## When NOT to Use
-
-- A repo that already has the structure you want (the skill is safe to re-run, but it does nothing new)
-- A repo where the agentic convention differs from this one intentionally (the skill imposes a specific layout)
-- You need a project type the skill does not support (`general`, `code-python`, `code-node` are the built-in types; add new ones in `references/project-types.md`)
-
----
-
-## Three Profiles
-
-| Profile | When to Use | What It Creates (high level) |
-|---------|-------------|-------------------------------|
-| **minimal** | Experiments, weekend projects, throwaway prototypes | CLAUDE.md, README, CHANGELOG, LICENSE, .gitignore, `_local/` |
-| **standard** (default) | Working projects, private repos, real ongoing development | + `AGENTS.md` (open standard), `DESIGN.md`, `docs/internal/decisions/` (MADR v4), `docs/internal/backlog.md`, `docs/internal/release-plans/`, `docs/releases/` |
-| **public** | Open source, published repos | + `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` templates |
-
-`docs/internal/` is always tracked in git. `_local/` is always gitignored.
-
-See [`references/folder-spine.md`](../../../skills/plab-init-project/references/folder-spine.md) for the full tree per profile.
-
----
-
-## The Three-Files-at-Root Convention (v1.2.0)
-
-Three things sometimes get confused. This skill keeps them distinct:
-
-| Name | What it is | Read by |
-|------|-----------|---------|
-| `AGENTS.md` (file) | Open standard from the [Agentic AI Foundation](https://agents.md/). README-equivalent for AI agents. 20,000+ repos adopt it. Standard+ profiles. | Any AI agent (Claude, Codex, Cursor, Windsurf, etc.) |
-| `CLAUDE.md` (file) | Claude Code's project-specific overlay. Supplements `AGENTS.md`. All profiles. | Claude Code only |
-| `_local/_session-logs/` (folder) | Session-log home inside the gitignored scratch root. Created on first use by the skill that writes the log, not scaffolded at init. Per-machine working notes, not shared project artifacts. | Written by `/plab-wrap-session`, read by `/plab-continue-session` |
-
-Plus, untouched by this skill:
-
-| Name | What it is | Read by |
-|------|-----------|---------|
-| `.claude/agents/` (folder) | Claude Code subagent definitions. Per-project or per-plugin. | Claude Code's subagent system. Not scaffolded by `plab-init-project` |
-
-**v1.2.0 dropped the per-agent `<agent>/CONTEXT.md` and `<agent>/TODO.md` files** that v1.1.x scaffolded. They duplicated `AGENTS.md` + `CLAUDE.md` and added noise. If you need agent-specific scratch (rare), create a folder under `_local/` as needed.
-
-**v1.3.0 retired the `_agent-context/` folder.** It held nothing but `session-log/`, so once session logs moved to `_local/_session-logs/` it was an empty directory in every new project. Existing `_agent-context/` folders are left untouched.
-
----
-
-## What Standard Profile Creates
-
-```
-project-root/
-├── CLAUDE.md                            # Claude Code overlay
-├── AGENTS.md                            # agents.md open standard
-├── DESIGN.md                            # Optional design system (Stitch format)
-├── README.md
-├── CHANGELOG.md                         # Keep a Changelog format
-├── LICENSE                              # MIT default
-├── .gitignore                           # includes _local/
-├── _local/
-│   └── README.md                        # Explains: gitignored scratch
-└── docs/
-    ├── internal/
-    │   ├── backlog.md
-    │   ├── decisions/
-    │   │   ├── README.md                # MADR v4 contract
-    │   │   └── 0001-initial-setup.md    # Seed ADR
-    │   └── release-plans/
-    │       └── _unassigned/             # Pre-release home for new specs/plans
-    └── releases/
-```
-
----
-
-## Reconciliation: Safe to Re-Run
-
-The skill is non-destructive and idempotent. Specifically:
-
-- **Existing files are never overwritten** (one exception: `.gitignore` is merged to add missing entries)
-- **Re-running on an existing project** is safe; the skill reports `Exists:` for everything present
-- **Upgrading profiles** (minimal -> standard or standard -> public) adds the new profile's files; existing ones stay
-- **Legacy projects** with `docs/decisions/` or `AGENTS/` (from v1.0.x or v1.1.x) are left alone. The skill creates the new locations alongside without touching the old. Manual migration is documented in [`reconciliation-rules.md`](../../../skills/plab-init-project/references/reconciliation-rules.md).
-
----
-
-## Output Shape
-
-The skill does not emit a single document; it scaffolds a folder tree plus seed files into the project root, with `{{VARIABLE}}` placeholders (project name, description, date, year, profile, license) filled at creation time. What it creates grows by profile - each profile is a superset of the one before:
-
-| Element | Profile | Purpose |
-|---------|---------|---------|
-| `CLAUDE.md` | all | Claude Code-specific overlay (project context, rules, conventions, testing, development) |
-| `README.md`, `CHANGELOG.md`, `LICENSE`, `.gitignore` | all | Standard repo files; CHANGELOG seeded in Keep a Changelog format, `.gitignore` always carries a `_local/` entry |
-| `_local/` + `_local/README.md` | all | Gitignored per-machine scratch with a README explaining the convention; session logs land in `_local/_session-logs/` on first wrap (not created at init) |
-| `AGENTS.md` | standard, public | agents.md open-standard instructions (agent-neutral; Claude rules stay in CLAUDE.md) |
-| `DESIGN.md` | standard, public | Seeded design system (palette, typography, spacing, component styles) |
-| `docs/internal/decisions/` + `README.md` + `0001-initial-setup.md` | standard, public | MADR v4 ADR directory with a seeded contract README and the first ADR |
-| `docs/internal/backlog.md`, `docs/internal/release-plans/_unassigned/`, `docs/releases/` | standard, public | Backlog table and release-planning scaffolding |
-| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` templates | public | Open-source community and GitHub issue/PR templates |
-
-Dry-run and onboarding passes additionally write reports into the gitignored `_local/plab-init-project/`. The full seed-file content for every template lives in [`references/seed-templates.md`](../../../skills/plab-init-project/references/seed-templates.md).
-
----
-
-## Examples
-
-### Example 1: New Standard Project
-
-```
-$ /plab-init-project
-> Project name: my-project
-> Description: A tool for analyzing survey data
-
-Initializing agentic development infrastructure...
-Profile: standard | Type: general
-
-Created: CLAUDE.md
-Created: README.md
-Created: CHANGELOG.md
-Created: AGENTS.md
-Created: DESIGN.md
-Created: LICENSE
-Created: .gitignore
-Created: _local/
-Created: _local/README.md
-Created: docs/internal/decisions/
-Created: docs/internal/decisions/README.md
-Created: docs/internal/decisions/0001-initial-setup.md
-Created: docs/internal/backlog.md
-Created: docs/internal/release-plans/
-Created: docs/internal/release-plans/_unassigned/
-Created: docs/releases/
-
-Summary: Created 18 files/directories, skipped 0 existing.
-```
-
-### Example 2: Re-Run on Existing Project
-
-```
-$ /plab-init-project
-
-Initializing agentic development infrastructure...
-Profile: standard | Type: general
-
-Exists: CLAUDE.md
-Exists: README.md
-... (everything reports Exists:)
-
-Summary: Created 0 files/directories, skipped 18 existing.
-```
-
-### Example 3: Upgrade Minimal to Public
-
-```
-$ /plab-init-project --profile public
-
-Initializing agentic development infrastructure...
-Profile: public | Type: general
-
-Exists: CLAUDE.md
-Exists: AGENTS.md
-... (existing standard items reported as Exists)
-Created: CONTRIBUTING.md
-Created: CODE_OF_CONDUCT.md
-Created: SECURITY.md
-Created: .github/PULL_REQUEST_TEMPLATE.md
-Created: .github/ISSUE_TEMPLATE/
-Created: .github/ISSUE_TEMPLATE/bug_report.yml
-Created: .github/ISSUE_TEMPLATE/feature_request.yml
-Created: .github/ISSUE_TEMPLATE/config.yml
-
-Summary: Created 8 files/directories, skipped 18 existing.
-```
-
----
-
-## Dry-Run and Onboarding
-
-Both produce reports written to `_local/plab-init-project/`:
-
-- **`--dry-run`** walks the full creation sequence but creates nothing. The report lists every file/directory that would be created or skipped.
-- **Post-init onboarding** (unless `--no-onboard`) walks the user through customizing the seed files: project purpose, conventions, tech stack, design system. Records answers and actions in an onboarding report.
-
-Both reports live in `_local/`, which is gitignored, so they stay per-machine.
-
----
-
-## Reference Files
-
-| File | Purpose |
-|------|---------|
-| [`references/folder-spine.md`](../../../skills/plab-init-project/references/folder-spine.md) | Full directory tree per profile + creation sequence |
-| [`references/seed-templates.md`](../../../skills/plab-init-project/references/seed-templates.md) | Every seed file template with `{{VARIABLE}}` substitutions |
-| [`references/reconciliation-rules.md`](../../../skills/plab-init-project/references/reconciliation-rules.md) | How the skill handles existing files; legacy directory handling |
-| [`references/project-types.md`](../../../skills/plab-init-project/references/project-types.md) | Per-type additions (code-python, code-node) and how to add more |
-
----
-
-## Hard Constraints
-
-- Never overwrite existing files (except `.gitignore` merge)
-- Never auto-commit created files
-- Always report what was created and what was skipped
-- `.gitignore` always includes a `_local/` entry
-- Onboarding only modifies files created during this init session
-- Decisions live at `docs/internal/decisions/` - never `docs/decisions/`, never per-agent `DECISIONS.md`
-- Session logs go to `_local/_session-logs/` (gitignored); never scaffold `_agent-context/` or `AGENTS/`, both retired
-
----
-
-## Version History
-
-| Version | Date | Notable change |
-|---------|------|----------------|
-| 1.3.1 | 2026-10-30 | Removes the inert `--agents` argument and the undefined `AGENTS.md` append, so the only existing file the skill ever changes is `.gitignore`. |
-| 1.3.0 | 2026-08-24 | First release in prisant-utilities. Migrated from a private upstream at version 1.3.0; prior history remains there. Seed templates now name `plab-wrap-session` and `plab-continue-session`, and generated decision records credit `prisant-utilities plab-init-project`. |
-
-Full notes in [`HISTORY.md`](../../../skills/plab-init-project/HISTORY.md).
+<!-- not run: it names a path outside the repository -->
+
+## Troubleshooting
+
+| What you see | Why | What to do |
+|---|---|---|
+| Every line says `Exists:`, and `Created 0` | The project already has everything this profile makes | Nothing is wrong. For more files, raise the profile |
+| `AGENTS.md` was not changed, though it is old | The skill skips every file that exists. It does not merge into `AGENTS.md`, because no rule says what a merge would add | Edit the file yourself |
+| The old `docs/decisions/` folder is still there | The skill leaves old layouts alone, and makes `docs/internal/decisions/` beside it | Move the records yourself, and update their links |
+| The `AGENTS.md` and `CLAUDE.md` sections for build, test and run are still blank | You passed `--no-onboard`, and the skill fills only the files it makes in the same run, so a later run does not offer to | Fill them in by hand, or add the commands now |
+| You do not need `DESIGN.md` | The skill adds it to every standard and public project | Delete it. It is for projects with a screen |
+| `docs/releases/` and `docs/internal/release-plans/_unassigned/` are empty | Git does not track an empty folder | They will appear in Git when they hold a file |
+| `.gitignore` changed | The skill adds the lines it needs, and always a `_local/` line | Run `git diff .gitignore`. It only adds lines |
+| Nothing happens when you say "set up this project" | The skill runs only when you type its name | Type `/plab-init-project` |

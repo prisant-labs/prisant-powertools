@@ -60,6 +60,7 @@ A lesson that takes a newcomer through one complete, successful experience.
 - **Rules:** [Show a result at every step, say what the reader should notice, and offer no choices](https://diataxis.fr/tutorials/). It must work every time, because a newcomer cannot tell their own mistake from yours.
 - **Leave out:** options, alternatives and long explanation. Give one line of reason and a link.
 - **Title:** the thing being built, such as "Document your first repository".
+- **Best example here:** [Document your first repository](../docs/tutorials/document-a-repository.md). Every step shows the output the reader should see.
 
 ### How-to
 
@@ -69,6 +70,7 @@ Directions for a reader who already knows the basics and wants one result.
 - **Rules:** [Address a real goal, not a feature of the tool](https://diataxis.fr/how-to-guides/). Branches are welcome: "If the branch is behind, update it first."
 - **Leave out:** teaching, history, and the full list of options. Link to the reference page.
 - **Title:** it says exactly what the page shows, such as "How to ship a branch". A bare topic such as "Shipping" does not.
+- **Best example here:** [the `plab-docs-write` guide](../docs/skills/plab-docs-write/README.md). It goes from the first command to what to do when a run stops.
 
 ### Reference
 
@@ -78,6 +80,7 @@ A description to look things up in, not to read through.
 - **Rules:** [Describe, and only describe, and follow the structure of the thing described](https://diataxis.fr/reference/). Generate it from the code where you can.
 - **Leave out:** steps, opinions and reasons. A short example that illustrates an entry belongs here. A walkthrough does not.
 - **Title:** the thing described, such as "`plab-ship` reference".
+- **Best example here:** [`plab-ship` reference](../docs/skills/plab-ship/reference.md). Every script has the same two parts: its options, then what it reports.
 
 ### Explanation
 
@@ -87,6 +90,7 @@ A discussion that makes the reader understand.
 - **Rules:** [Keep it bounded by one "why" question](https://diataxis.fr/explanation/), and give a view. This is the one type where opinion belongs.
 - **Leave out:** steps and option tables.
 - **Title:** it still reads well with "About" in front of it, such as "The cold reader" or "Architecture overview".
+- **Best example here:** [The cold reader](../docs/skills/plab-docs-write/cold-reader.md). It answers one question, why a newcomer tests a page, and it says what that does not prove.
 
 ### Changelog
 
@@ -96,6 +100,7 @@ A dated list, newest first, of what changed for the people who use the project.
 - **Rules:** Write each entry for the reader who is affected. Say what they can do now, or what they must do differently. Leave empty groups out.
 - **Leave out:** commit lists, refactors nobody can notice, and changes to internal pages.
 - **Title:** `CHANGELOG.md`, at the root.
+- **Best example here:** [the changelog](../CHANGELOG.md). The bold first sentence of an entry says what changed for the reader.
 
 ### Decision record
 
@@ -105,6 +110,7 @@ One architectural decision, kept after the discussion is over.
 - **Rules:** Write one when the choice is hard to reverse, or when it looks wrong to an outsider. Do not rewrite an accepted record. Supersede it with a new one that links back.
 - **Leave out:** trivial choices and implementation detail.
 - **Title:** numbered and in kebab case, such as `0003-release-on-merge.md`.
+- **Best example here:** [ADR 0003, release on merge](../docs/internal/decisions/0003-release-on-merge.md). It keeps the options that lost, with the reason.
 
 ### Agent instructions
 
@@ -114,6 +120,7 @@ The file an agent loads at the start of every session: `AGENTS.md`, `CLAUDE.md`,
 - **Rules:** Every line costs something in every session, so every line must change what an agent does. Give the reason beside any rule a future agent might be tempted to undo.
 - **Leave out:** what the agent can read from the code, such as folder listings and dependency lists, and procedures that only some tasks need. Put a procedure in a skill.
 - **Size:** Claude Code's documentation says to [aim for under 200 lines](https://code.claude.com/docs/en/memory). Set a fixed limit and let CI enforce it, as `.github/docs-budgets.json` does here.
+- **Best example here:** [`AGENTS.md`](../AGENTS.md). Each rule that a later agent might undo has its reason or its date beside it.
 
 ### Skill reference
 
@@ -123,6 +130,7 @@ The file an agent loads at the start of every session: `AGENTS.md`, `CLAUDE.md`,
 - **Rules:** [Match the detail to the risk](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). Give the exact command where a mistake is costly, and a direction where judgment is wanted.
 - **Leave out:** what any capable model already knows, menus of equal options, and chains of references that lead to more references.
 - **Size:** `SKILL.md` stays [under 500 lines](https://agentskills.io/specification). A reference file over 100 lines [starts with a table of contents](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+- **Best example here:** [`plab-resolve-open-items`](../skills/plab-resolve-open-items/SKILL.md). Its last table gives each of six reference files a purpose and the step that loads it.
 
 ## Where familiar pages fit
 
@@ -163,7 +171,7 @@ Put each page where its reader already looks, and give every subject one home.
 
 ## Structure of one skill's documentation
 
-Each skill here is a small product, so it gets a small set of pages, each with one job. In this repository they live in `docs/skills/<name>/`. The skills written before 2026-12-15 still have a single `README.md`, and are converted one at a time.
+Each skill here is a small product, so it gets a small set of pages, each with one job. In this repository they live in `docs/skills/<name>/`. `scripts/skill-docs-check.py` fails a pull request when a skill lacks one.
 
 | Page | Type | It answers |
 |---|---|---|

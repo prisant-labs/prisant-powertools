@@ -3,175 +3,79 @@
 **Version:** 1.2.0
 **Source:** [`skills/plab-resolve-open-items/`](../../../skills/plab-resolve-open-items/)
 
-Walk through the questions, decisions and tasks a session has left open, answer them all in one line, and have each answer written back beside its question. Every walk also leaves a local walk record, so the conversation that produced the answers can be found again.
+Settle everything a session left open in one sitting. The skill shows each open question, decision and task, takes your answers in a single line, and writes each answer into the document the question came from. It also keeps a local record of the walk, so the conversation that produced an answer can be found again. Every option, rule and script is in the [reference](reference.md), and real output is in the [examples](examples.md).
 
----
+An item is one of three kinds. A **Q** is a question that only you can answer. A **D** is a decision between lettered options, with a recommendation. A **T** is a task that only you can do.
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Ask for a walk, in your own words or by name:
 
-When a session has built up things only you can settle, ask for a walk in your own words:
+   ```text
+   Walk me through the pending questions, decisions, and needed clarifications.
+   ```
 
-```
-Walk me through the pending questions, decisions, and needed clarifications.
-```
+   ```text
+   /plab-resolve-open-items
+   ```
 
-The skill gathers what is open, presents it as numbered D, Q and T items, and waits for one line such as `D1 A, D2 B, Q1: the NAS, T1 later`.
+2. Read the items. Decisions come first, then questions, then tasks. Each decision has options and a recommendation, and each question says what the walk assumes if you skip it.
+3. Answer in one line:
 
-### Common Invocations
+   ```text
+   D1 A, D2 B, Q1: the NAS, T1 later
+   ```
 
-```
-# Walk everything this session has left open
-/plab-resolve-open-items
+   `ok` accepts every recommendation and default. Silence accepts nothing.
+4. Read the report. It says what was written where, what is still open, and where the walk record is.
 
-# Walk the open items of one document only
-/plab-resolve-open-items docs/internal/release-plans/_unassigned/WD-01_resolve-open-items/spec.md
+To settle one document only, give its path. To sweep the whole repository and not just this session, add `--backlog`:
 
-# The same, in plain words; the skill fires on either
-resolve the open items in the WD-01 spec
-
-# Sweep the whole repository, not just this session
+```text
+/plab-resolve-open-items docs/specs/sync.md
 /plab-resolve-open-items --backlog
 ```
 
-### The `--backlog` sweep
+The sweep reads the specs, the plans and the newest session log's Waiting on You list. It walks at most ten items, the oldest first, and keeps the rest in a dated snapshot.
 
-`--backlog` gathers every pending item from the repository's specs, plans and the newest session log's Waiting on You list, in one script call. It sorts them into three tiers, ready for a yes or no, probably moot, and judgment, oldest first within each, and walks at most ten. The rest stay in a dated snapshot at `_local/decisions/YYYY-MM-DD_HH-MM_backlog.md`, written once per sweep and never edited afterwards; the report says how many items it holds beyond the ten shown. A moot item names the fact that made it moot, such as its home spec being superseded, and is offered as a cancel-or-keep decision. Answers write back exactly as an in-session walk's do; a Waiting on You item's answer lands in the walk record only, and the session log it came from is never written.
+## When to use it
 
-### Installation
-
-Install via the prisant-labs marketplace:
-
-```
-/plugin marketplace add prisant-labs/agent-plugins
-/plugin install prisant-powertools@prisant-labs
-```
-
----
-
-## When to Use
-
-- A session has raised several questions or decisions, and you want to settle them together.
-- You say "walk me through the pending questions and decisions", "resolve open items", "what do you need me to decide", or "decision sitting".
+- A session raised several questions or decisions, and you want to settle them together.
+- You say "walk me through the pending questions and decisions", "resolve open items", "what do you need me to decide" or "decision sitting".
 - You want one document's open items settled, such as a spec's "Open Questions / Decisions" section.
 
-## When NOT to Use
+## When to use something else
 
-- **A code walkthrough.** "Walk me through `bundle-check.py`" gets an explanation of the code, not a walk.
-- **A single decision question.** "Should the record go in A or B?" gets a direct recommendation.
-- **A status question.** "Where are we?" or "what's next?" gets an answer from context. If items are open, the answer says so and offers a walk.
-
----
-
-## How It Works
-
-1. **Gather.** Items come from two places only: what this conversation left unresolved, and the "Open Questions / Decisions" sections of documents this session read or wrote before you asked for the walk. The walk never goes looking for more. Pointed at one document, the walk covers that document alone.
-2. **Present.** Each item is a **D** (a decision between lettered options, with a recommendation and a confidence level), a **Q** (a question only you can answer, with the default the walk assumes if you skip it), or a **T** (a task only you can do). An item found in several documents is shown once, under its one home.
-3. **Read your answer.** One line answers everything. Each item ends up with one state.
-4. **Write back.** Each answered item's home document is updated on its three surfaces: the summary-table row, the subsection's status, and the maintainer decision block, which gains a `Follow-up` line. Every other copy gets a pointer to the home. A self-check confirms nothing else changed.
-5. **Ask again where needed.** Anything you asked about, did not understand, or answered with an alternative comes back in a further round, with more context.
-6. **Record.** A walk record lists every item, your answer, and where it landed.
-7. **Offer.** For an architectural decision, the skill offers an architecture decision record. On request, it prints a `gh issue create` command for you to run.
-
-## An example walk
-
-The skill presents:
-
-```markdown
-### D1: Sync authority (from docs/specs/sync.md, D1)
-
-When both copies changed, which one wins? Conflicts are rare, but each one stops the sync today.
-
-- **Option A:** The laptop wins, and the archive's version is kept beside it.
-- **Option B:** The archive wins, and the laptop's version is kept beside it.
-
-**Recommendation:** A. The laptop is where edits happen. Confidence: high.
-
-### Q1: Archive drive name (no source document)
-
-What is the archive drive called on the network?
-
-**Default if skipped:** `archive`, the name in the setup notes.
-
-### T1: Rotate the sync token (no source document)
-
-The token expires on Friday. Answer `done`, `later` or `drop`.
-
-Answer in one line, such as `D1 A, Q1: archive2, T1 later`, or `ok` to accept every recommendation and default.
-```
-
-You answer `D1 A, but I'm not sure. T1 later`. The result:
-
-- **D1** is `Provisional`. The spec's D1 shows that status on all three surfaces, with your words "but I'm not sure" quoted in its reasoning and a `Follow-up` line naming the work.
-- **Q1** is assumed to be `archive`, because you skipped it. The walk record marks it assumed, not decided, and no document is changed.
-- **T1** is `later`, recorded in the walk record only.
-
-## How answers are read
-
-| You write | It means |
+| You want | Use |
 |---|---|
-| `D1 A` | D1 is decided as option A |
-| `D1 A, but I'm not sure` or `D1 A i guess` | D1 is provisional as option A, with your words kept |
-| `D1 A. Why not B?` | D1 is decided as A, and your question is answered in the same reply |
-| `D1: expand this` or `D1: I don't understand this` | D1 comes back next round, with more context |
-| `Q1: the NAS` | Q1's answer is "the NAS", verbatim |
-| `T1 done`, `T1 later`, `T1 drop` | The task's state |
-| An item left out | A decision stays as it was; a question takes its stated default, marked assumed; a task stays open |
-| `ok`, `accept all`, `accept the rest` | Every item not otherwise answered takes its recommendation or default |
+| An explanation of code, such as "walk me through `bundle-check.py`" | Ask for the explanation. It is not a walk |
+| One recommendation on a single choice | Ask the question. You get a direct answer |
+| To know where things stand, or what is next | Ask in the chat. If items are open, the answer says so and offers a walk |
+| To start from the last session's log | [`/plab-continue-session`](../plab-continue-session/README.md) |
+| To close a session and record what it left open | [`/plab-wrap-session`](../plab-wrap-session/README.md) |
 
-Silence is never read as agreement. Only an explicit "ok" or "accept the rest" applies the recommendations.
+## What a walk changes
 
-## Where things land
+An answered decision or question changes its home document in exactly three places: its row in the summary table, the status in its heading, and its decision block, which gains a `Follow-up` line. Nothing else in the item changes. A skipped decision stays as it was, a skipped question proceeds on its stated default, and a skipped task stays open. The walk record, in `_local/decisions/`, holds every answer, including the ones that never reach a document.
 
-| What | Where |
-|---|---|
-| An answer to an item from a document | That item's home document, on its three surfaces |
-| Other copies of that item | A pointer to the home, with the home's status |
-| Skipped decisions, assumed questions, tasks, and items from the conversation | The walk record only |
-| The walk record | `_local/decisions/YYYY-MM-DD_walk_<slug>.md`, or a decisions folder your repository already names |
-| An answer whose document is on another branch | Nowhere: the intended edit is printed for you instead |
+## How to tell it worked
 
-The walk record stays local because it is the conversation. Its outcomes reach tracked files through write-back.
+- Each answered item shows its new status in the document it came from, in the table and in the heading, with your choice and a `Follow-up` in its block.
+- The report names each document it wrote, and says what it printed as text instead.
+- A walk record is in `_local/decisions/`, and the walk ended with a clean `walk-check.py` result. [An example](examples.md#how-to-check-a-walk-record) shows it.
+- You can run the same check on any document the walk wrote to, as [an example](examples.md#how-to-check-that-a-write-back-stayed-inside-the-lines) shows.
 
-## Statuses
+## Troubleshooting
 
-Write-back uses the seven statuses of `references/decisions-section.md` at the plugin root. **Open** and **Needs info** come before an answer. **Decided**, **Provisional**, **Deferred**, **Canceled** and **Superseded** are what an answer can be.
+| What you see | Why | What to do |
+|---|---|---|
+| "Nothing is open", and no walk | No item is open in the conversation or in the documents this session read | Name a document, or add `--backlog` |
+| The walk lists items you did not expect, or misses one | A walk gathers only from this conversation and from documents the session read or wrote before you asked. It never searches | Name the document, or use `--backlog` |
+| An item comes back in a second round | Your reply asked for more, asked a question with no choice, proposed another option, or said it was not understood | Answer it in the new round. An item you leave out is not asked a third time |
+| The report prints an edit as text | The document is on another branch, and the skill never writes there | Apply the edit on that branch yourself |
+| `FINDINGS` from `walk-check.py writeback` | An edit changed something outside the three places | The skill undoes it. See [the example](examples.md#how-to-read-a-write-back-that-changed-too-much) |
+| `FINDINGS` from `walk-check.py record` | The walk record breaks one of its rules | The skill fixes the record and checks again |
+| Exit code 2 from either script | The check could not run, or a source could not be read | It is never a clean result. The skill reports the work as unverified, or stops. See [the example](examples.md#how-to-read-a-sweep-that-could-not-read-a-source) |
+| An item you decided is asked again by a later walk | A copy of it elsewhere still says `Open` | A copy should hold a pointer to the item's home. Fix the copy |
 
-## The self-check
-
-`scripts/walk-check.py` runs after every write-back and after the walk record is written:
-
-```bash
-python skills/plab-resolve-open-items/scripts/walk-check.py writeback <copy before> <document after>
-python skills/plab-resolve-open-items/scripts/walk-check.py record <walk record>
-```
-
-Exit 0 is clean, 1 names each broken rule, and 2 means the check could not run, which is never read as clean. CI runs both modes against the committed sample in `skills/plab-resolve-open-items/examples/sample-walk/`.
-
-## Not in this version
-
-These are deferred or separate work:
-
-- **No automatic GitHub filing.** The walk prints a `gh issue create` command and never files the issue itself.
-- **No GitHub Projects board.** Items are not placed on, or moved across, a board.
-- **No gathering across repositories.** A walk covers the current repository only.
-- **No published web page.** A walk happens in the conversation, not on a rendered page.
-
-## Reference Files
-
-| File | Purpose |
-|------|---------|
-| `references/walk-format.md` | Sources, the D, Q and T series, the one-home rule, and the presentation format |
-| `references/answer-line.md` | The answer grammar, the states, skips, explicit acceptance, and worked examples |
-| `references/write-back.md` | The three surfaces, provisional answers, `Follow-up`, pointers, the branch guard, the self-check, and what needs confirmation |
-| `references/walk-record.md` | The walk record's location, table, rounds, and an example |
-| `references/backlog.md` | The `--backlog` sources, the three tiers, the cap, the moot presentation and the snapshot file |
-
-## Hard Constraints
-
-- Never writes to a document on another branch.
-- Never rewrites an item's own analysis; only its status, its table row and its decision block change.
-- Never reads silence as acceptance.
-- Never runs `gh issue create`, and never writes an architecture decision record without your yes.
-- Asks first only before deleting, pushing, merging, posting outside the repository, or editing outside the repository.
+The skill does not file GitHub issues, use a project board, gather across repositories or publish a web page. It prints a `gh issue create` command when you ask for one, and never runs it.

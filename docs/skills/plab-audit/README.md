@@ -3,138 +3,91 @@
 **Version:** 1.1.2
 **Source:** [`skills/plab-audit/`](../../../skills/plab-audit/)
 
-Audit a repository and produce a five-file bundle: what it is and is worth, what is wrong with it with a file path on every finding, and what to do next ranked and traceable to those findings. Manual invocation only.
+Audit a repository, and get back a folder of five files that tell you what the repository is and is worth, what is wrong with it, and what to do next, in order. Every problem it reports names a file, and every item on the list of what to do cites a problem. Every option and rule is in the [reference](reference.md), real runs are in the [examples](examples.md), and the reason for its main rule is in [how the audit works](how-it-works.md).
 
----
+The skill runs only when you type its name. It never fires on its own, and it never changes the repository it audits.
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Open Claude Code in a folder that is outside the repository you want to audit. The skill writes into the folder where you start, and the harness may write there too.
 
-```
-/plab-audit path/to/repository
-```
+2. Type the path of the repository:
 
-All three modes run by default and the bundle lands in `_output/plab-audit/<repo>_<YYYY-MM-DD>/`, relative to the folder you start from. Start from outside the repository being audited. If that default would put the bundle inside the audited repository and the repository does not gitignore it, the skill stops and asks for `--out` rather than write there.
+   ```text
+   /plab-audit ../some-repo
+   ```
 
-### Common Invocations
+3. Wait. A full audit of a small repository took about eight minutes in the [examples](examples.md). A large one takes longer, because the skill reads and runs checks as it goes.
 
-```
-# Everything: appraisal, findings, roadmap, evidence
-/plab-audit ../some-repo
+4. Read the reply. It gives the main result, a table of findings and where the bundle is. The bundle is the folder `_output/plab-audit/<repo>_<YYYY-MM-DD>/`, under the folder where you started.
 
-# Just the appraisal, when the question is "is this worth keeping"
+5. Open `README.md` in the bundle first. It holds the verdict and the order in which to take the work. Then read `findings.md` for the evidence and `roadmap.md` for the plan.
+
+If the default folder would lie inside the repository you audit, and that repository does not ignore it, the skill stops and asks for `--out`. It will not write into a repository it audits.
+
+### Common ways to start it
+
+```text
 /plab-audit ../some-repo --appraise
-
-# Findings and a ranked roadmap, skipping the appraisal
 /plab-audit ../some-repo --audit --roadmap
-
-# Override type detection when the repository is unusual
 /plab-audit ../some-repo --type=generic
-
-# Documentation lens, and a chosen output directory
 /plab-audit ../some-repo --lens=docs --out _output/review
 ```
 
-### Installation
+The first gives only the appraisal, which is cheap and tells you whether the full audit is worth running. The second skips the appraisal. The third overrides the type that the skill detects, for a repository that does not fit. The fourth judges documentation, and puts the bundle where you say.
 
-Ships with the `prisant-powertools` plugin. Nothing to install separately. Because it carries `disable-model-invocation: true`, it is absent from the auto-loaded skill listing and runs only when you type `/plab-audit`.
+## When to use it
 
----
-
-## When to Use
-
-- You are deciding what to do next in a repository and want the queue ordered on evidence rather than on what is freshest in memory.
+- You must decide what to do next in a repository, and want the list ordered by evidence and not by what you remember best.
 - You have inherited a repository, or come back to one after months, and need to know what it is and what is wrong with it.
 - You want a second, structured opinion on a backlog you already have.
+- You want to know whether a repository is worth keeping. Run `--appraise` first.
 
-## When NOT to Use
+## When to use something else
 
-- **Dependency scanning.** That is `cargo audit`, `npm audit` and their kin. This skill runs them where they exist and records their exit codes; it does not replace them.
-- **Anything about an audit log or audit trail as a runtime feature.** Different meaning of the word entirely.
-- **Reviewing a single document with a second model.** That is `/plab-ai-review`, and the two are different jobs.
+| You want | Use |
+|---|---|
+| To scan dependencies for known problems | `cargo audit`, `npm audit` or their equivalents. The skill runs them where they exist and records the exit code, and does not replace them |
+| A second model's review of one document | [`/plab-ai-review`](../plab-ai-review/README.md) |
+| Stale statements in your documentation, corrected | [`/plab-docs-refresh`](../plab-docs-refresh/README.md) |
+| A dated status of one repository, and what waits on you | [`/plab-current-status`](../plab-current-status/README.md) |
+| To ship a finished branch | [`/plab-ship`](../plab-ship/README.md) |
 
----
+The skill is also the wrong tool for anything about an audit log or audit trail as a feature of a program. The word means something else there.
 
-## How It Works
+## How to tell it worked
 
-### 1. Type detection
+- The bundle holds five files: `README.md`, `appraise.md`, `findings.md`, `roadmap.md` and `evidence.md`. A single mode gives fewer. `--appraise` alone gives `appraise.md` and `evidence.md`. `evidence.md` is always there.
+- The reply says that `bundle-check.py` exited 0. You can run it yourself:
 
-The repository type is detected from disk, not guessed from its name: `agent-plugin`, `tauri`, or `generic`. Each type has a pack under `references/type-packs/` naming the deterministic tools to run first. `--type=` overrides detection.
+  <!-- expect: CLEAN: canary proved -->
+  ```bash
+  python skills/plab-audit/scripts/bundle-check.py skills/plab-audit/examples/sample-bundle
+  ```
 
-### 2. The deterministic layer runs first
+  ```text
+  gate self-test: PASS (8 rules proved against 11 canaries, including both halves of R6 and three ways for R8's closing section to be wrong, plus four anti-canaries: a well-formed bundle with no appraise.md, a legitimate appraise-only partial, a full bundle with appraise.md, and an unnumbered closing heading; and an absent-directory BROKEN case)
+  CLEAN: canary proved, skills/plab-audit/examples/sample-bundle satisfies every structural rule.
+  ```
+  <!-- ran: exit 0, matched -->
 
-Every command is recorded with its exit code in a coverage statement naming what was read, what was sampled, and what was skipped. **A tool that is absent, fails, or times out becomes a recorded coverage gap.** It never becomes a silence, and it never becomes generic advice standing in for a check that did not happen.
+  Replace the sample's folder with your own bundle.
 
-### 3. Reconciliation, which is the step that matters
+- The repository you audited has no new or changed files. `git status` there shows nothing.
+- `evidence.md` says what was read, what was sampled and what was skipped. An audit that claims to have read everything in a large repository is not believable.
 
-**The deterministic layer produces candidates, not findings.** A candidate becomes a finding only after it has been checked against what the repository has already decided: its decision records, its stated design frame, its own recorded experiments.
+A short bundle is a result. If the audit finds little, and says so, that is the honest answer. Keep the repository's decision records where the skill can find them from its root, because the audit can only reconcile against what it finds.
 
-This is not a formality. On the fixture run that specified this skill, reconciliation withdrew 7 of 15 candidates, including the two highest-ranked, and one of the withdrawn candidates recommended a change the repository had already tested and rejected with measured evidence. An audit that skips this step recommends work its target has already refused.
+## Troubleshooting
 
-### 4. Ranking
+| What you see | Why | What to do |
+|---|---|---|
+| The skill stops and asks for `--out` | The default folder is inside the repository you audit, and the repository does not ignore it. Git exit code 128, for a folder that is not a Git repository, gives the same stop | Start the audit from another folder, or give `--out <path>` |
+| The type is `generic`, and the repository is a plugin or a Tauri app | The skill looks for `library.json`, `.claude-plugin/plugin.json`, `src-tauri/` or `tauri.conf.json` at the root | Give `--type=agent-plugin` or `--type=tauri` |
+| `evidence.md` lists a tool with an exit code of 127 | The tool is not installed. The audit records a gap and does not guess | Install the tool and run again, or accept the gap |
+| `bundle-check.py` prints `FINDINGS` and a rule such as R6 | A file of the bundle broke a structural rule | Fix what the message names, and run the check again. See [the examples](examples.md#how-to-fix-a-bundle-that-the-check-rejects) |
+| `bundle-check.py` prints `BROKEN`, and exit code 2 | The checker could not look, or could not prove its own rules | Fix the cause it names. Never read exit 2 as clean |
+| The audit has no withdrawn candidates | The repository records no decisions, or the step was skipped | `evidence.md` has a table of decision records. Check that it says `Absent` for what is absent |
+| A file appeared in the audited repository | The harness wrote there, or the auditor's own command did. The audit should say so | Delete it, and start the next audit from another folder |
 
-Ranking follows the calibration in `references/calibration.md`: token economy, deterministic enforcement over remembering, documentation agents actually read, evidence and reversibility, cross-harness durability, session continuity. Contributor onboarding, community growth and external backwards compatibility are unweighted by standing decision.
-
-### 5. The speculation break
-
-`roadmap.md` carries exactly one horizontal break. Everything above it cites a finding. Nothing below it does. An idea that cannot trace to a finding is not suppressed, it is filed below the break and labelled as speculation.
-
----
-
-## Output
-
-| File | What it answers |
-|------|-----------------|
-| `appraise.md` | What this repository is, and what it is worth, ending with "Standing back", the big picture |
-| `findings.md` | What is wrong, with severity and a file path on every finding |
-| `roadmap.md` | What to do next, ranked, with the speculation break |
-| `evidence.md` | Every command run with its exit code, plus coverage and decision records consulted |
-| `README.md` | The bundle's own index |
-
-Running a single mode produces a subset: `--appraise` alone yields `appraise.md` and `evidence.md` and no `findings.md`. `evidence.md` is produced in every mode without exception.
-
----
-
-## Its Own Gate
-
-`skills/plab-audit/scripts/bundle-check.py` enforces eight structural rules over a finished bundle:
-
-| Rule | What it requires |
-|------|------------------|
-| R1 | `evidence.md` exists, in every mode |
-| R2 | `evidence.md` carries a coverage statement |
-| R3 | `evidence.md` names the decision records consulted |
-| R4 | Every finding carries a file path |
-| R5 | `roadmap.md` carries exactly one horizontal break |
-| R6 | Every roadmap item above the break cites a real finding |
-| R7 | No roadmap item below the break cites a finding |
-| R8 | `appraise.md`, when present, ends with a non-empty "Standing back" section |
-
-Run it directly:
-
-```
-python skills/plab-audit/scripts/bundle-check.py _output/plab-audit/<repo>_<date>/
-```
-
-Exit codes follow this repository's three-state convention: `0` clean, `1` findings, `2` broken. **Never read `2` as clean.** The self-test runs on every invocation, so a checker that cannot prove itself refuses to report on your bundle.
-
-CI runs it against the committed sample at `skills/plab-audit/examples/sample-bundle/`, which is mutation-tested so that every rule is known to be able to fail.
-
----
-
-## Hard Constraints
-
-- **Read-only.** Nothing in the audited repository is modified.
-- **No finding without a file path.** A claim that cannot be traced is not published as a finding.
-- **No roadmap item above the break without a finding behind it.**
-- **A missing tool is a recorded gap, never a pass.**
-- **Manual invocation only.** It does not fire on its own.
-
----
-
-## Tips
-
-- Run `--appraise` alone first on an unfamiliar repository. It is cheap and it tells you whether the full audit is worth the tokens.
-- If the repository has decision records, make sure they are readable from its root. Reconciliation is what makes the output worth acting on, and it can only reconcile against what it can find.
-- A short bundle is a result, not a failure. The fixture run produced eight findings, all of them recording gaps rather than engineering defects, and that was the honest answer.
+The skill comes with the `prisant-powertools` plugin, so there is nothing to install on its own.

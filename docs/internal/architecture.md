@@ -26,7 +26,7 @@ A skill is mostly instructions. Scripts do the two jobs a model does badly: coll
 | `lib/` | Scripts a skill runs from outside its own folder, such as the session-log rules that two skills share | Skill scripts, at run time |
 | `scripts/` | Checks on this repository itself | CI and the maintainer, never a skill |
 | `evals/` | Cases that test whether each skill fires, or stays quiet, when it should | `claude plugin eval`, run by hand before a release |
-| `docs/skills/` | One usage guide per skill | People |
+| `docs/skills/` | Three pages for each skill: a guide, a reference and examples | People |
 | `docs/internal/` | Decision records, schemas, this page, and the specs and plans | People and agents changing the plugin |
 
 The line between `lib/` and `scripts/` is who runs the file. A script a skill runs ships to every user and belongs in `lib/` or in the skill. A script that judges this repository belongs in `scripts/`.
