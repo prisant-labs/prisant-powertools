@@ -107,6 +107,7 @@ COMMANDS = [
     "python3 skills/plab-wrap-session/scripts/test-organize-logs.py",
     "python3 skills/plab-continue-session/scripts/test-reconcile.py",
     "python3 lib/test-session-logs.py",
+    "python3 lib/test-docs-map.py",
     "python3 skills/plab-continue-session/scripts/test-list-candidates.py",
     "python3 skills/plab-ai-review/scripts/test-dispatch.py",
     "python3 scripts/release-check.py --self-test",

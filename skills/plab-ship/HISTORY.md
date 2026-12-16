@@ -2,9 +2,18 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.3.0 | 2026-12-15 | Unreleased | changed | The documentation map moved to `lib/docs-map.py`, shared with the planned documentation check. Without a settings file, specs, plans, release plans and idea notes under `docs/internal/` no longer count as documentation. |
 | 1.2.0 | 2026-12-12 | v0.17.0 | added | In a repository that releases on merge (`RELEASING.md` and `.github/release-on-merge.json`), the skill needs no flag, decides per branch whether to bump by a stated default rule, carries the version in the branch's own pull request, and pushes no tag. The facts report `release.on_merge`, and the record accepts `release: on merge`. Phase 5 of RL-01 (release on merge). |
 | 1.1.0 | 2026-11-15 | v0.14.1 | fixed | A pending decision blocks a branch only when the branch changes that decision's own entry. The facts report `decisions_in_diff` on each local branch and pull request, with `touched` true or false. |
 | 1.0.0 | 2026-11-06 | v0.13.0 | added | First version, specified by SH-01 (the ship skill). Documents, verifies, screens and merges finished branches in one pass, with an optional `--release` whose version the model decides, and writes a checked run record to `_local/_shipped/`. Manual invocation only. |
+
+## 1.3.0 - 2026-12-15
+
+**Changed: the documentation map has one home.** The documentation map moved to `lib/docs-map.py`, shared with the planned documentation check. Without a settings file, specs, plans, release plans and idea notes under `docs/internal/` no longer count as documentation. `derive-ship-facts.py` loads the file by path and exits 2 when it is missing.
+
+**Why planning files left the default.** They record what was intended when they were written, so a ship that counted them as documentation counted pages nobody is expected to keep current. The maintainer decided this as DS-01 D8 (whether planning files are documentation).
+
+**What does not change.** A repository whose `.claude/plab-ship.local.md` sets all four layers reports the same map as under 1.2.0; on this repository the `doc_map` facts were compared before and after and are equal.
 
 ## 1.2.0 - 2026-12-12
 

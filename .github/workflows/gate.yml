@@ -340,6 +340,11 @@ jobs:
         if: always()
         run: python3 lib/test-session-logs.py
 
+      # DS-03 (docs refresh): the one documentation map, shared by plab-ship.
+      - name: The shared documentation map
+        if: always()
+        run: python3 lib/test-docs-map.py
+
       - name: The continue-session candidate list
         if: always()
         run: python3 skills/plab-continue-session/scripts/test-list-candidates.py

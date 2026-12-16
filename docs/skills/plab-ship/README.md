@@ -1,6 +1,6 @@
 # plab-ship
 
-**Version:** 1.2.0
+**Version:** 1.3.0
 **Source:** [`skills/plab-ship/`](../../../skills/plab-ship/)
 
 Carry finished branches over the line in one pass: documented in depth, verified, screened, merged where your merge check allows, cleaned up and reported. It can also publish a new version, and it decides the version number itself. Manual invocation only.

@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -122,6 +123,19 @@ def test_facts():
         counts = data["doc_map"]["tracked_counts"]
         check("internal docs count as technical, not human", counts["technical"] == 1 and counts["human"] == 2, counts)
         check("a detected map says so", data["doc_map"]["source"] == "detected")
+
+        # DS-03 (docs refresh) Phase 1: the map has one home, in lib/docs-map.py.
+        source = FACTS.read_text(encoding="utf-8")
+        check("the facts script keeps no second copy of the map",
+              "DEFAULT_MAP =" not in source and "docs-map.py" in source)
+        with tempfile.TemporaryDirectory() as alone:
+            lone = Path(alone) / "skills" / "plab-ship" / "scripts" / FACTS.name
+            lone.parent.mkdir(parents=True)
+            shutil.copy(FACTS, lone)
+            r = subprocess.run([sys.executable, "-B", str(lone), "--repo", str(repo), "--no-fetch", "--gh", "no-such-gh"],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+            check("canary: without lib/docs-map.py the facts script exits 2 and says why",
+                  r.returncode == 2 and "the shared documentation map is missing" in r.stdout, r.stdout[:200])
 
         # RL-01 (release on merge): both opt-in files are needed; one alone is a half-done opt-in.
         write(repo, ".github/release-on-merge.json", "{}\n")

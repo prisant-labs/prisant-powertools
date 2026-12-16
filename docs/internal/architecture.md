@@ -53,6 +53,7 @@ Most skills stand alone. These links are the exceptions, and changing one side m
 |---|---|
 | The session log format, with its rules in `lib/session-logs.py` | `plab-wrap-session` writes the log, and `plab-continue-session` reads it |
 | `skills/plab-resolve-open-items/scripts/gather-backlog.py` | `plab-current-status` and `plab-ship` run it to read open decisions |
+| The documentation map in `lib/docs-map.py` | `plab-ship` today, and the planned docs skills |
 | Status snapshots from `plab-current-status` | `plab-project-pulse` reads them instead of sending an agent into the repository |
 | `references/decisions-section.md` | `plab-spec`, `plab-strategy-brief`, `plab-release-plan` and `plab-resolve-open-items` |
 | The documentation standard in `skills/plab-ship/references/` | `plab-ship` today, and the planned docs skills |
