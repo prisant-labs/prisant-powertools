@@ -11,7 +11,7 @@ You need four things:
 - Claude Code, with the [prisant-powertools plugin installed](../../README.md#-quick-start) in a version that lists `/plab-docs-plan` when you type `/plab`.
 - Git. Check with `git --version`.
 - Python 3.10 or later. Check with `python --version`.
-- About 20 minutes. Claude works for about 10 of them. The same run cost between 5 and 6 US dollars at API prices in December 2026. On a subscription, it counts towards your usage limits.
+- About 20 minutes. Claude works for 8 to 10 of them. In December 2026, three trial runs cost between 2 and 6 US dollars at API prices. On a subscription, it counts towards your usage limits.
 
 ## 1. Run Tally
 
@@ -97,7 +97,7 @@ Open the plan. It is the only file in `_output/plab-docs-plan/`, and its name st
 
 This is the gap you met in step 1. The plan lists 17 other gaps. A project this small does not need them all filled, and choosing is your job and not the skill's. We will fill this one. If its number is not `gap-07` in your plan, use your number from here on.
 
-When Claude says that the map is saved, commit it. Claude Code is using your terminal, so open a second one in the `tally` folder and run this there:
+Claude then says that the map is saved. It may also ask whether to commit the map or to ignore it. You do not need to answer, because you will commit it yourself. Claude Code is using your terminal, so open a second one in the `tally` folder and run this there:
 
 ```bash
 git add .claude
@@ -113,7 +113,7 @@ Go back to Claude Code, and start a new conversation. The skill needs nothing fr
 /clear
 ```
 
-Then ask for the page. Change the file name to the name of your plan:
+Then ask for the page. Change the file name to the name of the plan you opened in step 3, because its date will differ:
 
 ```text
 /plab-docs-write --plan _output/plab-docs-plan/2026-12-16_tally_docs-plan.md --gap gap-07
@@ -125,13 +125,15 @@ The skill stops at once and writes nothing:
 Should I create the branch `docs/gap-07-readme-quick-start` from `main`?
 ```
 
+Your branch may have a slightly different name, such as `docs/readme-quick-start`. Either is fine.
+
 Notice why it asks. It commits each page that it writes, and it never does that on your main branch. A new branch keeps the work apart until you have read it. Answer:
 
 ```text
 yes
 ```
 
-This step takes about six minutes. Claude reads `tally.py`, writes the page, and runs every command on it in a copy of the project. Then it starts a helper, which has never seen Tally and tries to follow the page. You do not have to do anything. When it has finished, the reply starts like this:
+This step takes three to six minutes. Claude reads `tally.py`, writes the page, and runs every command on it in a copy of the project. Then it starts a helper, which has never seen Tally and tries to follow the page. You do not have to do anything. When it has finished, the reply says what a reader can now do, in words like these:
 
 ```text
 A reader of `README.md` can now run Tally on the sample notes with one command, read what it prints, and fix the three errors that can stop it.
@@ -174,7 +176,7 @@ git commit -a -m "Rename the list of skipped words"
 ```
 <!-- not run: it commits an edit that you make by hand -->
 
-The output should look like this, with a different number:
+The output should look like this, with your branch's name and a different number:
 
 ```text
 [docs/gap-07-readme-quick-start 6b4efae] Rename the list of skipped words
@@ -202,7 +204,7 @@ I fixed four lines in the README that still named `ignore.txt`, which was rename
 
 Your number may be different, because your README was written for you.
 
-Your README may also quote an error message that holds the old name. The script cannot be sure about a quotation, so the skill then ends with a question about it. Answer `yes`.
+The skill corrects by itself only the lines that its script is sure about. If other lines still hold the old name, such as a quoted error message, the reply ends by asking about them. It may ask about several at once, each with a letter or a number. To accept them all, answer `yes to all`.
 
 Check that the old name is gone:
 

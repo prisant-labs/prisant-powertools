@@ -111,6 +111,9 @@ def main(tmp):
     half = make(tmp, "half", {"docs/guide.md": "# Guide\n\n## Quick start\n\n" + W})
     got = cell(facts(half), "human/use")
     check("one of two needs makes the cell partial, and names the other", got["state"] == "partial" and [m["probe"] for m in got["missing"]] == ["example"], got)
+    for n, (heading, fits) in enumerate([("What the checks do not prove", True), ("What is not covered", True), ("Known limits", True), ("What the checks prove", False), ("What the tests cover", False)]):
+        repo = make(tmp, "limits%d" % n, {"AGENTS.md": "# A\n\n## %s\n\n%s" % (heading, W)})
+        check("a section named `%s` %s what remains unproved" % (heading, "says" if fits else "does not say"), passed(facts(repo), "agentic/trust", "unverified") == fits)
 
     # AC-3: a folder is a page only when it holds one.
     names = ["s%02d" % n for n in range(15)]
