@@ -285,7 +285,7 @@ All outputted documents share one frontmatter shape so GitHub renders it as a cl
 
 ### Release plan
 
-- Decide link-vs-copy for the complementary folder (open question D1 below) and enforce it.
+- Enforce D1 (the release folder is the home of its specs and plans, decided 2026-05-28): nothing checks it yet.
 - Auto-generate the aggregation table from the efforts it references rather than hand-maintaining it.
 - Treat the doc-update checklist as a gate, not a reminder: no tag until every box is checked.
 

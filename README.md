@@ -101,6 +101,7 @@ Each skill name links to its usage guide. ✋ marks the nine skills that run onl
 - [**plab-init-project**](docs/skills/plab-init-project/README.md) ✋ - Scaffold agent infrastructure into a repository: AGENTS.md, CLAUDE.md, session logs, decision records.
 - [**plab-audit**](docs/skills/plab-audit/README.md) ✋ - Audit a repository into a five-file bundle: what it is worth, what is wrong with a file path on every finding, and a ranked roadmap that traces to those findings.
 - [**plab-current-status**](docs/skills/plab-current-status/README.md) ✋ - Write a dated status snapshot of a repository: the answer first, what changed, what waits on you, what is next, and pending and recent decisions, ranked with reasons.
+- [**plab-docs-refresh**](docs/skills/plab-docs-refresh/README.md) ✋ - Find documentation that is no longer true: a script checks every page, a model reads the ones changed since the last release, and only a correction the repository proves is made without asking, on a branch.
 
 ### Shipping and publishing
 
@@ -124,6 +125,7 @@ Each of the nine ships with `disable-model-invocation: true` for Claude Code, an
 - **`plab-usage-audit`** and **`plab-project-pulse`** each launch up to ten agents per run, and their natural trigger questions, "what have I spent" and "what's next", are answered live by `/usage` and by the session skills.
 - **`plab-ship`** merges pull requests and publishes versions, with `--release` or, in a repository that releases on merge, through the version a merged pull request carries, so an accidental run has effects outside the session.
 - **`plab-org-profile-readme`** opens pull requests in a public repository, and "update the README" usually means a repository's own README.
+- **`plab-docs-refresh`** commits to your documents, so an accidental run changes files, and "docs" and "refresh" are ordinary words in a conversation about work.
 
 `plab-spec` carried the same flag through v0.4.3. It is now auto-discoverable, with an explicit do-NOT-fire clause in its description in place of the flag.
 

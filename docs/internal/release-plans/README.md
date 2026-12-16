@@ -91,10 +91,16 @@ An effort ID is a series letter, a number, and a slug: `D-07_waiting-on-blocker-
 | `WD-` | Resolve-open-items skill roadmap item. The letter comes from its working name, walk-decisions | `_unassigned/` |
 | `UA-` | Usage-audit skill roadmap item | `_unassigned/` |
 | `PP-` | Project-pulse skill roadmap item | `_unassigned/` |
+| `CS-` | Current-status skill roadmap item | `_unassigned/` |
+| `SH-` | Ship skill roadmap item | `_unassigned/` |
+| `RM-` | Organization profile README skill roadmap item | `_unassigned/` |
+| `PH-` | Pages hub roadmap item | `_unassigned/` |
+| `RL-` | Release pipeline roadmap item | `_unassigned/` |
+| `DS-` | Docs skills roadmap item | `_unassigned/` |
 
-Six series existed before this table did, and nothing anywhere said what any of the letters meant. That is the most likely thing the folder being called hard to navigate actually referred to: not the file count, which is small, but six opaque prefixes with no key. `INDEX.md` in this folder is generated and reproduces this legend beside every effort, so the two cannot drift apart by hand.
+Six series existed before this table did, and nothing anywhere said what any of the letters meant. That is the most likely thing the folder being called hard to navigate actually referred to: not the file count, which is small, but six opaque prefixes with no key. `INDEX.md` in this folder is generated and shows a series' meaning beside every effort, from the `SERIES_LEGEND` list in `scripts/gen-release-index.py`. This table is kept by hand and nothing compares the two.
 
-A new series letter is a real addition to the vocabulary. Add it here first, or the index generator will refuse to run rather than emit a blank cell for it.
+A new series letter is a real addition to the vocabulary. Add it to `SERIES_LEGEND` and to this table. Without the first, the index generator refuses to run rather than emit a blank cell for it.
 
 **`D-` is an effort series, and it is not the only thing in this repository numbered with a D.** Three schemes now use the letter and they do not refer to each other: `D-07` is an effort in this legend, a defect in the wrap and continue pair; `D1`, `D2` and `D3` are the decision records inside [`docs/internal/planning-artifact-model.md`](../planning-artifact-model.md) section 9; and MADR records scaffolded by `/plab-init-project` are numbered separately again. The distinguishing mark is the hyphen: an effort ID always carries one and always carries a slug (`D-07_waiting-on-blocker-contract`), while an in-document decision never does (`D1`). Cite the bare form only inside the document that owns it.
 

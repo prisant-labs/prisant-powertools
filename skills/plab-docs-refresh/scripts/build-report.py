@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -43,15 +44,32 @@ RULES = {
 CLAIM_LENGTH = 220
 
 
-def clip(text, span):
-    """The claim as written, cut around the words that are wrong when it is long."""
-    text = " ".join(text.split())
+def clip(text, at, length):
+    """The text, cut at spaces around the `length` characters at `at` when it is long."""
     if len(text) <= CLAIM_LENGTH:
         return text
-    at = max(text.find(" ".join(span.split())), 0)
     start = max(0, at - 80)
-    end = min(len(text), max(start + CLAIM_LENGTH, at + len(span)))
+    end = min(len(text), max(start + CLAIM_LENGTH, at + length))
+    if start:
+        start = text.find(" ", start, at) + 1 or start
+    if end < len(text):
+        space = text.rfind(" ", at + length, end)
+        end = space if space > 0 else end
     return ("[...] " if start else "") + text[start:end].strip() + (" [...]" if end < len(text) else "")
+
+
+def clip_claim(finding):
+    """The line as written, around the words that are wrong."""
+    text, span = " ".join(finding["claim"].split()), " ".join(finding["span"].split())
+    return clip(text, max(text.find(span), 0), len(span))
+
+
+def clip_new(finding):
+    """The proposed line, around the part that differs from the old one."""
+    old, new = " ".join(finding["fix"]["old"].split()), " ".join(finding["fix"]["new"].split())
+    at = len(os.path.commonprefix([old, new]))
+    tail = len(os.path.commonprefix([old[at:][::-1], new[at:][::-1]]))
+    return clip(new, at, len(new) - tail - at)
 
 
 def quoted(text):
@@ -93,9 +111,9 @@ def block(run, finding, number):
     title = "%s in `%s`, line %d" % (RULES.get(finding["rule"], finding["rule"]), finding["file"], finding["line"])
     out = ["### %s%s" % ("%d. " % number if number else "", title[0].upper() + title[1:]), "",
            "- **Id:** `%s`" % finding["id"], "- **File:** `%s`" % finding["file"], "- **Line:** %d" % finding["line"],
-           "- **Claim:** %s" % quoted(clip(finding["claim"], finding["span"])), "- **Evidence:** %s" % finding["evidence"]]
+           "- **Claim:** %s" % quoted(clip_claim(finding)), "- **Evidence:** %s" % finding["evidence"]]
     if fix.get("new"):
-        out.append("- **Proposed fix:** replace the line with %s" % quoted(clip(fix["new"], finding["span"])))
+        out.append("- **Proposed fix:** replace the line with %s" % quoted(clip_new(finding)))
     else:
         out.append("- **Proposed fix:** %s" % (finding.get("proposal") or "None; look at the line."))
     if finding["id"] in state["applied"]:

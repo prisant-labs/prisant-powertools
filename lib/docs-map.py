@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The documentation map: which tracked files are documentation, and for which reader.
 
-Shared by `plab-ship`'s facts script and by the documentation check planned under
-DS-03 (docs refresh), so the two cannot disagree about what a document is.
+Shared by `plab-ship`'s facts script and by the documentation check,
+`lib/docs-check.py`, so the two cannot disagree about what a document is.
 
 THE SETTINGS FILE
 -----------------

@@ -248,6 +248,22 @@ def test_guards(tmp):
           source.count(guard) == 1 and "A different sentence" not in (repo / "docs/log.md").read_text(encoding="utf-8"))
 
 
+def test_long_lines(br):
+    """On a long line, both the claim and the proposed line must show the words that differ."""
+    data = read_json(SAMPLE / "run.json")
+    item = [f for f in data["findings"] if f["status"] == "judged"][0]
+    lead, tail = "Many words come first. " * 30, " Many words come last." * 30
+    item.update(claim=lead + "The planned check reads it." + tail, span="planned check")
+    item["fix"] = {"old": item["claim"], "new": lead + "The finished check reads it." + tail, "auto": False, "basis": "proposed by the judge"}
+    text = br.build(data, read_json(SAMPLE / "words.json"))[0]
+    block = text[text.index("`%s`" % item["id"]):]
+    shown = re.search(r"^- \*\*Proposed fix:\*\*.*$", block, re.M).group(0)
+    claim = re.search(r"^- \*\*Claim:\*\*.*$", block, re.M).group(0)
+    check("on a long line, the claim and the proposed line show the words that change, cut between words",
+          "The planned check reads it." in claim and "The finished check reads it." in shown and len(shown) < 400
+          and not re.search(r"\[\.\.\.\] (?:any|ny|y|ords|rds|ds|s|ome|me|irst|rst|st|t)\b", shown + claim), (claim, shown))
+
+
 def test_sample(br):
     data, words = read_json(SAMPLE / "run.json"), read_json(SAMPLE / "words.json")
     text, missing = br.build(data, words)
@@ -294,6 +310,7 @@ def main():
         test_chain(tmp, br, "--write-sample" in sys.argv)
         test_batches(tmp)
         test_guards(tmp)
+    test_long_lines(br)
     test_sample(br)
     test_skill_text()
     print("%d checks, %d failed" % (len(results), results.count(False)))
