@@ -289,6 +289,13 @@ def main(tmp):
     check("a page with an address is held, and so is the page that links to it", code == 1 and "HELD       docs/third.md  email: docs/third.md:" in said and "HELD       docs/start.md  links to `docs/third.md`" in said and "COMMITTED  docs/second.md" in said, said)
     check("the address is never printed", "ann" not in said.replace("planted", ""), said)
     check("a held page's link is not in the folder", LINK["line"] not in (repo / "README.md").read_text(encoding="utf-8") and git(repo, "status", "--porcelain").split() == ["??", "docs/start.md", "??", "docs/third.md"], git(repo, "status", "--porcelain"))
+    put(repo / "docs/start.md", HOWTO % ("start it", "More is in [the second page](second.md)."))
+    script("run-commands.py", "--repo", repo, "--run", run)
+    put(run / "pages.json", [p for p in json.loads((run / "pages.json").read_text(encoding="utf-8")) if p["path"] != "docs/third.md"])
+    first = script("commit-pages.py", "--repo", repo, "--run", run)
+    put(repo / "docs/start.md", (repo / "docs/start.md").read_text(encoding="utf-8").replace("More is in", "There is more in"))
+    second = script("commit-pages.py", "--repo", repo, "--run", run)
+    check("a page corrected after its commit is committed again, and its link stays single", first[0] == second[0] == 0 and (repo / "README.md").read_text(encoding="utf-8").count(LINK["line"]) == 1 and git(repo, "log", "--format=%s").count("docs(start)") == 2, (first, second, git(repo, "log", "--format=%s")))
     git(repo, "checkout", "-q", "-b", "other")
     check("a run never commits on another branch than its own", "REFUSED" in script("commit-pages.py", "--repo", repo, "--run", run)[1])
     source = "".join((HERE / n).read_text(encoding="utf-8") for n in ("commit-pages.py", "write-run.py", "pagelib.py"))
@@ -321,7 +328,7 @@ def main(tmp):
     put(run / "cold-reader.json", [{"page": "start.md", "where": "question 5", "problem": "It does not say what to do on failure.", "reason": "The tool cannot fail yet."}])
     code, words = report()
     record = (repo / "_output" / "w" / "2026-12-15_the-demo.md").read_text(encoding="utf-8") if not code else ""
-    check("the report names the commit, the command, the open gap and the draft line", all(x in record for x in ("1 of 1 page is committed on `docs/new`", "`python tool.py --go` | ran, exit 0", "stays: The tool cannot fail yet.", "### Added\n\n- **write docs/start.md.** A reader can start the demo.")), (words, record))
+    check("the report names the commit, the command, the open gap and the draft line", all(x in record for x in ("1 of 1 page is committed on `docs/new`", "`python tool.py --go` | ran, exit 0", "stays: The tool cannot fail yet.", "### Added\n\n- **Write docs/start.md.** A reader can start the demo.")), (words, record))
     check("a second report gets a name of its own", "2026-12-15_the-demo-2.md" in report()[1])
     put(repo / "CHANGELOG.md", "# Changelog\n")
     check("a file that is not the run's to change stops the report", "stray-files" in report()[1] and "CHANGELOG.md" in report()[1])
@@ -331,7 +338,7 @@ def main(tmp):
     cells = {c: wr.cold_read({"cell": c}) for c in wr.lib.CELLS}
     check("only pages for people who discover or use something get a cold reader", [c for c, yes in cells.items() if yes] == ["human/discover", "human/use"] and wr.cold_read({"cell": "human/trust", "cold_read": True}))
     lines = wr.changelog([dict(page("docs/a.md"), change="new"), dict(page("docs/b.md"), change="expand"), dict(page("docs/c.md", corrects=True), change="expand"), dict(page("docs/internal/e.md"), change="new")])
-    check("the changelog lines are Added, Changed and Fixed, and nothing for maintainers", [x for x in lines if x.startswith(("###", "- "))] == ["### Added", "- **write docs/a.md.** A reader can start the demo.", "### Changed", "- **write docs/b.md.** A reader can start the demo.", "### Fixed", "- **write docs/c.md.** A reader can start the demo."], lines)
+    check("the changelog lines are Added, Changed and Fixed, and nothing for maintainers", [x for x in lines if x.startswith(("###", "- "))] == ["### Added", "- **Write docs/a.md.** A reader can start the demo.", "### Changed", "- **Write docs/b.md.** A reader can start the demo.", "### Fixed", "- **Write docs/c.md.** A reader can start the demo."], lines)
     short = put(Path(tmp) / "standard.md", wr.lib.read(wr.STANDARD).replace("> 3. ", "> "))
     try:
         wr.reader_text(short)

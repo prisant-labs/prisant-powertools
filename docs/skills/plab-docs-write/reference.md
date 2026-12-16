@@ -136,7 +136,7 @@ The skill runs these for you, from its `scripts/` folder. `<run>` is the folder 
 | `commit-pages.py` | Checks and screens each page, and commits it | Every page was committed | A page was held, or nothing was committed | A screen rule could not be proved |
 | `write-run.py report` | Writes the record | Written | Something is unsettled, such as a cold reader's problem | An input could not be read |
 
-Exit 2 never means clean.
+`pagelib.py` holds what they share, and `test-write-scripts.py` tests them all on throwaway repositories. Exit 2 never means clean.
 
 You can check any page without the skill. `--kind` is optional:
 

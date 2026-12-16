@@ -53,11 +53,11 @@ Most skills stand alone. These links are the exceptions, and changing one side m
 |---|---|
 | The session log format, with its rules in `lib/session-logs.py` | `plab-wrap-session` writes the log, and `plab-continue-session` reads it |
 | `skills/plab-resolve-open-items/scripts/gather-backlog.py` | `plab-current-status` and `plab-ship` run it to read open decisions |
-| The documentation map in `lib/docs-map.py` | `plab-ship` today, and the planned docs skills |
+| The documentation map in `lib/docs-map.py` | `plab-ship` and the three docs skills |
 | Status snapshots from `plab-current-status` | `plab-project-pulse` reads them instead of sending an agent into the repository |
 | `references/decisions-section.md` | `plab-spec`, `plab-strategy-brief`, `plab-release-plan` and `plab-resolve-open-items` |
-| The documentation standard in `skills/plab-ship/references/` | `plab-ship` today, and the planned docs skills |
-| `references/documentation-guide.md` and its templates | The planned docs skills, and anyone writing a page here |
+| The documentation standard in `skills/plab-ship/references/` | `plab-ship`, and `plab-docs-write` for its cold reader |
+| `references/documentation-guide.md` and its templates | `plab-docs-write`, and anyone writing a page here |
 
 A script finds a shared file by its position relative to itself, because an installed plugin lives in a versioned cache folder and not in the project it works on. A shared file that moves breaks those lookups.
 

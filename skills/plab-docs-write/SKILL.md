@@ -96,7 +96,7 @@ For each problem, fix the page and add `"fixed": true`, or add a `reason` why it
 python <skill>/scripts/commit-pages.py --repo <repo> --run <run> --trailer "<the session's attribution line>"
 ```
 
-It checks every page again, screens each one for credentials, `_local/` paths, email addresses and home folders, adds its link, and commits it alone. A held page stays uncommitted, and so does any page that links to it. Never commit a held page yourself, and never edit the screen. Say which rule held it and on which line.
+It checks every page again, screens each one for credentials, `_local/` paths, email addresses and home folders, adds its link, and commits it alone. A held page stays uncommitted, and so does any page that links to it. To correct a page after its commit, edit it and run steps 4 and 6 again with the same run folder. Never commit a held page yourself, and never edit the screen. Say which rule held it and on which line.
 
 ### 7. Record and report
 

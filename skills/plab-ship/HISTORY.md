@@ -17,6 +17,8 @@
 
 **What does not change.** A repository whose `.claude/plab-ship.local.md` sets all four layers reports the same map as under 1.2.0; on this repository the `doc_map` facts were compared before and after and are equal.
 
+**Added: a link to the cold reader's explanation.** The documentation standard points to a page on what the cold reader is and how to read its report.
+
 ## 1.2.0 - 2026-12-12
 
 **Added: a repository can release on merge.** Through 1.1.0, a version needed `--release`, and the skill then opened a separate `chore(release)` pull request and pushed the tag itself. Under RL-01 (release on merge), a repository that carries both `RELEASING.md` and `.github/release-on-merge.json` releases through its own workflow instead, which reruns the tests on the merged commit and then creates the tag and the GitHub Release together. Two components pushing tags would race, so in such a repository the skill pushes none.

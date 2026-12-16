@@ -7,7 +7,7 @@ not-docs: evals/*/*, */examples/*, docs/internal/release-plans/*/*, docs/interna
 
 # Documentation map
 
-Which files in this repository are documentation, and for which reader. `/plab-ship` reads the lines above, and the docs skills will. The format is in `skills/plab-ship/references/documentation-standard.md`.
+Which files in this repository are documentation, and for which reader. `/plab-ship` and the three docs skills read the lines above. The format is in `skills/plab-ship/references/documentation-standard.md`.
 
 `not-docs` is checked first, then `technical`, `agentic` and `human`. In these globs `*` also matches `/`.
 

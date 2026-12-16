@@ -349,6 +349,22 @@ jobs:
         if: always()
         run: python3 skills/plab-docs-plan/scripts/test-build-plan.py
 
+      # plab-docs-write (DS-02). Each checker proves its own rules before every
+      # run, so exit 2 means a rule has gone blind and is never read as clean.
+      # The last step runs whole runs in throwaway repositories, and removes
+      # four rules in turn to prove that each one matters.
+      - name: The docs write page checker, against its committed sample
+        if: always()
+        run: python3 skills/plab-docs-write/scripts/page-check.py --self-test
+
+      - name: The docs write screen for private data
+        if: always()
+        run: python3 skills/plab-docs-write/scripts/commit-pages.py --self-test
+
+      - name: The docs write scripts, against fixture repositories
+        if: always()
+        run: python3 skills/plab-docs-write/scripts/test-write-scripts.py
+
       # Three documentation pages for each skill (DS-03 AC-14). The skills that
       # predate the rule are listed in the script, and the list only shrinks.
       - name: Every skill has its three documentation pages

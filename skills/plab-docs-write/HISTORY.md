@@ -1,4 +1,8 @@
-# plab-docs-write history
+# History - plab-docs-write
+
+| Version | Date | Release | Type | Summary |
+|---|---|---|---|---|
+| 1.0.0 | 2026-12-15 | Unreleased | added | First version, specified by DS-02 (docs write). Fills one documentation gap with up to five pages, runs every command they show in a throwaway copy, has a newcomer agent try the pages for people, and commits each page behind a screen for private data. Manual invocation only. |
 
 ## 1.0.0 - 2026-12-15
 

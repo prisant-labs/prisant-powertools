@@ -117,6 +117,8 @@ def scope(path):
 
 def linked(text, link):
     lines = text.split("\n")
+    if link["line"] in lines:  # the page was corrected and is being committed again
+        return text
     at = [n for n, line in enumerate(lines) if line == link["after"]]
     if len(at) != 1:
         raise lib.Broken("`%s` must hold this line exactly once: %s" % (link["file"], link["after"]))

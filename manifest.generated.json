@@ -35,6 +35,11 @@
       "description": "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest. Use when preparing a release, after adding or renaming a skill, flag or file, or when returning to a repository. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
     },
     {
+      "name": "plab-docs-write",
+      "path": "skills/plab-docs-write/SKILL.md",
+      "description": "Write or expand the documentation for one target, up to five pages. Takes a gap from a plab-docs-plan file, or a cell, a kind and a path. Runs every command a page shows in a throwaway copy and puts the real output on the page, checks each page, has a newcomer agent test pages for people, links each page where readers look, and commits each one behind a credential and personal-data screen. Never pushes. Explicit invocation only: run /plab-docs-write; it does not fire on its own."
+    },
+    {
       "name": "plab-guide",
       "path": "skills/plab-guide/SKILL.md",
       "description": "Generate a paired guide bundle (standard MD + ADHD MD + quick-reference HTML + 1-2 page PDF) for any topic. Use when the user provides a GitHub URL, a tool name, or a concept and wants a structured explanatory document plus a printable operator card. Triggers on \"create a guide\", \"build a cheat sheet\", \"explain X with a quick reference\", \"/plab-guide\"."

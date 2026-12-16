@@ -366,7 +366,7 @@ def changelog(pages):
     for p in pages:
         head = "Added" if p["change"] == "new" else "Fixed" if p.get("corrects") else "Changed"
         if not p["path"].startswith("docs/internal/"):
-            out.setdefault(head, []).append("- **%s.** %s" % (p["summary"].strip().rstrip("."), p["reader_sentence"].strip()))
+            out.setdefault(head, []).append("- **%s.** %s" % (p["summary"].strip()[:1].upper() + p["summary"].strip()[1:].rstrip("."), p["reader_sentence"].strip()))
     return [line for head in ("Added", "Changed", "Fixed") if head in out for line in ["### %s" % head, "", *out[head], ""]]
 
 

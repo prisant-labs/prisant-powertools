@@ -4,11 +4,11 @@ Agent navigation entrypoint for the `prisant-powertools` plugin.
 
 ## What this is
 
-Seventeen general-purpose agent skills for the work around the work: scaffolding a repository for agent-assisted development, closing and resuming coding sessions, turning raw thinking into a decision-ready brief, producing guide bundles, getting a second model to review a document, auditing a repository and reordering its backlog on evidence, carrying a feature from written specification through to a taggable release plan, walking the maintainer through the questions and decisions a session leaves open, writing a dated, ranked status snapshot of a repository, auditing a week of the owner's own Claude Code usage, rolling every repository the owner keeps into one weekly pulse, shipping finished branches: documented, verified, merged and reported, keeping a GitHub organization's profile README to a standard, finding the documentation that is no longer true, and planning what documentation a repository lacks.
+Eighteen general-purpose agent skills for the work around the work: scaffolding a repository for agent-assisted development, closing and resuming coding sessions, turning raw thinking into a decision-ready brief, producing guide bundles, getting a second model to review a document, auditing a repository and reordering its backlog on evidence, carrying a feature from written specification through to a taggable release plan, walking the maintainer through the questions and decisions a session leaves open, writing a dated, ranked status snapshot of a repository, auditing a week of the owner's own Claude Code usage, rolling every repository the owner keeps into one weekly pulse, shipping finished branches: documented, verified, merged and reported, keeping a GitHub organization's profile README to a standard, and planning, writing and correcting documentation.
 
-Ten of the seventeen ship with `disable-model-invocation: true` and run only when invoked by name. Codex does not read that field, so the same ten also carry `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, which Codex reads instead; `scripts/codex-invocation-check.py` fails CI when a skill carries one flag without the other.
+Eleven of the eighteen ship with `disable-model-invocation: true` and run only when invoked by name. Codex does not read that field, so the same eleven also carry `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, which Codex reads instead; `scripts/codex-invocation-check.py` fails CI when a skill carries one flag without the other.
 
-The reason each of the ten is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
+The reason each of the eleven is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
 
 How the parts fit together, and which skills share code, is in `docs/internal/architecture.md`. Which files count as documentation is in `.claude/plab-ship.local.md`.
 
@@ -154,6 +154,12 @@ Find documentation that is no longer true. A script checks every page, a Sonnet 
 Find what documentation is missing, and rank it. Scripts grade a repository against the twelve cells of `plab-ship`'s documentation standard and write one list of gaps with stable ids to `_output/plab-docs-plan/`. It writes no documentation. `plan-check.py` gates the output.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-docs-plan`.
+
+#### plab-docs-write
+
+Fill one gap from a plan, or one named target, with up to five pages. Every command runs in a throwaway copy and its real output goes on the page. Only `commit-pages.py` commits, after its checks and its screen for private data. It never pushes.
+
+**Invocation:** manual only (`disable-model-invocation: true`). `/plab-docs-write`.
 
 ---
 
