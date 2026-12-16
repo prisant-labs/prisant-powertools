@@ -8,7 +8,7 @@ The project is called Tally. It counts the words in a folder of text files. It i
 
 You need four things:
 
-- Claude Code, with the [prisant-powertools plugin installed](../../README.md#-quick-start) at a version that has the three skills.
+- Claude Code, with the [prisant-powertools plugin installed](../../README.md#-quick-start) in a version that lists `/plab-docs-plan` when you type `/plab`.
 - Git. Check with `git --version`.
 - Python 3.10 or later. Check with `python --version`.
 - About 20 minutes. Claude works for about 10 of them. The same run cost between 5 and 6 US dollars at API prices in December 2026. On a subscription, it counts towards your usage limits.
@@ -54,7 +54,7 @@ git commit -m "Start with Tally"
 ```
 
 ```text
-[main (root-commit) 8db4529] Start with Tally
+[main (root-commit) de73757] Start with Tally
  6 files changed, 58 insertions(+)
  create mode 100644 .gitignore
  create mode 100644 README.md
@@ -81,23 +81,23 @@ After a minute or two, the reply says that the plan has 18 gaps and where the pl
 The repository has no documentation map. Do you want me to save the map the plan proposes as `.claude/plab-ship.local.md`?
 ```
 
-The words will differ a little each time, because Claude writes them. Answer:
+The words will differ a little each time, because Claude writes them. The map is a short file that says which files are documentation, and for whom. Answer:
 
 ```text
 yes
 ```
 
-Notice what the map does. It tells the three skills which files are documentation, so that they do not have to guess.
+Notice that the skill asked first. Without the map, each of the three skills has to guess which files are documentation.
 
-Open the plan, which is in `_output/plab-docs-plan/`. Find the row for `README.md`:
+Open the plan. It is the only file in `_output/plab-docs-plan/`, and its name starts with the date. Find the row for `README.md`:
 
 ```text
 | gap-07 | human/use | how-to | `README.md` | human | no page gives a quick start; no page gives a command or an example to copy | 2 |
 ```
 
-This is the gap you met in step 1. The plan asks for 17 other pages. A project this small does not need them all, and choosing is your job and not the skill's. We will fill this one.
+This is the gap you met in step 1. The plan lists 17 other gaps. A project this small does not need them all filled, and choosing is your job and not the skill's. We will fill this one. If its number is not `gap-07` in your plan, use your number from here on.
 
-Open a second terminal in the `tally` folder, and commit the map:
+When Claude says that the map is saved, commit it. Claude Code is using your terminal, so open a second one in the `tally` folder and run this there:
 
 ```bash
 git add .claude
@@ -107,13 +107,13 @@ git commit -m "Add a documentation map"
 
 ## 4. Write the page
 
-Go back to Claude Code, and start a new conversation:
+Go back to Claude Code, and start a new conversation. The skill needs nothing from the last one, because the plan is in a file:
 
 ```text
 /clear
 ```
 
-Then ask for the page. Put your plan's file name in place of this one, which has the date of the day it was written:
+Then ask for the page. Change the file name to the name of your plan:
 
 ```text
 /plab-docs-write --plan _output/plab-docs-plan/2026-12-16_tally_docs-plan.md --gap gap-07
@@ -125,13 +125,13 @@ The skill stops at once and writes nothing:
 Should I create the branch `docs/gap-07-readme-quick-start` from `main`?
 ```
 
-Notice why it asks. It commits each page that it writes, and it never does that on your main branch. Answer:
+Notice why it asks. It commits each page that it writes, and it never does that on your main branch. A new branch keeps the work apart until you have read it. Answer:
 
 ```text
 yes
 ```
 
-This step takes about six minutes. Claude reads `tally.py`, writes the page, and runs every command on it in a copy of the project. Then a second agent, which has never seen Tally, tries to follow the page. When it has finished, the reply starts like this:
+This step takes about six minutes. Claude reads `tally.py`, writes the page, and runs every command on it in a copy of the project. Then it starts a helper, which has never seen Tally and tries to follow the page. You do not have to do anything. When it has finished, the reply starts like this:
 
 ```text
 A reader of `README.md` can now run Tally on the sample notes with one command, read what it prints, and fix the three errors that can stop it.
@@ -155,11 +155,11 @@ python tally.py notes
 <!-- ran: exit 0, matched -->
 ````
 
-Notice the last line. A script wrote it after it ran the command. Claude did not type that output.
+Notice the last line. A script of the skill wrote it after running the command, and Claude did not type that output. Lines between `<!--` and `-->` do not show when the page is displayed. Leave them as they are.
 
 ## 5. Make the page wrong
 
-Projects change, and pages are left behind. Let us do that on purpose. In your second terminal, give the list of skipped words a better name:
+Projects change, and pages are left behind. Let us do that on purpose. We will rename `ignore.txt`, the list of words that Tally skips, to `skip.txt`. In your second terminal, run:
 
 <!-- expect: no output -->
 ```bash
@@ -167,19 +167,22 @@ git mv ignore.txt skip.txt
 ```
 <!-- ran: exit 0, matched -->
 
-The program has to know the new name too. Open `tally.py`, find `ignored("ignore.txt")`, and change it to `ignored("skip.txt")`. Save the file, and commit both changes. Git reports the new name, and one more changed file for your edit:
+The program has to know the new name too. Open `tally.py` in an editor, find `ignored("ignore.txt")`, and change it to `ignored("skip.txt")`. Save the file. This commits the rename and your edit together:
 
-<!-- expect: rename ignore.txt => skip.txt (100%) -->
 ```bash
 git commit -a -m "Rename the list of skipped words"
 ```
+<!-- not run: it commits an edit that you make by hand -->
+
+The output should look like this, with a different number:
 
 ```text
-[main 006aae2] Rename the list of skipped words
- 1 file changed, 0 insertions(+), 0 deletions(-)
+[docs/gap-07-readme-quick-start 6b4efae] Rename the list of skipped words
+ 2 files changed, 1 insertion(+), 1 deletion(-)
  rename ignore.txt => skip.txt (100%)
 ```
-<!-- ran: exit 0, matched -->
+
+Notice the branch name at the start. You are still on the branch from step 4, which is where the next skill will work too.
 
 Tally still works. But the README still says `ignore.txt`, in several places.
 
@@ -199,7 +202,7 @@ I fixed four lines in the README that still named `ignore.txt`, which was rename
 
 Your number may be different, because your README was written for you.
 
-If the README quotes an error message with the old name in it, the skill may ask whether to change that too. Answer `y`.
+Your README may also quote an error message that holds the old name. The script cannot be sure about a quotation, so the skill then ends with a question about it. Answer `yes`.
 
 Check that the old name is gone:
 
@@ -208,12 +211,23 @@ git grep "ignore.txt" -- README.md
 ```
 <!-- not run: the README that holds the old name is made by Claude, so it exists only when you follow the tutorial -->
 
-There is no output, because nothing in the README says `ignore.txt` now.
+There should be no output. If a line is printed, ask Claude to correct that line and commit it.
 
 Notice what the skill did not need. You never told it about the rename. It saw that the README named a file that does not exist, and Git's history told it the new name.
 
+## If a step goes differently
+
+Claude writes new sentences each time, so small differences are normal. These are the ones that need you:
+
+| What you see | What to do |
+|---|---|
+| Claude Code does not know `/plab-docs-plan` | Update the plugin, and restart Claude Code |
+| `evidence-no-longer-holds` in step 4 | The README already has a quick start. Go on to step 5 |
+| `plan-of-another-repository` in step 4 | The `tally` folder was renamed after step 3. Give it its old name back |
+| Anything else | Delete the `tally` folder and start again from step 1. Nothing outside that folder was changed |
+
 ## What you built
 
-Tally has a quick start that was tried before it was saved, and the page was corrected when the project changed. Both changes are on the branch that you agreed to in step 4, ready for you to merge.
+Tally has a quick start that was tried before it was saved, and the page was corrected when the project changed. Both changes are on the branch that you agreed to in step 4, ready for you to merge. To do that, run `git switch main` and then `git merge` with the branch's name.
 
 You can now do the same in a project of your own. The guides say how: [`/plab-docs-plan`](../skills/plab-docs-plan/README.md), [`/plab-docs-write`](../skills/plab-docs-write/README.md) and [`/plab-docs-refresh`](../skills/plab-docs-refresh/README.md). To learn what makes a page good, read [the documentation guide](../../references/documentation-guide.md).
