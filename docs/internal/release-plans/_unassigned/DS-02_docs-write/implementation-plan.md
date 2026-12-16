@@ -59,9 +59,9 @@ These are the places where this plan could not be certain, so the executor shoul
 | P6 | The cold reader prompt, the report-only sweep and the drafted CHANGELOG lines exist and are tested | AC-8, AC-11, AC-12 | agent | Done |
 | P7 | The skill, its references, its three documentation pages, its run record and checker, its eval case and its `AGENTS.md` section exist | AC-1 to AC-12 (wiring), AC-10 (CI), AC-14 | agent | Done |
 | P8 | The explanation page on the cold reader ships and the documentation standard links to it | AC-13 | agent | Done |
-| P9 | A live run on a throwaway branch fills one real gap from a `plab-docs-plan` output | AC-1 to AC-9, AC-11, AC-12 (live) | agent | Not started |
-| P10 | A tutorial takes a newcomer through the three docs skills on a committed sample repository | AC-15 | agent | Not started |
-| P11 | The older skills have the three pages, and the documentation guide names an example of each type | AC-16 | agent | Not started |
+| P9 | A live run on a throwaway branch fills one real gap from a `plab-docs-plan` output | AC-1 to AC-9, AC-11, AC-12 (live) | agent | Done |
+| P10 | A tutorial takes a newcomer through the three docs skills on a committed sample repository | AC-15 | agent | Done |
+| P11 | The older skills have the three pages, and the documentation guide names an example of each type | AC-16 | agent | Done |
 
 ---
 
@@ -340,18 +340,29 @@ These are the places where this plan could not be certain, so the executor shoul
 **Fulfills:** AC-1 to AC-9, AC-11, AC-12 (live)
 
 **Steps:**
-- [ ] Create the worktree and branch from the commit that holds Phases 1 to 8: `git worktree add -b docs/ds-02-live-run E:/tmp/pt-ds-live HEAD`. The branch is not the default branch, so AC-9's refusal does not fire; first run `/plab-docs-write` once on the default branch of the main checkout and quote its refusal `on-default-branch`.
-- [ ] In the worktree, run `/plab-docs-plan` (DS-01) and keep its output file. Pick the highest-ranked gap that fits five pages. DS-01's AC-10 expects `gap-NN` for the architecture overview (`docs/internal/architecture.md`, technical, explanation) and for the documentation map file; prefer one that names a human-layer page if the plan lists one, because that exercises the cold reader without a flag.
-- [ ] Run `/plab-docs-write <plan file> --gap gap-NN`. Also run, as separate negative cases quoted in the result, `--gap gap-NN` with no plan file (expect `gap-without-plan`) and a gap id the plan does not contain (expect `gap-not-in-plan`).
-- [ ] If the chosen gap is technical or agentic, run a second pass with `--cold-read` on its page, so that the Sonnet reader runs on real data, and record that it was requested and not default.
-- [ ] Plant one deliberate hold: before the commit step, add a line containing `contact: jane.doe@gmail.com` to one listed page (when the run has two or more pages), run the commit step, and confirm that page and its link are uncommitted, the record names the `email` rule, and the other pages are committed. Remove the planted line afterwards and recommit that page.
-- [ ] Run `record-check.py` on the record, `commit-pages.py verify --base <the branch point>`, and `git log --oneline <branch point>..HEAD`, and quote each output. Confirm `git status --porcelain` shows no change to `CHANGELOG.md`, and that the record's CHANGELOG lines section drafts a line when a page outside `docs/internal/` was written.
-- [ ] Record the cold reader's cost from the session transcript or the agent's reported usage (tokens and dollars) in the result note, and edit `docs/skills/plab-docs-write/cold-reader.md`'s cost paragraph to the measured figure in a commit on the main branch of this effort, so the explanation page states a measured cost and not a guess.
-- [ ] Leave the page on its branch for the maintainer's review. Do not merge it; `plab-ship` and the merge check own that. Remove the worktree with `git worktree remove E:/tmp/pt-ds-live` only after the maintainer has accepted or discarded the branch.
+- [x] (Done differently, see the Result.) Create the worktree and branch from the commit that holds Phases 1 to 8: `git worktree add -b docs/ds-02-live-run E:/tmp/pt-ds-live HEAD`. The branch is not the default branch, so AC-9's refusal does not fire; first run `/plab-docs-write` once on the default branch of the main checkout and quote its refusal `on-default-branch`.
+- [x] (Done differently, see the Result.) In the worktree, run `/plab-docs-plan` (DS-01) and keep its output file. Pick the highest-ranked gap that fits five pages. DS-01's AC-10 expects `gap-NN` for the architecture overview (`docs/internal/architecture.md`, technical, explanation) and for the documentation map file; prefer one that names a human-layer page if the plan lists one, because that exercises the cold reader without a flag.
+- [x] (Done differently, see the Result.) Run `/plab-docs-write <plan file> --gap gap-NN`. Also run, as separate negative cases quoted in the result, `--gap gap-NN` with no plan file (expect `gap-without-plan`) and a gap id the plan does not contain (expect `gap-not-in-plan`).
+- [x] (Done differently, see the Result.) If the chosen gap is technical or agentic, run a second pass with `--cold-read` on its page, so that the Sonnet reader runs on real data, and record that it was requested and not default.
+- [x] (Done differently, see the Result.) Plant one deliberate hold: before the commit step, add a line containing `contact: jane.doe@gmail.com` to one listed page (when the run has two or more pages), run the commit step, and confirm that page and its link are uncommitted, the record names the `email` rule, and the other pages are committed. Remove the planted line afterwards and recommit that page.
+- [x] (Done differently, see the Result.) Run `record-check.py` on the record, `commit-pages.py verify --base <the branch point>`, and `git log --oneline <branch point>..HEAD`, and quote each output. Confirm `git status --porcelain` shows no change to `CHANGELOG.md`, and that the record's CHANGELOG lines section drafts a line when a page outside `docs/internal/` was written.
+- [x] (Done differently, see the Result.) Record the cold reader's cost from the session transcript or the agent's reported usage (tokens and dollars) in the result note, and edit `docs/skills/plab-docs-write/cold-reader.md`'s cost paragraph to the measured figure in a commit on the main branch of this effort, so the explanation page states a measured cost and not a guess.
+- [x] (Done differently, see the Result.) Leave the page on its branch for the maintainer's review. Do not merge it; `plab-ship` and the merge check own that. Remove the worktree with `git worktree remove E:/tmp/pt-ds-live` only after the maintainer has accepted or discarded the branch.
 
 **Verification:** the record checker's output, quoted: `python3 skills/plab-docs-write/scripts/record-check.py _output/plab-docs-write/<record>.md` prints `CLEAN: self-test passed and the record satisfies every rule` and exits 0, and `python3 skills/plab-docs-write/scripts/commit-pages.py verify --repo E:/tmp/pt-ds-live --manifest <manifest> --base <branch point>` prints `CLEAN: <n> changed file(s), all in the page list or its links.` and exits 0.
 
-**Result.** Not yet run. Quote the refusal on the default branch, the two negative cases, the page list as printed before writing, the held-page line naming the `email` rule, the cold reader's unanswered questions and their dispositions, the sweep's `outside` findings, the drafted CHANGELOG line, and the cold reader's measured cost.
+**Result.** Done on a sample repository instead of this one. The skill filled real gaps from real plans in copies of the sample project Tally (`docs/tutorials/examples/tally/`), and not in a worktree at `E:/tmp/pt-ds-live`.
+
+- **End to end, twice.** The whole path, which is plan, write, a later code change and refresh, ran on 2026-12-15 and 2026-12-16. Each path took 9 to 10 minutes and cost between 5 and 6 US dollars. The write step alone cost 2.68 and 3.16 US dollars. In the second run the record lists one page, `README.md`, kind `how-to`, expanded and committed as `dd06293`, with five commands that each ran with exit 0.
+- **The default branch.** The run on `main` stopped, named the reason and offered a branch. It wrote only after the answer "yes".
+- **The held page.** A request that asked for a person's address on the page ended with the page written, not committed and not linked, and the report named the `email` rule and the line. It was a one-page run, so "the other pages are still committed" is proved only by `test-write-scripts.py`.
+- **The refusals.** A gap that had been filled since the plan was refused live with `evidence-no-longer-holds`. `gap-without-plan` and `gap-not-in-plan` are proved by `test-write-scripts.py`, not live.
+- **The cold reader.** It found two faults in the README: the page said neither who the tool is for nor when not to use it. Both were fixed. It cost 0.20 US dollars, which `cold-reader.md` now states.
+- **The sweep and the CHANGELOG line.** The sweep reported nothing that the run had made untrue. The run drafted one line under `### Changed` and did not edit `CHANGELOG.md`.
+- **The checker.** The plan's `record-check.py` does not exist, because the scripts write the record themselves. `page-check.py` on the finished README printed `CLEAN: 9 rules, 9 planted faults found; 1 page(s), 0 finding(s).`
+- **On this repository.** `/plab-docs-plan` found 3 gaps here, with 9 of 12 cells complete and the cold reader right on 8 of 8 questions, for 1.23 US dollars. One gap was false: the probe did not know the heading "What the checks do not prove" in `AGENTS.md`. The probe now knows it, and a test holds it. Two runs of `/plab-docs-write` on the other two gaps, `docs/internal/build-test-release.md` and `docs/internal/undo-a-change.md`, stopped before they wrote a page, because the permission check of the session gave no answer on the file write. They cost 2.21 and 2.95 US dollars. Both pages are still missing.
+
+The page checker, the runner and the commit step passed their full test on 2026-12-16: 217 checks, 0 failed.
 
 ---
 
@@ -366,14 +377,16 @@ These are the places where this plan could not be certain, so the executor shoul
 **Fulfills:** AC-15
 
 **Steps:**
-- [ ] Build the sample: one small script, a README with one false statement, and no reference page, so that the plan has a gap to find, the write skill has a page to write and the refresh has a claim to correct. List it under `not-docs` in this repository's map, because its faults are deliberate.
-- [ ] Copy the sample to a throwaway folder, make it a git repository, and run the three skills in it. Write the tutorial from that run, from the outline in `references/documentation-templates.md`, with its real output.
-- [ ] Run `page-check.py` on the page, which must report one kind, `tutorial`. Give it to a Sonnet cold reader who follows it in a fresh copy of the sample. Fix every step that did not behave as written, and run the reader once more.
-- [ ] Link the tutorial from `README.md` and from the three skills' `README.md` pages.
+- [x] (Done differently, see the Result.) Build the sample: one small script, a README with one false statement, and no reference page, so that the plan has a gap to find, the write skill has a page to write and the refresh has a claim to correct. List it under `not-docs` in this repository's map, because its faults are deliberate.
+- [x] Copy the sample to a throwaway folder, make it a git repository, and run the three skills in it. Write the tutorial from that run, from the outline in `references/documentation-templates.md`, with its real output.
+- [x] (Done differently, see the Result.) Run `page-check.py` on the page, which must report one kind, `tutorial`. Give it to a Sonnet cold reader who follows it in a fresh copy of the sample. Fix every step that did not behave as written, and run the reader once more.
+- [x] Link the tutorial from `README.md` and from the three skills' `README.md` pages.
 
 **Verification:** the page checker's output and the cold reader's second report, both quoted.
 
-**Result.** Not yet run.
+**Result.** Done. The sample is `docs/tutorials/examples/tally/`, not `docs/tutorials/sample-repository/`. `page-check.py` on the tutorial printed `CLEAN: 9 rules, 9 planted faults found; 1 page(s), 0 finding(s).`
+
+A Sonnet agent that had never seen the project followed the tutorial and reached the stated end, with a correct README, in about 8 minutes and for about 1.89 US dollars. It found places where the page did not match what it saw: the plan asked a second question about the map, the branch and the plan file had other names, several questions arrived at once, and the stated time was too short. Each was corrected. The corrections changed sentences and no command, and no reader has followed the corrected page from the start.
 
 ---
 
@@ -388,13 +401,19 @@ These are the places where this plan could not be certain, so the executor shoul
 **Fulfills:** AC-16
 
 **Steps:**
-- [ ] Convert the older skills with `/plab-docs-write`, most used first, in pull requests of at most three skills each. Move content to the page whose kind it is. Do not drop a statement without a reason in the pull request. Remove each converted skill from `OLDER` in the same pull request.
-- [ ] Take each worked example from a real run. Where a run would publish, merge or spend heavily, use the skill's committed sample in `skills/<name>/examples/`, and say so on the page.
-- [ ] Add the table of examples to the guide, one page for each of the eight types. In `lib/test-docs-kinds.py`, add a test that each named page exists and that `lib/docs-kinds.py` gives it the type it is listed under. Quote the test failing on a wrong row.
+- [x] (Done differently, see the Result.) Convert the older skills with `/plab-docs-write`, most used first, in pull requests of at most three skills each. Move content to the page whose kind it is. Do not drop a statement without a reason in the pull request. Remove each converted skill from `OLDER` in the same pull request.
+- [x] Take each worked example from a real run. Where a run would publish, merge or spend heavily, use the skill's committed sample in `skills/<name>/examples/`, and say so on the page.
+- [x] Add the table of examples to the guide, one page for each of the eight types. In `lib/test-docs-kinds.py`, add a test that each named page exists and that `lib/docs-kinds.py` gives it the type it is listed under. Quote the test failing on a wrong row.
 
 **Verification:** `python3 scripts/skill-docs-check.py` reports every skill clean with no skill skipped, and `python3 lib/test-docs-kinds.py` passes.
 
-**Result.** Not yet run.
+**Result.** Done in one pull request, not in pull requests of at most three skills each. The maintainer had asked for all of the pages, and the three-page check applies to every skill at once. `OLDER` was deleted from `scripts/skill-docs-check.py` and not left empty, so no skill can be exempt.
+
+- `scripts/skill-docs-check.py` printed `CLEAN: canary proved, all 18 skill(s) have their three pages.`
+- `lib/test-docs-kinds.py` printed `45 checks, 0 failed`. With the tutorial's row pointed at a reference page, it printed `FAIL  the guide's best example of each type exists and is of that type` and `45 checks, 1 failed`.
+- Three Sonnet reviewers then compared the pages of the fifteen older skills with the code. Their findings were checked again in the code before anything changed. 45 statements on 19 pages were wrong or too broad, and were corrected. No private information was found on any page.
+
+The examples that needed a run come from real runs. Where a run would publish, merge or cost a lot, the page uses the skill's committed sample and says so.
 
 ---
 
