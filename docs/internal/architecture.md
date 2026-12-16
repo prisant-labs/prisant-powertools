@@ -23,7 +23,7 @@ A skill is mostly instructions. Scripts do the two jobs a model does badly: coll
 |---|---|---|
 | `skills/plab-<name>/` | One skill: `SKILL.md`, `HISTORY.md`, and where needed `references/`, `scripts/`, `examples/`, `assets/` and `agents/` | The harness and the model, at run time |
 | `references/` | Guidance more than one skill uses, such as the decisions-section format | The model, at run time |
-| `lib/` | Scripts more than one skill uses, such as the session-log rules | Skill scripts, at run time |
+| `lib/` | Scripts a skill runs from outside its own folder, such as the session-log rules that two skills share | Skill scripts, at run time |
 | `scripts/` | Checks on this repository itself | CI and the maintainer, never a skill |
 | `evals/` | Cases that test whether each skill fires, or stays quiet, when it should | `claude plugin eval`, run by hand before a release |
 | `docs/skills/` | One usage guide per skill | People |
@@ -35,7 +35,7 @@ The line between `lib/` and `scripts/` is who runs the file. A script a skill ru
 
 The larger skills share one pattern.
 
-1. **One facts script gathers everything.** Examples are `derive-log-facts.py`, `derive-ship-facts.py` and `derive-status-facts.py`. The number of separate calls is what makes a run slow and expensive, so one call reads git, the files and GitHub together. A source it cannot read is reported as a named gap, never as an empty result.
+1. **One facts script gathers everything.** Examples are `derive-log-facts.py`, `derive-ship-facts.py` and `derive-status-facts.py`. The number of separate calls is what makes a run slow and expensive, so one call reads git, the files and, where the skill needs it, GitHub. A source it cannot read is reported as a named gap, never as an empty result.
 2. **The model judges.** It ranks, explains, decides and writes. It does not recount what the script already counted.
 3. **A checker gates the output.** Examples are `check-log.py`, `walk-check.py` and `ship-check.py`. A checker tests form and consistency. It cannot tell whether a judgment is right.
 
@@ -64,7 +64,7 @@ A script finds a shared file by its position relative to itself, because an inst
 
 Claude Code and Codex load the same `SKILL.md` files. Three things differ:
 
-- **Manifests.** `library.json` is the source. `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `manifest.generated.json` are generated from it and are never edited by hand.
+- **Manifests.** `library.json` is the source. `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `manifest.generated.json` are generated from it and the skills' frontmatter by the separate `agent-skills-toolkit` repository, and are never edited by hand.
 - **Manual-only skills.** Claude Code reads `disable-model-invocation` in `SKILL.md`. Codex reads `policy.allow_implicit_invocation` in the skill's `agents/openai.yaml`. A manual-only skill needs both, and CI fails when only one is present.
 - **Project instructions.** Claude Code reads `CLAUDE.md`, which points to `AGENTS.md`. Codex reads `AGENTS.md` directly and by default stops at 32,768 bytes, which is why that file is kept short.
 
@@ -76,7 +76,7 @@ Claude Code and Codex load the same `SKILL.md` files. Three things differ:
 4. The `prisant-labs/agent-plugins` marketplace pins a released tag. Until that pin moves, users keep the older version.
 5. A user updates the plugin and restarts the harness. A running session keeps the version it started with.
 
-A merge is therefore not a release, and a release is not an install. Release on merge, which would join steps 2 and 3, is built in part and not switched on here; [decision record 0003](decisions/0003-release-on-merge.md) explains it.
+A merge is therefore not a release, and a release is not an install. Release on merge would tag and publish automatically after a merge that carries a version, once the checks pass again on the merged commit. It is built in part and not switched on here; [decision record 0003](decisions/0003-release-on-merge.md) explains it.
 
 ## Where output goes
 
@@ -85,8 +85,12 @@ A merge is therefore not a release, and a release is not an install. Release on 
 | `_output/<skill-name>/` | Generated artifacts, by default | No |
 | `_local/` | Session logs, walk records, status snapshots and ship records | No |
 | `docs/internal/release-plans/` | Specs, plans and release plans | Yes |
+| Beside the source document | Reviews from `plab-ai-review` | As the source is |
+| The folder their settings file names | Bundles from `plab-usage-audit` and `plab-project-pulse` | Depends on that folder |
 
-These locations are in the repository a skill is working on, which is usually not this one. Tracked files never cite a path under `_local/`, because nobody else can open it.
+`plab-init-project` and `plab-org-profile-readme` write into the repository they set up or maintain. The "Output lands in" column of [`docs/status-skills.md`](../status-skills.md) has the full list.
+
+These locations are in the repository a skill is working on, which is usually not this one. Tracked files may name the `_local/` folders that skills write to, but they never rely on one particular file there, because nobody else can open it.
 
 ## What this page does not cover
 
