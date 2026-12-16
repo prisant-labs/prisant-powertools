@@ -29,13 +29,15 @@ THE DOCUMENTATION MAP
 `.claude/plab-ship.local.md` may carry `human:`, `technical:`, `agentic:` and
 `not-docs:` frontmatter lines, each a comma-separated list of globs. Without it
 the script detects a map from the tracked files, and reports `source: detected`
-so the skill can propose the map in its record.
+so the skill can propose the map in its record. The rules live in
+`lib/docs-map.py`, which the documentation check shares, and this script loads
+that file by path.
 """
 
 from __future__ import annotations
 
 import argparse
-import fnmatch
+import importlib.util
 import json
 import os
 import re
@@ -46,18 +48,11 @@ from pathlib import Path
 
 GIT_ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
 GATHER = Path(__file__).resolve().parents[2] / "plab-resolve-open-items" / "scripts" / "gather-backlog.py"
+DOCS_MAP_PATH = Path(__file__).resolve().parents[3] / "lib" / "docs-map.py"
 VERSION_TAG_RE = re.compile(r"^(v?)(\d+(?:\.\d+)+)$")
 RECORD_DIR = "_local/_shipped"
-SETTINGS = ".claude/plab-ship.local.md"
 COMMIT_CAP = 200
 
-DEFAULT_MAP = {
-    "human": ["README*", "CHANGELOG*", "FAQ*", "GUIDE*", "CONTRIBUTING*", "docs/*"],
-    "technical": ["docs/internal/*", "docs/adr/*", "docs/decisions/*", "ARCHITECTURE*", "DESIGN*", "*.schema.json"],
-    "agentic": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "skills/*/SKILL.md", "skills/*/references/*",
-                ".claude/rules/*", ".claude/agents/*", "agents/*"],
-    "not-docs": ["evals/*", "tests/*", "test/*", "fixtures/*", "*/examples/*", "*/fixtures/*"],
-}
 VERSION_FILES = ("library.json", "package.json", "pyproject.toml", "Cargo.toml", "plugin.json",
                  ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "manifest.json")
 OPEN_ITEM_FILES = ("OPEN.md", "docs/OPEN.md", "TODO.md", "BACKLOG.md")
@@ -317,45 +312,17 @@ def annotate_decisions(repo, base, branches, prs, decisions, gaps):
         pr["decisions_in_diff"] = found
 
 
-def settings_map(repo):
-    path = repo / SETTINGS
-    if not path.is_file():
-        return None
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    if not lines or lines[0].strip() != "---":
-        return None
-    found = {}
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        m = re.match(r"^(human|technical|agentic|not-docs):\s*(.*)$", line)
-        if m:
-            found[m.group(1)] = [g.strip() for g in m.group(2).split(",") if g.strip()]
-    return found or None
-
-
-def matches(path, globs):
-    return any(fnmatch.fnmatch(path, g) for g in globs)
+def docs_map():
+    if not DOCS_MAP_PATH.is_file():
+        raise Broken("the shared documentation map is missing: %s" % DOCS_MAP_PATH)
+    spec = importlib.util.spec_from_file_location("plab_docs_map", DOCS_MAP_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def doc_map(repo):
-    configured = settings_map(repo)
-    globs = dict(DEFAULT_MAP, **(configured or {}))
-    rc, out, _ = git(repo, "ls-files")
-    tracked = lines_of(out) if rc == 0 else []
-    counts = {}
-    for layer in ("technical", "agentic", "human"):
-        counts[layer] = 0
-    for path in tracked:
-        if matches(path, globs["not-docs"]):
-            continue
-        # Order matters: docs/internal/* also matches the human docs/* glob.
-        for layer in ("technical", "agentic", "human"):
-            if matches(path, globs[layer]):
-                counts[layer] += 1
-                break
-    return {"source": "settings" if configured else "detected", "settings_file": SETTINGS,
-            "globs": globs, "tracked_counts": counts}
+    return docs_map().doc_map(repo)
 
 
 def derive(repo_arg, do_fetch, gh):

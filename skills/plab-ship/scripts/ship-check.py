@@ -36,7 +36,8 @@ THE RULES (SH-01, the ship skill)
       gives a `Why:` there, naming a held-back bump or why nothing was bumped
   With --repo, for each merged row, reading the commits themselves:
   R8  every `updated` path changed between the undo point and the commit, and
-      every changed document is listed as `updated`
+      every changed document is listed as `updated`. The repository's
+      documentation map (`lib/docs-map.py`) says what is not a document
   R9  every new-surface token, declared or detected in the diff, appears in a
       file the record names in its Human layer. This is the mechanical half of
       the documentation standard: it proves presence, not quality
@@ -57,6 +58,7 @@ tests quality.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import subprocess
@@ -78,7 +80,7 @@ H2_RE = re.compile(r"^##\s+(.+?)\s*$")
 H3_RE = re.compile(r"^###\s+(.+?)\s*$")
 TICK_RE = re.compile(r"`([^`]+)`")
 DOC_SUFFIXES = (".md", ".mdx", ".rst", ".adoc", ".txt")
-NOT_DOCS = ("evals/*", "tests/*", "test/*", "fixtures/*", "*/examples/*", "*/fixtures/*", "_local/*")
+DOCS_MAP_PATH = Path(__file__).resolve().parents[3] / "lib" / "docs-map.py"
 NOT_CODE = ("evals/*", "tests/*", "test/*", "fixtures/*", "*/examples/*", "*/fixtures/*", "*/test-*", "test-*", "*/test_*")
 # Anchored to the start of the statement, so a flag quoted inside a string is not a definition.
 FLAG_DEF_RE = re.compile(r"""^\s*[\w.]*add_argument\(\s*["'](--[\w-]+)["']""")
@@ -301,8 +303,18 @@ def git(repo, *args):
     return r.returncode, r.stdout
 
 
-def is_doc(path):
-    return path.lower().endswith(DOC_SUFFIXES) and not any(fnmatch(path, g) for g in NOT_DOCS)
+def not_docs(repo):
+    """The repository's own `not-docs` globs, from the map derive-ship-facts.py reports, plus `_local/`."""
+    if not DOCS_MAP_PATH.is_file():
+        raise Broken("the shared documentation map is missing: %s" % DOCS_MAP_PATH)
+    spec = importlib.util.spec_from_file_location("plab_docs_map", DOCS_MAP_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [*module.doc_map(repo)["globs"]["not-docs"], "_local/*"]
+
+
+def is_doc(path, excluded):
+    return path.lower().endswith(DOC_SUFFIXES) and not any(fnmatch(path, g) for g in excluded)
 
 
 def is_code(path):
@@ -318,6 +330,7 @@ def r8_diff(path, text, repo):
     if repo is None:
         return []
     out = []
+    excluded = not_docs(repo)
     blocks = doc_blocks(text)
     for row in merged_rows(text):
         changed = changed_files(repo, row)
@@ -334,7 +347,7 @@ def r8_diff(path, text, repo):
                 elif state == "correct" and git(repo, "cat-file", "-e", "%s:%s" % (row["commit"], token))[0] != 0:
                     out.append("R8: `%s` lists `%s` as already correct, but it does not exist at that commit" % (row["branch"], token))
         for doc in changed:
-            if is_doc(doc) and doc not in listed:
+            if is_doc(doc, excluded) and doc not in listed:
                 out.append("R8: `%s` changed the document `%s`, and the record does not list it as updated" % (row["branch"], doc))
     return out
 
@@ -468,6 +481,9 @@ def _build_fixture(repo):
                   # The second line is an anti-canary: a flag quoted in a string defines nothing,
                   # and ship-check.py's own fixture is exactly that case.
                   "tool.py": "parser.add_argument('--example-flag')\nTEXT = \"parser.add_argument('--quoted-flag')\"\n",
+                  # Three files the documentation map leaves out, so the record need not list them.
+                  "docs/internal/release-plans/_unassigned/X-01_x/spec.md": "# A planning file\n",
+                  "docs/internal/ideas/note.md": "# An idea note\n",
                   "evals/case/prompt.md": "An eval prompt is not a document.\n"})
     _fixture_git(repo, "add", "-A")
     _fixture_git(repo, "commit", "-q", "-m", "feat: add the flag")
@@ -536,6 +552,10 @@ def self_test():
         for rule_id, mutated in repo_mutations:
             if not [f for f in check(logical, mutated, tmp) if f.startswith(rule_id + ":")]:
                 raise Broken("self-test: rule %s did not fail its mutation, so it cannot be trusted" % rule_id)
+        # A repository whose own map keeps planning files in must list them, which proves R8 reads the map.
+        _write(tmp, {".claude/plab-ship.local.md": "---\nnot-docs: evals/*\n---\n"})
+        if not [f for f in check(logical, real, tmp) if f.startswith("R8:") and "X-01_x/spec.md" in f]:
+            raise Broken("self-test: R8 ignored the repository's own documentation map")
     return len({m[0] for m in mutations} | {m[0] for m in repo_mutations})
 
 

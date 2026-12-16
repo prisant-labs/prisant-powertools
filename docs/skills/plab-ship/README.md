@@ -1,6 +1,6 @@
 # plab-ship
 
-**Version:** 1.2.0
+**Version:** 1.3.0
 **Source:** [`skills/plab-ship/`](../../../skills/plab-ship/)
 
 Carry finished branches over the line in one pass: documented in depth, verified, screened, merged where your merge check allows, cleaned up and reported. It can also publish a new version, and it decides the version number itself. Manual invocation only.
@@ -250,7 +250,7 @@ The record's Merged table gives two things for each merge: the commit, and the u
 
 ## Settings
 
-A map at `.claude/plab-ship.local.md` tells the skill which files belong to which layer. Without one it detects a map and proposes it in the record. The format is in [`references/documentation-standard.md`](../../../skills/plab-ship/references/documentation-standard.md).
+A map at `.claude/plab-ship.local.md` tells the skill which files belong to which layer. Without one it detects a map and proposes it in the record. The detected map leaves out specs, plans, release plans and idea notes under `docs/internal/`, because they record what was intended and are supposed to age. A `not-docs` line in your own map replaces the detected one whole, so repeat those globs if you want them. The format is in [`references/documentation-standard.md`](../../../skills/plab-ship/references/documentation-standard.md).
 
 ## Hard Constraints
 

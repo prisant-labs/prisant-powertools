@@ -5,8 +5,8 @@ argument-hint: "[<branch|PR> ...] [--release] [--no-fetch]"
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.2.0"
-  updated: 2026-12-12
+  version: "1.3.0"
+  updated: 2026-12-15
 ---
 
 # Ship
