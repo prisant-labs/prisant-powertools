@@ -21,28 +21,28 @@ priority: P2
 
 ## Task Summary
 
-**Status:** committed. The check script and its Gate steps are built and merged; the skill is not built yet
-**Last updated:** 2026-12-15 by claude (Opus 5.5), committed, and AC-14 (three documentation pages per skill) added
+**Status:** committed. Built as `plab-docs-refresh` 1.0.0, unreleased; the evidence is under Phase 9 of the plan
+**Last updated:** 2026-12-15 by claude (Opus 5.5), all fourteen criteria shown
 **Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
-**Revisions:** 8
+**Revisions:** 9
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: Every path a document asserts as a current fact that does not exist is reported, and a path inside a fenced example or an example sentence is not
-- [ ] AC-2: Every flag or skill name a document asserts as a current fact that the code does not define is reported, and an example is not
-- [ ] AC-3: Every count a document states about the present that disagrees with the repository is reported, and a dated historical count is not
-- [ ] AC-4: A tracked document that cites a gitignored file is reported
-- [ ] AC-5: A document that promises something about itself and does not deliver it is reported, marked as judged by a model
-- [ ] AC-6: Every finding names its file and line, the claim, the evidence it is false, and a proposed fix
-- [ ] AC-7: A finding a deterministic gate should have caught is reported as a gate gap, not only as a document fix
-- [ ] AC-8: The mechanical checks cover every mapped document on every run; the judge covers documents changed since the latest tag, or all with --all
-- [ ] AC-9: Only script-found, repository-computed fixes whose target still matches are applied without asking, on a branch; everything else is asked
-- [ ] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
-- [ ] AC-11: Ship, wrap and a Gate step run the check script read-only, and the Gate fails only when the script is broken or an agent document is over its size limit
-- [ ] AC-12: Each always-loaded agent document has a fixed, committed size limit, and the Gate fails a pull request that takes one over it
-- [ ] AC-13: The report drafts a Fixed line for each reader-facing correction, and the run never edits CHANGELOG.md
-- [ ] AC-14: The skill ships a guide, a reference page and worked examples, and the Gate holds every newer skill to the same three pages
+- [x] AC-1: Every path a document asserts as a current fact that does not exist is reported, and a path inside a fenced example or an example sentence is not
+- [x] AC-2: Every flag or skill name a document asserts as a current fact that the code does not define is reported, and an example is not
+- [x] AC-3: Every count a document states about the present that disagrees with the repository is reported, and a dated historical count is not
+- [x] AC-4: A tracked document that cites a gitignored file is reported
+- [x] AC-5: A document that promises something about itself and does not deliver it is reported, marked as judged by a model
+- [x] AC-6: Every finding names its file and line, the claim, the evidence it is false, and a proposed fix
+- [x] AC-7: A finding a deterministic gate should have caught is reported as a gate gap, not only as a document fix
+- [x] AC-8: The mechanical checks cover every mapped document on every run; the judge covers documents changed since the latest tag, or all with --all
+- [x] AC-9: Only script-found, repository-computed fixes whose target still matches are applied without asking, on a branch; everything else is asked
+- [x] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
+- [x] AC-11: Ship, wrap and a Gate step run the check script read-only, and the Gate fails only when the script is broken or an agent document is over its size limit
+- [x] AC-12: Each always-loaded agent document has a fixed, committed size limit, and the Gate fails a pull request that takes one over it
+- [x] AC-13: The report drafts a Fixed line for each reader-facing correction, and the run never edits CHANGELOG.md
+- [x] AC-14: The skill ships a guide, a reference page and worked examples, and the Gate holds every newer skill to the same three pages
 
 ### Currently In Progress
 
@@ -177,6 +177,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | 2026-12-15 | claude (Opus 5.5) | revised | The size rule becomes a fixed limit that blocks, after the maintainer answered "enforce best practices... whatever that is" when asked what limit `AGENTS.md` should have. **AC-11 old text:** "`lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken, never on a finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]" **AC-12 old text:** "The check script reports each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, whose size in bytes exceeds the budget recorded for it in a committed configuration file. Each file's first budget is its size when the check lands, rounded up to the next 1,024 bytes, and raising a budget is a reviewed change to that file. [S5] [model-inference]" Reason: a first budget equal to the current size rounded up (35,840 bytes) would have approved a file Codex already cut at 32,768 bytes, and raising the budget with each addition limits nothing. The 32,768-byte cut is Codex's; 24,576 is this spec's own choice, made under that delegation. Blocking on size alone is an exception to D3 option C, whose step otherwise still reports without blocking. `AGENTS.md` was cut to 20,373 bytes in the same pull request, and source S6 is added |
 | 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
 | 2026-12-15 | claude (Opus 5.5) | revised | Committed, with no question open. **AC-14 added**, so `ac-count` goes from 13 to 14. Reason: the maintainer asked on 2026-12-15: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example. Also create a reference documentation about the types, structure, best practices, etc". The new reference is `references/documentation-guide.md`, with `references/documentation-templates.md` |
+| 2026-12-15 | claude (Opus 5.5) | status | All fourteen criteria ticked, from the results in the implementation plan. No criterion changed |
 
 ## Sources & Evidence
 
