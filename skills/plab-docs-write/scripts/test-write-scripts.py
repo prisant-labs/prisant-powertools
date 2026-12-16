@@ -400,6 +400,16 @@ def main(tmp):
         del ENV[name]
     check("a command sees none of the caller's variables, whatever their names", rows[0]["matched"], rows)
     check("a command starts with an empty home folder", rows[1]["matched"], rows)
+    fake = Path(tmp) / "fake"  # stands in for the real program, so that this check never starts a session, even when the guard is gone
+    for name in ("claude", "codex"):
+        put(fake / name, "#!/bin/sh\necho \"a session began: $*\"\n").chmod(0o755)
+        put(fake / (name + ".cmd"), "@echo a session began: %*\n")
+    path, ENV["PATH"] = ENV["PATH"], str(fake) + os.pathsep + ENV["PATH"]
+    for name in ("claude", "codex"):
+        hidden = "x=%s; $x" % name
+        rows = ran(block(hidden + " -p hi", "x") + "\n\n" + block(hidden + " --version", "x"))[3]
+        check("a %s session that the patterns miss is still not started" % name, rows[0]["exit"] == 126 and "not started here" in rows[0]["output"] and rows[1]["output"].strip() == "a session began: --version", rows)
+    ENV["PATH"] = path
     rows = ran(block("python -c \"print('ready'); import sys; sys.exit(3)\" | cat", "ready"))[3]
     check("a failure before a pipe still counts", rows[0]["exit"] == 3, rows)
     slow = mutated(tmp, "run-commands.py", "TIMEOUT = 120", "TIMEOUT = 4")

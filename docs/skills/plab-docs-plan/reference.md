@@ -152,6 +152,7 @@ python <skill>/scripts/derive-docs-facts.py --repo . --plans _output/plab-docs-p
 python <skill>/scripts/build-plan.py build --facts facts.json --repo . --out-dir _output/plab-docs-plan
 python <skill>/scripts/plan-check.py <the path it printed> --facts facts.json
 ```
+<!-- not run: it holds a placeholder that the reader replaces -->
 
 Let `--out-dir` name the plan. `--plans` finds an earlier plan by that name, and a plan saved as anything else with `--out` starts the gap ids again.
 

@@ -176,7 +176,7 @@ The first edits the page: it adds the output of each command.
 ## Limits
 
 - The throwaway copy is not a sandbox. [What a command can see](#what-a-command-can-see) says what is kept from it and what is not.
-- A command that needs your settings, a sign-in or a variable of yours fails here. Mark it `not run`, and say why.
+- A command that needs your settings, a sign-in or a variable of yours fails here. Mark it `not run`, and say why. The same is true of tools that keep themselves in your home folder, such as Rust's `cargo` when `rustup` installed it.
 - A command that ends in an error cannot be shown with its output, because an error fails the check. Error messages on a page are described in prose.
 - The screen finds common shapes. It does not find a password written without quotes, such as `password: x`. A clean result does not prove that a page holds nothing private.
 - Nothing checks whether the prose is right. The record says so each time.
