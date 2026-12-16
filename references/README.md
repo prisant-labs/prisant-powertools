@@ -10,6 +10,8 @@ This folder is a **plugin utility**, not a skill.
 |------|---------|-----------|
 | `diagrams.md` | Mermaid diagram authoring guidance: when to use a diagram, which type fits which need, syntax validity rules, quality checklist | `plab-guide`, `plab-strategy-brief` |
 | `decisions-section.md` | Shared decisions-section format: the seven statuses, the three surfaces a write-back may touch, and the `Follow-up` line | `plab-spec`, `plab-strategy-brief`, `plab-resolve-open-items`, `plab-release-plan` |
+| `documentation-guide.md` | The eight types of documentation page, how to choose, structure and write each one, best practices, and a checklist | People and agents writing documentation here. The docs skills will load it as each one is built |
+| `documentation-templates.md` | A starting outline for each type, for a skill's three pages and for a repository README | The same |
 
 ## When to add a file here
 

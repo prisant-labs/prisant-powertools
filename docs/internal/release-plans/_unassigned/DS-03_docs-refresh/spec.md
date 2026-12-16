@@ -2,14 +2,14 @@
 id: DS-03
 title: "Docs refresh: find the documentation that is no longer true, and propose each fix"
 type: spec
-status: draft
+status: committed
 created: 2026-11-24
 updated: 2026-12-15
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 13
+ac-count: 14
 source-count: 6
 requires-human-review: true
 spec-dependencies: [DS-01]
@@ -21,11 +21,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-15 by claude (Opus 5.5), AC-11 and AC-12 changed to a fixed, blocking size limit, and the plan changed to match
+**Status:** committed. The check script and its Gate steps are built and merged; the skill is not built yet
+**Last updated:** 2026-12-15 by claude (Opus 5.5), committed, and AC-14 (three documentation pages per skill) added
 **Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
-**Revisions:** 7
+**Revisions:** 8
 
 ### Acceptance Criteria Fulfillment
 
@@ -42,10 +42,11 @@ priority: P2
 - [ ] AC-11: Ship, wrap and a Gate step run the check script read-only, and the Gate fails only when the script is broken or an agent document is over its size limit
 - [ ] AC-12: Each always-loaded agent document has a fixed, committed size limit, and the Gate fails a pull request that takes one over it
 - [ ] AC-13: The report drafts a Fixed line for each reader-facing correction, and the run never edits CHANGELOG.md
+- [ ] AC-14: The skill ships a guide, a reference page and worked examples, and the Gate holds every newer skill to the same three pages
 
 ### Currently In Progress
 
-None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. This skill is built first, because the write skill's sweep, `plab-ship`, `plab-wrap-session` and the Gate all run its check script. The implementation plan waits on the maintainer's review.
+None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. This skill is built first, because the write skill's sweep, `plab-ship`, `plab-wrap-session` and the Gate all run its check script. Phases 1 to 4 of the implementation plan are merged, and Phase 5 is next.
 
 ---
 
@@ -142,6 +143,11 @@ AC-12: Each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.
 
 AC-13: When a run applies or proposes a fix that corrects a false statement in a page outside `docs/internal/`, its report drafts one `CHANGELOG.md` line under Fixed. The run does not edit `CHANGELOG.md`. [S4] [model-inference]
 
+AC-14: `docs/skills/plab-docs-refresh/` holds `README.md` (a how-to), `reference.md` (a reference) and `examples.md` (a how-to with at least three real runs, at least one of which refused, found nothing or failed), as DS-01 D9 (how a skill's documentation is divided) settles. A Gate step runs `scripts/skill-docs-check.py`, which fails when a skill lacks one of the three pages, when the pages do not link to each other, when `reference.md` omits a flag from the skill's `argument-hint` or a script the skill ships, or when `examples.md` is short of those runs. Skills older than this rule are named in a list inside the script, which may only shrink: the script also fails when a listed skill already passes. [model-inference]
+  Given: a fixture skill whose `argument-hint` names `--all` and whose `reference.md` does not
+  When: the check runs
+  Then: it fails, naming the skill and the flag, and passes once the flag is documented
+
 ## Behavior / Examples
 
 ### Example 1: a refresh before a release (AC-1, AC-3, AC-6)
@@ -170,6 +176,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D6 and D7, written before the implementation plan as its template requires. **AC-8 old text:** "AC-8: A run without options covers documents changed since the latest version-shaped tag, plus documents that cite a file changed since that tag; `--all` covers every document the documentation map names. [model-inference]" Reason: D1 option D runs the mechanical checks on every mapped document and scopes only the judge. **AC-9 old text:** "AC-9: After a run and before a yes, `git status --porcelain` shows no change except the refresh's own report; after a yes, the accepted fixes are applied on one branch other than the default branch. [S5]" Reason: D2 option D applies script-found, repository-computed fixes without asking. **Requirement 7 old text:** "7. The refresh proposes and the maintainer disposes: nothing changes without a yes, and work lands on a branch through the merge check [S5]." **AC-11 added** for D3 option C's read-only callers, **AC-12** for DS-01 D7's byte budget, whose first value is this spec's own rule, and **AC-13** for DS-01 D6 option E's drafted changelog line. `ac-count` goes from 10 to 13 |
 | 2026-12-15 | claude (Opus 5.5) | revised | The size rule becomes a fixed limit that blocks, after the maintainer answered "enforce best practices... whatever that is" when asked what limit `AGENTS.md` should have. **AC-11 old text:** "`lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken, never on a finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]" **AC-12 old text:** "The check script reports each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, whose size in bytes exceeds the budget recorded for it in a committed configuration file. Each file's first budget is its size when the check lands, rounded up to the next 1,024 bytes, and raising a budget is a reviewed change to that file. [S5] [model-inference]" Reason: a first budget equal to the current size rounded up (35,840 bytes) would have approved a file Codex already cut at 32,768 bytes, and raising the budget with each addition limits nothing. The 32,768-byte cut is Codex's; 24,576 is this spec's own choice, made under that delegation. Blocking on size alone is an exception to D3 option C, whose step otherwise still reports without blocking. `AGENTS.md` was cut to 20,373 bytes in the same pull request, and source S6 is added |
 | 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
+| 2026-12-15 | claude (Opus 5.5) | revised | Committed, with no question open. **AC-14 added**, so `ac-count` goes from 13 to 14. Reason: the maintainer asked on 2026-12-15: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example. Also create a reference documentation about the types, structure, best practices, etc". The new reference is `references/documentation-guide.md`, with `references/documentation-templates.md` |
 
 ## Sources & Evidence
 

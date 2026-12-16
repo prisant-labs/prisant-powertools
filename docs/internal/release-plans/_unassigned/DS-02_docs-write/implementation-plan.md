@@ -8,7 +8,7 @@ updated: 2026-12-15
 linked-spec: spec.md
 linked-release: null
 ac-coverage: complete
-phase-count: 9
+phase-count: 11
 ---
 
 # Implementation plan: plab-docs-write
@@ -57,9 +57,11 @@ These are the places where this plan could not be certain, so the executor shoul
 | P4 | A run's input is resolved, the gap's evidence is re-checked, the page list is made and capped at five before any write, and discovery surfaces are proposed | AC-1, AC-2 (list, cap), AC-7 (candidates), AC-9 (default branch) | agent | Not started |
 | P5 | Links are added by script, and each page is committed alone behind the screen, never pushing, merging or tagging | AC-2 (scope), AC-7, AC-9 | agent | Not started |
 | P6 | The cold reader prompt, the report-only sweep and the drafted CHANGELOG lines exist and are tested | AC-8, AC-11, AC-12 | agent | Not started |
-| P7 | The skill, its references, its run record and checker, its eval case and its `AGENTS.md` section exist | AC-1 to AC-12 (wiring), AC-10 (CI) | agent | Not started |
+| P7 | The skill, its references, its three documentation pages, its run record and checker, its eval case and its `AGENTS.md` section exist | AC-1 to AC-12 (wiring), AC-10 (CI), AC-14 | agent | Not started |
 | P8 | The explanation page on the cold reader ships and the documentation standard links to it | AC-13 | agent | Not started |
 | P9 | A live run on a throwaway branch fills one real gap from a `plab-docs-plan` output | AC-1 to AC-9, AC-11, AC-12 (live) | agent | Not started |
+| P10 | A tutorial takes a newcomer through the three docs skills on a committed sample repository | AC-15 | agent | Not started |
+| P11 | The older skills have the three pages, and the documentation guide names an example of each type | AC-16 | agent | Not started |
 
 ---
 
@@ -276,7 +278,7 @@ These are the places where this plan could not be certain, so the executor shoul
 - [ ] The run record: `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` (the generated-artifacts folder, gitignored by `_output*/`, so the run does not need `_local/`; the skill asks before writing if `_output/` is not ignored, as `plab-docs-plan` does), with frontmatter `type: docs-write-run`, `date`, `branch`, `base`, `target` (the gap id and plan file, or the explicit triple), `pages` (an integer at most five), and sections in this order: `Target`, `Pages` (a table: path, kind, change, cell, commit or `held`), `Commands` (each page's blocks and their status), `Cold reader` (one line per page, `ran` or `not run: <reason>`, each gap marked `fixed: <path>` or `unfixed: <reason>`), `Screen` (each held page with its rule names), `Links` (each page's link, or `not needed: <reason>`), `Sweep` (the `outside` findings, and `inside` findings fixed), `CHANGELOG lines` (the drafted lines, with the sentence that `CHANGELOG.md` was not edited), `Not done`.
 - [ ] `record-check.py <record> [--manifest <json>]` and `--self-test`, rules each with a mutation of the committed sample record: R1 the filename and frontmatter; R2 sections present and in order; R3 `pages` equals the Pages table rows and is at most five; R4 every page row has a commit hash or `held`, and a `held` row names a rule that appears in the Screen section; R5 every Cold reader gap is `fixed:` or `unfixed:` with text, and every eligible page has a line; R6 every page has a Links entry; R7 no page outside `docs/internal/` with a change type lacks a CHANGELOG line, and the section says `CHANGELOG.md` was not edited; R8 the Sweep section lists each finding with file and line, or says `none`. Print `SELF-TEST OK: 8 rules, each canary fails when its rule is removed`.
 - [ ] `evals/docs-write-manual-no-fire/prompt.md`, modelled on `evals/ship-manual-no-fire/prompt.md`: frontmatter `tags: [trigger, manual-only, plab-docs-write]`, `max_turns: 6`, `timeout_seconds: 90`, `allowed_tools: [Read, Glob, Grep, Skill]`; the prompt text is the ordinary request `The README does not mention how to run the checks. Write the missing documentation page and add it to the docs index.` The grader `graders/skill-not-fired.md` is a copy of `evals/ship-manual-no-fire/graders/skill-not-fired.md` with `plab-ship` replaced by `plab-docs-write` in the `input_match`.
-- [ ] `docs/skills/plab-docs-write/README.md`: replace the stub body with a usage guide following the sections of `docs/skills/plab-ship/README.md` (Getting Started with a Quick Start and Common Invocations, When to Use, how to read the run record, Troubleshooting with each refusal and each held-page rule, what the skill does not prove). Run `page-check.py` over it in Phase 8, so write it to the rules. `docs/status-skills.md`: fill the Per-skill detail section's Property table (Invocation, Output, Sections of the record, Scripts, Setup required, References) and its paragraph.
+- [ ] Replace the stub in `docs/skills/plab-docs-write/README.md` and create `reference.md` and `examples.md` beside it, from the outlines in `references/documentation-templates.md`. `README.md` covers the quick start, when to use something else, how to read the run record, and troubleshooting with each refusal and each held-page rule. `reference.md` covers every input, file, script, exit code, agent and limit, including what the skill does not prove. `examples.md` holds at least three real runs, one of which refused. Run `scripts/skill-docs-check.py`, which must pass, and run `page-check.py` over all three in Phase 8, so write them to its rules. `references/page-rules.md` points to `references/documentation-guide.md` and the templates, and holds only the evidence convention and the escape rules. Update the skill's section in `docs/status-skills.md`.
 - [ ] `docs/status-skills.md` and `AGENTS.md`. In `docs/status-skills.md`, in the section "Why the manual-only skills are manual-only", add after the `plab-docs-plan` paragraph a paragraph beginning `` `plab-docs-write` ships gated from its first version, 1.0.0, under DS-02 (docs write). `` that says it writes and commits pages and runs the commands they show, that "write the docs" and "add a page" are ordinary requests a skill firing on them would hijack, and cites DS-01 D2 (manual-only, option A); keep the paragraphs DS-03 and DS-01 added in the order they landed. Then, in `AGENTS.md`, extend the shared `### Docs skills` section that DS-03 created (it begins with a two-sentence introduction, then a `#### plab-docs-refresh` entry) and DS-01 extended (a `#### plab-docs-plan` entry). Add, after the `#### plab-docs-plan` entry, a `#### plab-docs-write` entry in the same shape and at most 500 bytes: a level-four heading, three or four sentences saying what the skill does and naming its scripts and the shared `lib/` files it uses, and a last line `**Invocation:** manual only (\`disable-model-invocation: true\`). \`/plab-docs-write\`.` Do not add a `**Trigger:**` line, and do not duplicate a sentence the section's introduction already says for all three skills. The paragraph names the nine scripts (`screen-pages.py`, `page-check.py`, `run-commands.py`, `derive-write-facts.py`, `commit-pages.py`, `build-cold-reader-prompt.py`, `sweep.py`, `draft-changelog.py`, `record-check.py`), `lib/docs-map.py`, `lib/docs-check.py` and `lib/docs-kinds.py`. Read the section first and re-read DS-01's entry: if DS-01 landed with a different shape, follow the one in the file. If `### Docs skills` does not exist, stop: DS-03 has not landed.
 - [ ] Size limit. Do not change `.github/docs-budgets.json`, where DS-03 fixes the `AGENTS.md` limit at 24,576 bytes. Run `python3 lib/docs-check.py --repo .`, which must report no `budget-over` finding, and state `AGENTS.md`'s measured size and its limit in this phase's result note. If it is over, shorten this phase's text or move other detail to `docs/status-skills.md`.
 - [ ] `CHANGELOG.md`: extend the Phase 1 entry with one sentence that the skill also writes a run record and a checker for it. `HISTORY.md`: extend the 1.0.0 row to say what the skill does now.
@@ -334,6 +336,49 @@ These are the places where this plan could not be certain, so the executor shoul
 **Verification:** the record checker's output, quoted: `python3 skills/plab-docs-write/scripts/record-check.py _output/plab-docs-write/<record>.md` prints `CLEAN: self-test passed and the record satisfies every rule` and exits 0, and `python3 skills/plab-docs-write/scripts/commit-pages.py verify --repo E:/tmp/pt-ds-live --manifest <manifest> --base <branch point>` prints `CLEAN: <n> changed file(s), all in the page list or its links.` and exits 0.
 
 **Result.** Not yet run. Quote the refusal on the default branch, the two negative cases, the page list as printed before writing, the held-page line naming the `email` rule, the cold reader's unanswered questions and their dispositions, the sweep's `outside` findings, the drafted CHANGELOG line, and the cold reader's measured cost.
+
+---
+
+## Phase 10: A tutorial for the three docs skills
+
+**Goal:** `docs/tutorials/document-a-repository.md` takes someone who has never used the docs skills from a small undocumented repository to a documented one, in one path with no choices, and every step works as written.
+
+**Files:**
+- Create `docs/tutorials/document-a-repository.md` and the sample repository's files under `docs/tutorials/sample-repository/`
+- Modify `README.md`, `.claude/plab-ship.local.md`, `lib/docs-map.py` if the default map does not place `docs/tutorials/` in the human layer, and `CHANGELOG.md`
+
+**Fulfills:** AC-15
+
+**Steps:**
+- [ ] Build the sample: one small script, a README with one false statement, and no reference page, so that the plan has a gap to find, the write skill has a page to write and the refresh has a claim to correct. List it under `not-docs` in this repository's map, because its faults are deliberate.
+- [ ] Copy the sample to a throwaway folder, make it a git repository, and run the three skills in it. Write the tutorial from that run, from the outline in `references/documentation-templates.md`, with its real output.
+- [ ] Run `page-check.py` on the page, which must report one kind, `tutorial`. Give it to a Sonnet cold reader who follows it in a fresh copy of the sample. Fix every step that did not behave as written, and run the reader once more.
+- [ ] Link the tutorial from `README.md` and from the three skills' `README.md` pages.
+
+**Verification:** the page checker's output and the cold reader's second report, both quoted.
+
+**Result.** Not yet run.
+
+---
+
+## Phase 11: The older skills have the three pages
+
+**Goal:** `OLDER` in `scripts/skill-docs-check.py` is empty, and `references/documentation-guide.md` names this repository's example of each type.
+
+**Files:**
+- Modify or create `README.md`, `reference.md` and `examples.md` in each older skill's folder under `docs/skills/`
+- Modify `scripts/skill-docs-check.py`, `references/documentation-guide.md`, `lib/test-docs-kinds.py`, `CHANGELOG.md`
+
+**Fulfills:** AC-16
+
+**Steps:**
+- [ ] Convert the older skills with `/plab-docs-write`, most used first, in pull requests of at most three skills each. Move content to the page whose kind it is. Do not drop a statement without a reason in the pull request. Remove each converted skill from `OLDER` in the same pull request.
+- [ ] Take each worked example from a real run. Where a run would publish, merge or spend heavily, use the skill's committed sample in `skills/<name>/examples/`, and say so on the page.
+- [ ] Add the table of examples to the guide, one page for each of the eight types. In `lib/test-docs-kinds.py`, add a test that each named page exists and that `lib/docs-kinds.py` gives it the type it is listed under. Quote the test failing on a wrong row.
+
+**Verification:** `python3 scripts/skill-docs-check.py` reports every skill clean with no skill skipped, and `python3 lib/test-docs-kinds.py` passes.
+
+**Result.** Not yet run.
 
 ---
 

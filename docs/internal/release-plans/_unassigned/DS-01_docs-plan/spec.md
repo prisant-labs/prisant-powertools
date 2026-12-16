@@ -2,14 +2,14 @@
 id: DS-01
 title: "Docs plan: a read-only map of a repository's documentation gaps against the twelve-cell standard and the Diátaxis kinds"
 type: spec
-status: draft
+status: committed
 created: 2026-11-24
 updated: 2026-12-15
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 11
+ac-count: 12
 source-count: 8
 requires-human-review: true
 target-release: null
@@ -20,11 +20,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-15 by claude (Opus 5.5), D3 (page kinds), D4 (gap ranking) and D8 (planning files are not documentation) decided at option A
+**Status:** committed. Nothing is built yet; it is built after `plab-docs-refresh`
+**Last updated:** 2026-12-15 by claude (Opus 5.5), committed, with D9 (how a skill's documentation is divided) and AC-12 added
 **Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
-**Open questions:** 0. D1 to D8 are decided
-**Revisions:** 8
+**Open questions:** 0. D1 to D8 are decided, and D9 is provisional
+**Revisions:** 9
 
 ### Acceptance Criteria Fulfillment
 
@@ -39,10 +39,11 @@ priority: P2
 - [ ] AC-9: A checker validates the plan file, proves every rule can fail against a committed sample, and CI runs it
 - [ ] AC-10: A run on this repository at commit 457646d reports the architecture overview and the documentation map as gaps, and the release-history need as met by `CHANGELOG.md`
 - [ ] AC-11: An agent cold reader given only `AGENTS.md` answers committed routing questions, and each wrong answer becomes a gap
+- [ ] AC-12: The skill ships a guide, a reference page and worked examples, and takes its page-kind definitions from the shared documentation guide
 
 ### Currently In Progress
 
-None. Every decision is made, D3 and D4 provisionally. The skill is `plab-docs-plan`, one of three docs skills, and is built after `plab-docs-refresh` (DS-03), whose scripts it uses. The implementation plan waits on the maintainer's review.
+None. Every decision is made, D9 provisionally. The skill is `plab-docs-plan`, one of three docs skills, and is built after `plab-docs-refresh` (DS-03), whose scripts it uses.
 
 ---
 
@@ -139,6 +140,11 @@ AC-11: The plan sends only `AGENTS.md` to a Haiku agent, with the routing questi
   When: the plan runs its agent cold reader
   Then: the question "which skill writes a feature specification" produces a gap, and the unmodified fixture produces none for it
 
+AC-12: `docs/skills/plab-docs-plan/` holds `README.md`, `reference.md` and `examples.md`, and passes `scripts/skill-docs-check.py` (DS-03 AC-14, three documentation pages per skill). The skill's own files do not define the page kinds a second time: they point to `references/documentation-guide.md`, and a test fails when that guide's eight type headings and the kinds in `lib/docs-kinds-signals.json` differ. [model-inference]
+  Given: a copy of the guide with one type heading removed
+  When: the test runs
+  Then: it fails, naming the missing kind
+
 ## Behavior / Examples
 
 ### Example 1: the first run on this repository (AC-5, AC-10)
@@ -168,6 +174,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | 2026-12-14 | claude (Opus 5.5) | corrected | D1's reopen note no longer says two facts changed; they were true when the recommendation was written and had not been checked. It also records that Codex keeps a manual-only skill's description out of context. D6 option E is made exact (which changes earn a line, under which heading, and who edits the file), and the revised recommendation cites Release Please's default of hiding `docs` commits. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by the decisions of 2026-12-12 and 2026-12-14, written before the implementation plan as its template requires. **AC-10 old text:** "AC-10: A first run on this repository lists, among its gaps, an architecture overview, a releases folder and the documentation map file, the three documents the maintainer's to-do list records as missing. [S2]" Reason: D5 option C replaces the releases folder with the reader need it stood for, and the run is pinned to commit 457646d because the documents it expects to be missing may be written before the skill is built. **AC-11 added** for D7 option B, the agent cold reader. D7's byte budget is DS-03 AC-12, because the refresh check script owns it. `ac-count` goes from 10 to 11 |
 | 2026-12-15 | claude (Opus 5.5) | added | D8 (whether planning files are documentation), raised while the maintainer answered D3, and the Non-Goals line that records its answer. DS-02 and DS-03 gain the same line. No criterion changed, because AC-1 already covers only the files the documentation map matches |
+| 2026-12-15 | claude (Opus 5.5) | revised | Committed, with no question open. **D9 and AC-12 added**, so `ac-count` goes from 11 to 12. Reason: the maintainer asked on 2026-12-15: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example. Also create a reference documentation about the types, structure, best practices, etc". The new reference is `references/documentation-guide.md`, with `references/documentation-templates.md` |
 
 ## Sources & Evidence
 
@@ -198,6 +205,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | D6 | Whether documentation changes get their own changelog | Option E | Decided | 2026-12-14 |
 | D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
 | D8 | Whether planning files are documentation | Option A | Decided | 2026-12-15 |
+| D9 | How a skill's documentation is divided | Option A | Provisional | 2026-12-15 |
 
 ### D1: How the three docs modes are packaged (Decided)
 
@@ -416,3 +424,29 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Reasoning:** In the maintainer's words: "Yes, skip them", after "my initial intend for the docs skills was about the user, technical, and agent document at the \"public repo\" level of sort."
 > * **Follow-up:** `.claude/plab-ship.local.md` carries the rule for this repository. DS-03 Phase 1 adds the same two globs to the built-in map in `lib/docs-map.py`, so that a repository with no map file follows it too.
 > * **Decided by / date:** jprisant / 2026-12-15
+
+### D9: How a skill's documentation is divided (Provisional)
+
+**Summary.** Each skill has one usage guide that mixes directions, look-up tables and reasons, which the one-job rule counts as several kinds on one page.
+
+**Context.** A hand run of the planned page-kind rules on 2026-12-15 flagged 9 of the 15 guides in `docs/skills/` as mixing kinds, and counted up to three kinds on one page. The fifteen guides also share no common layout. DS-02's page checker will fail a mixed page, so a new skill's guide written in the present shape would fail the checker it ships with. Diátaxis gives no rule for an overview page. It does advise improving pages in small steps over restructuring everything at once.
+
+**Desired outcome.** A reader finds how to run a skill, every detail of it, and a real run of it, each in a predictable place, and the pages pass the checks this effort builds.
+
+**Options / approaches.**
+
+* **Option A:** three linked pages per skill: `README.md` (how-to), `reference.md` (reference) and `examples.md` (worked examples, a how-to), plus an explanation page only where there is a real question to answer. New skills start this way, and the fifteen older ones are converted one at a time.
+* **Option B:** keep one guide per skill, and exempt it from the one-job rule as a ninth kind, "overview".
+* **Option C:** keep one guide per skill, and loosen the thresholds until the guides pass.
+
+**Recommendation.** Option A. It keeps the eight kinds of D3 and gives each reader one place to look. Option B exempts the pages people read most. Option C makes the rule mean nothing. Confidence high on the division, and medium on the cost of converting the older guides, because each needs real runs to show.
+
+---
+
+> **Maintainer decision:** Provisional 2026-12-15
+>
+> * **Status:** Provisional
+> * **Choice:** Option A
+> * **Reasoning:** In the maintainer's words: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example." The maintainer named the three parts. Making each one a page is the agent's reading, so the decision stays provisional until the maintainer has seen the first set.
+> * **Follow-up:** DS-03 AC-14 builds the check and the first set of pages. DS-01 AC-12 and DS-02 AC-14 apply it to the other two docs skills, and DS-02 AC-16 converts the older skills.
+> * **Decided by / date:** claude (Opus 5.5), from the maintainer's request / 2026-12-15
