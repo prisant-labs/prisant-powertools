@@ -84,6 +84,13 @@ def c1(p, ctx):
     for info, _, body, first, _ in lib.fences(p.text.splitlines()):
         if info in lib.MIXED_INFOS or (not info and body and lib.LOOKS_RUN.match(body[0])):
             yield first + 1, "a command belongs in a `bash` block of its own, so that it can be run. Its output goes in a `text` block"
+    lines, shown = p.text.splitlines(), set()
+    for _, _, _, first, last in lib.fences(lines):
+        shown.update(range(first, last + 1))
+    for n, line in enumerate(lines):
+        m = re.match(r"\s*(?:>\s*)+(?:```+|~~~+)\s*([\w-]+)", line)
+        if m and n not in shown and m.group(1).lower() in lib.COMMAND_INFOS | lib.MIXED_INFOS:
+            yield n + 1, "a command inside a quote cannot be run. Take the block out of the quote"
     for b in p.blocks:
         name = b.command.strip().splitlines()[0] if b.command.strip() else "(empty)"
         if b.status is None:
@@ -110,14 +117,16 @@ def c3(p, ctx):
     if ctx["record"] is None:
         return
     recorded = [r for r in ctx["record"] if r["page"] == p.path]
-    for b in p.blocks:
-        if b.status != "ran":
+    for n, b in enumerate(p.blocks):  # by position, because one command can be on a page twice with different results
+        if b.status is None:
             continue
-        same = next((r for r in recorded if r["command"] == b.command and r["status"] == "ran"), None)
-        if not same:
-            yield b.line, "the page says that `%s` ran, and no run of it is recorded" % b.command.strip().splitlines()[0]
-        elif same["output"].strip() != b.output.strip() or not b.note.startswith("exit %d," % same["exit"]):
-            yield b.line, "the page does not show what `%s` printed" % b.command.strip().splitlines()[0]
+        name, same = (b.command.strip().splitlines() or ["(empty)"])[0], recorded[n] if n < len(recorded) else None
+        if not same or same["command"] != b.command:
+            yield b.line, "no run of `%s` is recorded at this place on the page. Run run-commands.py again" % name
+        elif same["status"] != b.status:
+            yield b.line, "the page says that `%s` was %s, and the record says %s" % (name, b.status, same["status"])
+        elif b.status == "ran" and (same["output"].strip() != b.output.strip() or not b.note.startswith("exit %d," % same["exit"])):
+            yield b.line, "the page does not show what `%s` printed" % name
 
 
 def n1(p, ctx):
@@ -135,6 +144,8 @@ def n2(p, ctx):
                 continue
             known = lib.read(script)
             for flag in re.findall(r"(?<![\w-])--[a-z][a-z0-9-]*", m.group(2)):
+                if flag == "--help" and "argparse" in known:
+                    continue
                 if not re.search(re.escape(flag) + r"(?![\w-])", known):
                     yield b.line, "`%s` does not define `%s`" % (m.group(1), flag)
 
@@ -230,14 +241,16 @@ def main(argv=None):
             return 0
         entries, base, record = [{"path": Path(p).as_posix(), "kind": args.kind} for p in args.pages], args.base, None
         if args.run:
-            entries, base = lib.read_json(Path(args.run) / "pages.json", "page list"), lib.read_json(Path(args.run) / "run.json", "run")["base"]
+            entries, base = lib.load_pages(args.run), lib.load_run(args.repo, args.run)["base"]
             args.record = Path(args.run) / "commands.json"
         if not entries:
             raise lib.Broken("give at least one page, --run or --self-test")
+        if base:
+            lib.known_commit(args.repo, base)
         if args.record:
-            record = lib.read_json(args.record, "record of commands")
+            record = lib.load_record(args.record)
         found = check(args.repo, entries, base, record)
-    except (lib.Broken, lib.kinds.Broken, OSError, UnicodeDecodeError, KeyError, ValueError) as exc:
+    except (lib.Broken, lib.kinds.Broken, OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
         print("BROKEN: %s%s" % ("" if isinstance(exc, (lib.Broken, lib.kinds.Broken)) else type(exc).__name__ + ": ", exc))
         return 2
     for f in found:

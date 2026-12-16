@@ -39,7 +39,8 @@ git records that the path was tracked once. Two things are not claims about this
 repository, and are not reported unless git has seen them here: a bare file name
 such as `package.json`, and a folder in a skill's page that is neither `skills/`
 nor one of that skill's own folders, because a skill's page describes the
-project the skill runs in.
+project the skill runs in. A bare file name that git has seen is unverified,
+unless git records that the file of that name in the top folder was renamed.
 
 Names, flags and paths are read from backtick spans and link targets only, never
 from bare prose. Counts are read from prose, in the fixed shapes of COUNT_SHAPES.
@@ -487,7 +488,7 @@ def rule_path_missing(repo, lines):
             unsure = None
             if line.unfinished:
                 unsure = "this document declares itself unfinished"
-            elif not link and "/" not in path:
+            elif not link and "/" not in path and (skill or not repo.renamed_to(path) or sum(p.rsplit("/", 1)[-1] == path for p in repo.past) > 1):
                 unsure = "a file of that name was tracked once, and the text gives no folder"
             elif not link and skill and first != "skills" and full != own:
                 unsure = "a skill's page may mean another project"
@@ -767,6 +768,11 @@ def analyse(root, budgets=None, everything=False, only=None):
         for lines in [*parsed.values(), *(extra.values() if name == "budget-over" else ())]:
             found.extend(rule(repo, lines))
     join_swaps(found)
+    once = {}
+    for f in found:  # a line that names one thing twice has one finding, and its fix already corrects both
+        if f["id"] not in once or (f["status"] == "false" and once[f["id"]]["status"] != "false"):
+            once[f["id"]] = f
+    found = list(once.values())
     for doc in absent:
         found.append(finding("budget-over", "unverified", Line(doc, 0, doc, "prose", "present", False), doc,
                              "the budgets file sets a limit for `%s`, which does not exist" % doc, None, "Correct the budgets file."))

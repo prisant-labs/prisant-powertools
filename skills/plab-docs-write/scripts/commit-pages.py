@@ -47,7 +47,8 @@ import pagelib as lib  # noqa: E402
 
 MAIL = re.compile(r"(?<![\w.%+-])[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 SAFE_MAIL = re.compile(r"(?:^|\.)example\.(?:com|org|net|edu)$|\.(?:test|example|invalid|localhost)$", re.I)
-HOME = re.compile(r"(?:[A-Za-z]:[\\/]+|/[a-z]/|/)(?:Users|home)[\\/]+([^\\/\s`\"')\]|,;]+)", re.I)
+IMAGE = re.compile(r"\.(?:png|jpe?g|gif|svg|webp|ico|css|js)$", re.I)  # `logo@2x.png` is a file
+HOME = re.compile(r"(?:[A-Za-z]:[\\/]+[Uu]sers|(?<![\w.:-])(?:(?:/mnt)?/[a-z]/Users|/Users|/home))[\\/]+([^\\/\s`\"')\]|,;]+)")  # not the `/users/1` of a web address
 NOBODY = {"user", "username", "you", "name", "yourname", "me", "runner", "example", "public", "default", "all"}
 
 
@@ -56,7 +57,7 @@ def local_path(line):
 
 
 def email(line):
-    return any(not SAFE_MAIL.search(m.group(1)) and not re.fullmatch(r"git@(?:github|gitlab)\.com", m.group(0)) for m in MAIL.finditer(line))
+    return any(not SAFE_MAIL.search(m.group(1)) and not IMAGE.search(m.group(1)) and not (m.group(0).startswith("git@") and line[m.end():m.end() + 1] == ":") for m in MAIL.finditer(line))
 
 
 def home_path(line):
@@ -81,8 +82,8 @@ def candidate(repo, texts):
         lib.git(repo, "read-tree", "HEAD", env=env)
         for n, (path, text) in enumerate(texts.items()):
             blob = Path(folder) / str(n)
-            blob.write_text(text, encoding="utf-8", newline="\n")
-            sha = lib.git(repo, "hash-object", "-w", "--no-filters", str(blob), env=env).strip()
+            blob.write_bytes(lib.styled(Path(repo) / path, text))
+            sha = lib.git(repo, "hash-object", "-w", "--path=%s" % path, str(blob), env=env).strip()
             lib.git(repo, "update-index", "--add", "--cacheinfo", "100644,%s,%s" % (sha, path), env=env)
         tree = lib.git(repo, "write-tree", env=env).strip()
         return lib.git(repo, "commit-tree", tree, "-p", "HEAD", "-m", "screen", env=env).strip()
@@ -97,12 +98,14 @@ def screen(repo, texts, off=()):
             found += ["credential: %s" % f.split(": ", 1)[1] for f in ship.screen(str(repo), "HEAD..%s" % sha) if not f.startswith("tracked-local")]
         except ship.Broken as exc:
             raise lib.Broken(str(exc))
-    path, number = None, 0
-    for line in lib.git(repo, "-c", "core.quotepath=false", "diff", "--unified=0", "--no-color", "HEAD", sha, "--", *texts).splitlines():
-        if line.startswith("+++ "):
-            path = line[6:]
+    path, number, header = None, 0, True
+    for line in lib.git(repo, "-c", "core.quotepath=false", "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", "diff", "--unified=0", "--no-color", "--ignore-cr-at-eol", "HEAD", sha, "--", *texts).split("\n"):
+        if line.startswith("diff --git "):
+            header = True
+        elif header and line.startswith("+++ "):  # in the text of a page, such a line is an added `++ `
+            path = line[6:].rstrip("\t\r")
         elif line.startswith("@@"):
-            number = int(re.search(r"\+(\d+)", line).group(1)) - 1
+            header, number = False, int(re.search(r"\+(\d+)", line).group(1)) - 1
         elif line.startswith("+"):
             number += 1
             found += ["%s: %s:%d" % (name, path, number) for name, rule in RULES.items() if name not in off and rule(line[1:])]
@@ -112,7 +115,7 @@ def screen(repo, texts, off=()):
 def scope(path):
     parts = path.split("/")
     stem = parts[-1][:-3]
-    return re.sub(r"[^a-z0-9]+", "-", (parts[-2] if len(parts) > 1 and stem.lower() in ("readme", "index", "reference", "examples") else stem).lower()).strip("-")
+    return re.sub(r"[\W_]+", "-", (parts[-2] if len(parts) > 1 and stem.lower() in ("readme", "index", "reference", "examples") else stem).lower()).strip("-")
 
 
 def linked(text, link):
@@ -125,7 +128,8 @@ def linked(text, link):
     return "\n".join(lines[:at[0] + 1] + [link["line"]] + lines[at[0] + 1:])
 
 
-def commit(repo, pages, trailer):
+def commit(repo, pages, trailer, out):
+    """Commit each page that passes, and add its result to `out` at once, so that a later failure loses none."""
     texts = {p["path"]: lib.read(Path(repo) / p["path"]) for p in pages}
     with_link = {p["path"]: {p["path"]: texts[p["path"]], **({p["link"]["file"]: linked(lib.read(Path(repo) / p["link"]["file"]), p["link"])} if p.get("link") else {})} for p in pages}
     held = {path: why for path, t in with_link.items() for why in [screen(repo, t)] if why}
@@ -135,22 +139,27 @@ def commit(repo, pages, trailer):
         if not more:
             break
         held.update({p: [why] for p, why in more.items()})
-    out = []
     for p in pages:
         if p["path"] in held:
             out.append({"path": p["path"], "state": "held", "why": held[p["path"]]})
             continue
-        paths = [p["path"]]
+        paths, undo = [p["path"]], None
         if p.get("link"):
             where = Path(repo) / p["link"]["file"]  # read again, because an earlier page may have added its own link
-            where.write_text(linked(lib.read(where), p["link"]), encoding="utf-8", newline="\n")
+            undo = where.read_bytes()
+            where.write_bytes(lib.styled(where, linked(lib.read(where), p["link"])))
             paths.append(p["link"]["file"])
-        lib.git(repo, "add", "--", *paths)
         message = "docs(%s): %s" % (scope(p["path"]), p["summary"].strip().rstrip(".")) + ("\n\n%s" % trailer if trailer else "")
-        if lib.git(repo, "diff", "--cached", "--name-only", "--", *paths).strip():
-            lib.git(repo, "commit", "-q", "-m", message, "--", *paths)
+        try:
+            lib.git(repo, "add", "--", *paths)
+            if lib.git(repo, "diff", "--cached", "--name-only", "--", *paths).strip():
+                lib.git(repo, "commit", "-q", "-m", message, "--", *paths)
+        except lib.Broken:  # a hook refused, for example
+            lib.git(repo, "reset", "-q", "--", *paths, ok=(0, 1))
+            if undo is not None:
+                where.write_bytes(undo)
+            raise
         out.append({"path": p["path"], "state": "committed", "commit": lib.git(repo, "log", "-1", "--format=%H", "--", p["path"]).strip()})
-    return out
 
 
 # ---------------------------------------------------------------- the self-test
@@ -200,20 +209,23 @@ def main(argv=None):
         if not args.run:
             raise lib.Broken("give --run or --self-test")
         folder = Path(args.run)
-        pages, run = lib.read_json(folder / "pages.json", "page list"), lib.read_json(folder / "run.json", "run")
+        pages, run = lib.load_pages(folder), lib.load_run(args.repo, folder)
         branch, default = lib.branch_state(args.repo)
-        if not branch or branch == default or branch != run["branch"]:
+        if not branch or not default or branch == default or branch != run["branch"]:
             print("REFUSED: the run started on `%s`, and `%s` is checked out. Nothing was committed." % (run["branch"], branch or "no branch"))
             return 1
         checker = module(lib.HERE / "page-check.py")
         checker.self_test()
-        found = checker.check(args.repo, pages, run["base"], lib.read_json(folder / "commands.json", "record of commands"))
+        found = checker.check(args.repo, pages, run["base"], lib.load_record(folder / "commands.json"))
         if found:
             print("\n".join(found) + "\nFINDINGS: %d. Nothing was committed." % len(found))
             return 1
-        done = commit(args.repo, pages, args.trailer)
-        lib.save(folder / "commits.json", done)
-    except (lib.Broken, lib.kinds.Broken, OSError, UnicodeDecodeError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        done = []
+        try:
+            commit(args.repo, pages, args.trailer, done)
+        finally:
+            lib.save(folder / "commits.json", done)
+    except (lib.Broken, lib.kinds.Broken, OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired) as exc:
         print("BROKEN: %s%s" % ("" if type(exc).__name__ == "Broken" else type(exc).__name__ + ": ", exc))
         return 2
     for c in done:

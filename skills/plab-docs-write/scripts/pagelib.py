@@ -35,11 +35,12 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-COMMAND_INFOS = {"bash", "sh", "shell", "zsh", "powershell", "pwsh", "cmd"}
-MIXED_INFOS = {"console", "shell-session", "terminal"}  # a command and its output in one block, which nothing can run
+COMMAND_INFOS = {"bash", "sh", "shell", "zsh", "powershell", "pwsh", "ps1", "cmd", "bat", "batch"}
+MIXED_INFOS = {"console", "shell-session", "shellsession", "sh-session", "bash-session", "terminal", "fish"}  # a command and its output in one block, or a shell that is not run here
 LOOKS_RUN = re.compile(r"(?:\$ |(?:python3?|node|npm|npx|git|gh|bash|pip|claude|codex) )")
 GIT_ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
 NO_OUTPUT = "no output"
@@ -48,19 +49,22 @@ LAYERS, DEPTHS = ("human", "technical", "agentic"), ("discover", "use", "underst
 CELLS = ["%s/%s" % (layer, depth) for layer in LAYERS for depth in DEPTHS]
 MAX_PAGES = 5
 
-# What must never run, even in a throwaway copy: each changes something outside it, costs money, or cannot be undone.
+# What must never run, even in a throwaway copy: each changes something outside it, costs money, or cannot be undone. No list of patterns is
+# complete, so run-commands.py also gives each command an empty home folder, no remote, no saved sign-in and no caller's variables.
 NEVER_RUN = [
     ("it publishes to a remote", r"\bgit\b[^\n|;&]*\bpush\b|\b(?:npm|yarn|pnpm|cargo|poetry)\s+publish\b|\btwine\s+upload\b|\bdocker\s+push\b"),
     ("it merges or rewrites branches", r"\bgit\b[^\n|;&]*\b(?:merge|rebase)\b|\bgit\s+reset\s+--hard\b|\bgit\s+clean\b"),
     ("it creates a tag", r"\bgit\b[^\n|;&]*\btag\s+(?!-l\b|--list\b)\S"),
-    ("it changes something on GitHub", r"\bgh\s+(?:pr|issue|release|repo|api|workflow|secret|run)\b(?!\s+(?:view|list|status|checks|diff)\b)"),
-    ("it installs software", r"\b(?:pip3?|pipx|conda|npm|yarn|pnpm|brew|apt(?:-get)?|winget|choco|scoop|cargo|uv)\s+(?:\S+\s+)*?(?:install|add|i|upgrade|update)\b"),
-    ("it starts a model session, which costs money", r"(?:^|[|;&]\s*|\n\s*)(?:claude|codex)\b(?!\s+--(?:version|help)\b)"),
-    ("it needs administrator rights", r"\bsudo\b|\brunas\b"),
+    ("it changes something on GitHub", r"\bgh(?:\s+-{1,2}\S+(?:\s+[^\s-]\S*)?)*\s+(?:pr|issue|release|repo|api|workflow|secret|run)\b(?!\s+(?:view|list|status|checks|diff)\b)"),
+    ("it installs software", r"\b(?:pip3?|pipx|conda|npm|yarn|pnpm|brew|apt(?:-get)?|winget|choco|scoop|cargo|uv)\s+(?:\S+\s+)*?(?:install|add|i|ci|upgrade|update)\b|\bnpx\s+(?:-y|--yes)\b|\buvx\b|\bpipx\s+run\b"),
+    ("it reads or changes this computer's settings", r"\bgit\b[^\n|;&]*\bconfig\b[^\n|;&]*--(?:global|system)\b|\b(?:npm|yarn|pnpm|pip3?)\s+config\s+set\b|\b(?:setx|schtasks|crontab)\b|\breg\s+(?:add|delete|import)\b"),
+    ("it starts a model session, which costs money", r"(?:^|[|;&(`]\s*|\n\s*|\b(?:env|time|xargs|exec|nohup|command)\s+(?:\w+=\S*\s+)*|\s-c\s*)[\"']?(?:claude|codex)(?![\w./\\-])(?!\s+--(?:version|help)\b)"),
+    ("it needs administrator rights", r"\b(?:sudo|doas|runas)\b"),
     ("it runs a downloaded script", r"\b(?:curl|wget|iwr|irm)\b[^\n]*\|\s*(?:ba|z)?sh\b|\biex\b"),
 ]
-PLACEHOLDER = re.compile(r"<[A-Za-z][^<>\n]*>|\[[a-z][a-z -]*\]")
-OUTSIDE = re.compile(r"(?:^|[\s=\"'(])(?:[A-Za-z]:[\\/]|/(?!dev/null\b)[A-Za-z0-9_.-]+|~[\\/]|\.\.[\\/])", re.M)
+PLACEHOLDER = re.compile(r"(?<!<)<[A-Za-z](?:[^<>\n]*[^<>\s])?>|(?:^|\s)\[[a-z]{3,}(?:[ -][a-z]+)*\]", re.M)
+OUTSIDE = re.compile(r"(?:^|[\s=\"'(>|;&,`])(?:[A-Za-z]:[\\/]|/(?!dev/null\b)(?:[\w.*-]|(?=[\s;|&)]|$))|~(?=[\\/\s;|&)]|$)|\.\.(?=[\\/\s;|&)\"']|$))"
+                     r"|\$\{?(?:HOME|USERPROFILE|APPDATA|LOCALAPPDATA)\b|\$env:(?:HOME\w*|USERPROFILE|\w*APPDATA)\b|%(?:HOME\w*|USERPROFILE|\w*APPDATA)%", re.M | re.I)
 
 
 class Broken(Exception):
@@ -102,6 +106,48 @@ def read_json(path, what):
         raise Broken("cannot read the %s in %s: %s" % (what, path, exc))
 
 
+def styled(path, text):
+    """`text` as bytes, with the line endings that the file at `path` has now, and its missing last line break."""
+    old = Path(path).read_bytes() if Path(path).is_file() else b""
+    if old and not old.endswith(b"\n"):
+        text = text.rstrip("\n")
+    return (text.replace("\n", "\r\n") if old.count(b"\r\n") * 2 > old.count(b"\n") else text).encode("utf-8")
+
+
+def texts(value, *names):
+    return isinstance(value, dict) and all(isinstance(value.get(n), str) and value[n].strip() for n in names)
+
+
+def known_commit(repo, ref):
+    if not git(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % ref, ok=(0, 1, 128)).strip():
+        raise Broken("the repository has no commit `%s` to compare with" % ref)
+    return ref
+
+
+def load_run(repo, folder):
+    run = read_json(Path(folder) / "run.json", "run")
+    if not texts(run, "base", "branch") or not isinstance(run.get("target"), dict):
+        raise Broken("run.json is not what the `start` step wrote")
+    known_commit(repo, run["base"])
+    return run
+
+
+def load_pages(folder):
+    """The page list, after the `pages` step has checked it."""
+    pages = read_json(Path(folder) / "pages.json", "page list")
+    if not isinstance(pages, list) or not pages or not all(texts(p, "path", "kind", "summary", "change") for p in pages):
+        raise Broken("pages.json is not a list that the `pages` step has checked")
+    return pages
+
+
+def load_record(path):
+    rows = read_json(path, "record of commands")
+    if not isinstance(rows, list) or not all(texts(r, "page", "status") and isinstance(r.get("command"), str) and
+                                             (isinstance(r.get("exit"), int) and isinstance(r.get("output"), str) if r["status"] == "ran" else texts(r, "reason")) for r in rows):
+        raise Broken("%s is not a record that run-commands.py wrote" % path)
+    return rows
+
+
 def save(path, value):
     Path(path).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
@@ -119,13 +165,15 @@ def docs_check(repo, files=None, baseline=None):
 
 
 def branch_state(repo):
-    """(branch, default branch). Either is an empty string when git does not know it."""
+    """(branch, default branch). Either is an empty string when git does not know it. The only branch there is counts as the default."""
     branch = git(repo, "branch", "--show-current").strip()
     head = git(repo, "symbolic-ref", "-q", "refs/remotes/origin/HEAD", ok=(0, 1)).strip()
     default = head.rsplit("/", 1)[-1] if head else ""
     if not default:
         names = git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads").split()
-        default = next((n for n in ("main", "master") if n in names), "")
+        theirs = git(repo, "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes/origin").split()
+        named = git(repo, "config", "--get", "init.defaultBranch", ok=(0, 1)).strip()
+        default = next((n for n in ("main", "master") if n in names + theirs), "") or (named if named in names else "") or (branch if len(names) < 2 else "")
     return branch, default
 
 
@@ -159,10 +207,11 @@ def links(page, text):
             fence = not fence
         if fence:
             continue
-        for target in re.findall(r"\]\(<?([^)>\s]+)>?(?:\s+\"[^\"]*\")?\)", line):
+        for pointed, plain in re.findall(r"\]\((?:<([^>]+)>|([^)\s]+))(?:\s+\"[^\"]*\")?\)", line):
+            target = pointed or plain
             if re.match(r"[a-z][a-z0-9+.-]*:", target):
                 continue
-            path, _, anchor = target.partition("#")
+            path, _, anchor = unquote(target).partition("#")
             full = os.path.normpath(os.path.join(folder, path)).replace("\\", "/") if path else page
             out.append((n, full, anchor))
     return out
@@ -239,11 +288,12 @@ def command_blocks(text):
 
 def refusal(block):
     """Why a command must not be run, or an empty string."""
+    command = re.sub(r"[\\`^]\r?\n[ \t]*", " ", block.command)  # one command written over several lines
     for reason, pattern in NEVER_RUN:
-        if re.search(pattern, block.command):
+        if re.search(pattern, command):
             return reason
-    if PLACEHOLDER.search(block.command):
+    if PLACEHOLDER.search(command):
         return "it holds a placeholder that the reader replaces"
-    if OUTSIDE.search(block.command):
+    if OUTSIDE.search(command):
         return "it names a path outside the repository"
     return ""

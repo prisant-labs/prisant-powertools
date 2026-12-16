@@ -76,7 +76,7 @@ python <skill>/scripts/page-check.py --repo <repo> --run <run>
 python <skill>/scripts/write-run.py sweep --repo <repo> --run <run>
 ```
 
-The first runs the commands in a throwaway copy and puts the real output on the page. When a command fails, find out whether the page or the program is wrong. Fix the page, or tell the maintainer about the program. Never weaken the expected phrase to make it pass.
+The first runs the commands in a throwaway copy, with an empty home folder and none of the maintainer's settings or variables, and puts the real output on the page. A command that needs one of those cannot be run: say so on the page. When a command fails, find out whether the page or the program is wrong. Fix the page, or tell the maintainer about the program. Never weaken the expected phrase to make it pass.
 
 The second checks each page with nine rules. The third looks for what the new pages made untrue elsewhere: fix each `FIX NOW`, and leave each `REPORT` for the record. Repeat until all three exit 0.
 

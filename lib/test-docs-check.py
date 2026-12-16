@@ -177,6 +177,27 @@ def main():
         check("three wrong counts on one line share one corrected line", {found[s]["fix"]["new"] for s in ("9", "eight", "seven")} == {want},
               [found[s]["fix"] for s in found if found[s]["fix"]])
 
+        # A file name without a folder.
+        for name, text in {"words.txt": "one two three four five six seven eight\n", "gone.txt": "nine ten eleven twelve thirteen\n", "data/list.txt": "red green blue yellow orange\n"}.items():
+            write(repo / name, text)
+        write(repo / "docs/bare.md", "# Bare\n\nThe words are in `words.txt`.\n\nThe rest is in `gone.txt`.\n\nThe colours are in `list.txt`.\n\nEdit `words.txt`, and then read `words.txt` again.\n")
+        write(repo / "skills/plab-a/references/bare.md", "# Bare\n\nThe words are in `words.txt`.\n")
+        dc.fixture_git(repo, "add", "-A")
+        dc.fixture_git(repo, "commit", "-q", "-m", "seven")
+        dc.fixture_git(repo, "mv", "words.txt", "skip.txt")
+        dc.fixture_git(repo, "mv", "data/list.txt", "data/colours.txt")
+        dc.fixture_git(repo, "rm", "-q", "gone.txt")
+        dc.fixture_git(repo, "commit", "-q", "-m", "eight")
+        bare = {f["span"]: f for f in dc.analyse(repo, only=["docs/bare.md"])["findings"]}
+        check("a file in the top folder that git records as renamed is false, with a computed fix",
+              bare["words.txt"]["status"] == "false" and bare["words.txt"]["fix"] and "`skip.txt`" in bare["words.txt"]["fix"]["new"], bare.get("words.txt"))
+        same = [f for f in dc.analyse(repo, only=["docs/bare.md"])["findings"] if f["line"] == 9]
+        check("two mentions on one line are one finding, whose fix corrects both", len(same) == 1 and same[0]["fix"]["new"] == "Edit `skip.txt`, and then read `skip.txt` again.", same)
+        check("a name without a folder stays unverified when the file was deleted, or was in a folder",
+              {bare[n]["status"] for n in ("gone.txt", "list.txt")} == {"unverified"} and not bare["list.txt"]["fix"], bare)
+        check("and on a skill's page, which may mean another project",
+              [(f["span"], f["status"]) for f in dc.analyse(repo, only=["skills/plab-a/references/bare.md"])["findings"]] == [("words.txt", "unverified")])
+
         # Counts that stand for the present although a guard would pass them over.
         write(repo / "docs/counts.md", "# Counts\n\nA hand marks the nine skills that run only when you type their name, for example `/plab-a`.\n\n"
               "**Plugin:** 1.0 **Skills:** 9 (seven auto-discoverable, 8 explicit-invocation only) **As of:** 2026-01-01\n\n"

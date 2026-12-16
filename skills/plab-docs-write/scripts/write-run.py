@@ -98,6 +98,8 @@ def branch_rule(repo):
     branch, default = lib.branch_state(repo)
     if not branch:
         raise Refused("detached-head: no branch is checked out. Create one first; this run writes nothing")
+    if not default:
+        raise Refused("default-branch-unknown: git does not say which branch is the default. Run `git config init.defaultBranch <name>` in the repository, then start again")
     if branch == default:
         raise Refused("on-default-branch: `%s` is the default branch. Create a branch first; this run writes nothing" % branch)
     return branch
@@ -153,9 +155,9 @@ def start(args):
     run = {"schema": 1, "target": target, "branch": branch, "base": lib.git(args.repo, "rev-parse", "HEAD").strip(), "change": "expand" if exists else "new",
            "linked_from": inbound(docs, path), "surfaces": sorted(surfaces(docs, path), key=lambda d: (d.count("/"), d)), "changed_before": lib.changed_files(args.repo)}
     folder = Path(args.run)
-    folder.mkdir(parents=True, exist_ok=True)
     if folder.resolve().is_relative_to(Path(args.repo).resolve()):
         raise Refused("run-folder-inside: --run must be outside the repository, so that its files are never taken for documentation")
+    folder.mkdir(parents=True, exist_ok=True)
     lib.save(folder / "before.json", lib.docs_check(args.repo))
     lib.save(folder / "run.json", run)
     print("Target: %s `%s`, %s, for %s%s." % ("write" if run["change"] == "new" else "expand", path, target["kind"], target["cell"], " (%s)" % target["gap"] if target["gap"] else ""))
@@ -287,7 +289,7 @@ def sweep(repo, run, pages, before):
 
 
 def sweep_step(args, folder, run):
-    inside, outside = sweep(args.repo, run, lib.read_json(folder / "pages.json", "page list"), folder / "before.json")
+    inside, outside = sweep(args.repo, run, lib.load_pages(folder), folder / "before.json")
     lib.save(folder / "sweep.json", {"inside": inside, "outside": outside})
     for f in inside:
         print("FIX NOW  " + f)
@@ -316,7 +318,7 @@ def reader_text(standard=None):
 
 
 def reader_step(args, folder, run):
-    pages = [p["path"] for p in lib.read_json(folder / "pages.json", "page list") if cold_read(p)]
+    pages = [p["path"] for p in lib.load_pages(folder) if cold_read(p)]
     if not pages:
         print("No cold reader: no page is for a person who discovers or uses something.")
         return 0
@@ -379,9 +381,9 @@ def table(head, rows):
 
 
 def report_step(args, folder, run):
-    pages = lib.read_json(folder / "pages.json", "page list")
+    pages = lib.load_pages(folder)
     done = {c["path"]: c for c in lib.read_json(folder / "commits.json", "commits")}
-    commands = lib.read_json(folder / "commands.json", "record of commands")
+    commands = lib.load_record(folder / "commands.json")
     swept = lib.read_json(folder / "sweep.json", "sweep")
     extra = strays(args.repo, run, pages)
     if extra:
@@ -441,12 +443,12 @@ def main(argv=None):
         if args.step == "start":
             start(args)
             return 0
-        run = lib.read_json(folder / "run.json", "run")
+        run = lib.load_run(args.repo, folder)
         return {"pages": pages_step, "sweep": sweep_step, "reader": reader_step, "report": report_step}[args.step](args, folder, run) or 0
     except Refused as exc:
         print("REFUSED %s" % exc)
         return 1
-    except (lib.Broken, lib.kinds.Broken, lib.docs_map.Broken, OSError, UnicodeDecodeError, KeyError, TypeError, ValueError) as exc:
+    except (lib.Broken, lib.kinds.Broken, lib.docs_map.Broken, OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
         print("BROKEN: %s%s" % ("" if type(exc).__name__ == "Broken" else type(exc).__name__ + ": ", exc))
         return 2
 

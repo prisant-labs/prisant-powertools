@@ -49,6 +49,11 @@ PATTERNS = [
     ("openai-style-key", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9]{32,}\b")),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
     ("slack-token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{20,}")),
+    ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}")),
+    ("stripe-live-key", re.compile(r"\b[rs]k_live_[A-Za-z0-9]{20,}")),
+    ("npm-token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+    ("aws-secret-key", re.compile(r"""(?i)\baws_secret_access_key\b["']?\s*[:=]\s*["']?[A-Za-z0-9/+]{40}""")),
+    ("bearer-token", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{24,}")),
     ("private-key-block", re.compile(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----")),
     ("assigned-secret", re.compile(
         r"""(?i)\b(?:api[_-]?key|secret|token|password|passwd)\b["']?\s*[:=]\s*["'][A-Za-z0-9+/_.-]{16,}["']""")),
@@ -86,10 +91,18 @@ def screen(repo, rng):
         if name not in HARMLESS_NAMES and any(fnmatch.fnmatch(name, p) for p in SENSITIVE_NAMES):
             findings.append("sensitive-name: %s has a name that usually holds a credential" % path)
 
-    hits, current = {}, None
-    for line in git(repo, "diff", "--unified=0", "--no-color", rng).splitlines():
-        if line.startswith("+++ "):
-            current = line[6:] if line.startswith("+++ b/") else None
+    # A file's header ends at its first hunk. After that, a line that starts with `+++ ` is an added `++ `, and not a new file.
+    # Names are not quoted, so that a file with an accent in its name is read like any other.
+    hits, current, header = {}, None, True
+    for line in git(repo, "-c", "core.quotepath=false", "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", "diff",
+                    "--unified=0", "--no-color", "--ignore-cr-at-eol", rng).split("\n"):
+        if line.startswith("diff --git "):
+            current, header = None, True
+        elif line.startswith("@@"):
+            header = False
+        elif header and line.startswith("+++ "):
+            name = line[4:].rstrip("\t\r").strip('"')
+            current = name[2:] if name.startswith("b/") else None
         elif line.startswith("+") and current:
             for name, pattern in PATTERNS:
                 if pattern.search(line):

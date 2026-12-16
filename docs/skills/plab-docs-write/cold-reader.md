@@ -32,6 +32,12 @@ They do not fit the rest. An explanation has nothing to run first, and a page fo
 
 The maintainer chose this over reading every page and over reading only on request. Reading every page costs an agent for questions that cannot be answered. Reading only on request means that nobody asks on the day it matters.
 
+## The other cold reader, for agents
+
+Agents read documentation too, and they start from `AGENTS.md`. [`/plab-docs-plan`](../plab-docs-plan/reference.md) gives that one file to a Haiku agent and asks where to find things, such as the tests or the rules for a release. A question that it cannot answer becomes a gap in the plan.
+
+The two readers test different things. This one asks whether a person can use a page. That one asks whether an agent can find its way from a single file. It uses a smaller model because finding a line and naming a path is a simpler job than following a page.
+
 ## What it costs
 
 The reader is one Sonnet agent for each run, however many pages the run has. In the first real run it cost $0.20 and found two faults in a README of 70 lines: the page never said who the tool was for, or when not to use it. Every command on that page had already passed. The [examples](examples.md) show the run.

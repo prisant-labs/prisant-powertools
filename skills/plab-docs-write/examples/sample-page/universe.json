@@ -5,6 +5,7 @@
     "docs/other.md": "# Settings\n\n## Options\n\n| Option | Meaning |\n|---|---|\n| `--go` | Starts the tool |\n\nThe tool has one option today, and this page lists it for the people who look it up.\n"
   },
   "record": [
-    {"page": "docs/page.md", "command": "python skills/plab-demo/scripts/tool.py --go", "status": "ran", "exit": 0, "output": "ready to go"}
+    {"page": "docs/page.md", "command": "python skills/plab-demo/scripts/tool.py --go", "status": "ran", "exit": 0, "output": "ready to go"},
+    {"page": "docs/page.md", "command": "git push origin my-branch", "status": "not run", "reason": "it publishes to a remote"}
   ]
 }

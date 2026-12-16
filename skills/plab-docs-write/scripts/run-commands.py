@@ -33,6 +33,7 @@ import argparse
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -43,7 +44,9 @@ import pagelib as lib  # noqa: E402
 
 TIMEOUT = 120
 LONGEST = 30  # lines of output a page shows before the middle is left out
-SECRET = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|ACCESS_KEY|PRIVATE_KEY", re.I)
+# The only variables of the caller that a command sees. A list of names to remove would always miss one that holds a credential.
+KEEP = re.compile(r"(?:PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|OS|NUMBER_OF_PROCESSORS|PROCESSOR_\w+|PROGRAM(?:FILES(?:\(X86\))?|W6432|DATA)|COMMONPROGRAM\w*(?:\(X86\))?"
+                  r"|LANG|LC_\w+|TZ|TERM|SHELL|MSYSTEM|LD_LIBRARY_PATH|JAVA_HOME|GOROOT|VIRTUAL_ENV|CONDA_PREFIX)$", re.I)
 
 
 def bash():
@@ -59,47 +62,77 @@ def bash():
 
 
 def environment(tools):
-    """The caller's variables without credentials, and with this Python as `python` and `python3`."""
+    """What a command sees: an empty home folder, no settings or sign-in of git's, and this Python as `python` and `python3`."""
     for name in ("python", "python3"):
         shim = Path(tools) / name
         shim.write_text('#!/bin/sh\nexec "%s" "$@"\n' % Path(sys.executable).as_posix(), encoding="utf-8", newline="\n")
         shim.chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if not SECRET.search(k)}
+    for name in ("claude", "codex"):  # a session costs money, so a command that the patterns did not recognise stops here
+        real = shutil.which(name)
+        shim = Path(tools) / name
+        shim.write_text('#!/bin/sh\ncase "$*" in --version|--help) exec "%s" "$@";; esac\necho "a session with a model is not started here"\nexit 126\n' % Path(real or "false").as_posix(), encoding="utf-8", newline="\n")
+        shim.chmod(0o755)
+        (Path(tools) / (name + ".cmd")).write_text("@echo a session with a model is not started here\n@exit /b 126\n", encoding="utf-8")
+    away = Path(tools).parent
+    for name in ("home", "tmp", "appdata"):
+        (away / name).mkdir(exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if KEEP.match(k)}
+    env.update({k: str(away / "home") for k in ("HOME", "USERPROFILE")}, **{k: str(away / "tmp") for k in ("TEMP", "TMP", "TMPDIR")}, **{k: str(away / "appdata") for k in ("APPDATA", "LOCALAPPDATA")},
+               GIT_CONFIG_NOSYSTEM="1", **{"GIT_%s_%s" % (who, what): value for who in ("AUTHOR", "COMMITTER") for what, value in (("NAME", "Reader"), ("EMAIL", "reader@example.com"))})
     env.update(PATH=str(tools) + os.pathsep + env.get("PATH", ""), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", GIT_TERMINAL_PROMPT="0")
     return env
+
+
+def stop(process):
+    """End a process and everything it started."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 def execute(block, copy, cwd, env, tools):
     """(exit code, output, the folder it ended in)."""
     here = Path(tools) / "cwd"
     here.unlink(missing_ok=True)
-    if block.info in ("powershell", "pwsh"):
+    if block.info in ("powershell", "pwsh", "ps1"):
         shell = shutil.which("pwsh") or shutil.which("powershell")
         args = [shell, "-NoProfile", "-NonInteractive", "-Command", block.command] if shell else None
-    elif block.info == "cmd":
+    elif block.info in ("cmd", "bat", "batch"):
         args = ["cmd", "/d", "/c", block.command] if os.name == "nt" else None
     else:
         script = Path(tools) / "block.sh"
-        script.write_text("trap '(pwd -W 2>/dev/null || pwd) > \"%s\"' EXIT\nset -e\n%s\n" % (here.as_posix(), block.command), encoding="utf-8", newline="\n")
+        script.write_text("trap '(pwd -W 2>/dev/null || pwd) > \"%s\"; kill $(jobs -p) 2>/dev/null || true' EXIT\nset -e -o pipefail\n%s\n" % (here.as_posix(), block.command), encoding="utf-8", newline="\n")
         args = [bash(), script.as_posix()]
     if args is None:
         return None, "", cwd
-    try:
-        r = subprocess.run(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=TIMEOUT)
-        code, output = r.returncode, r.stdout.decode("utf-8", "replace")
-    except subprocess.TimeoutExpired:
-        code, output = 124, "stopped after %d seconds" % TIMEOUT
+    with tempfile.TemporaryFile() as out:  # a file and not a pipe, because a program left running would hold a pipe open
+        p = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
+        try:
+            code, note = p.wait(timeout=TIMEOUT), ""
+        except subprocess.TimeoutExpired:
+            code, note = 124, "stopped after %d seconds" % TIMEOUT
+        if code == 124 or os.name != "nt":
+            stop(p)
+            p.wait()
+        out.seek(0)
+        output = out.read().decode("utf-8", "replace") + note
     ended = here.read_text(encoding="utf-8").strip() if here.is_file() else ""
     inside = ended and Path(ended).is_dir() and Path(ended).resolve().is_relative_to(Path(copy).resolve())
     return code, output, Path(ended) if inside else cwd
 
 
 def tidy(output, copy, expect):
-    """The output as the page shows it: no path of the copy, no trailing space, and the middle left out when it is long."""
-    for folder in {str(copy), str(Path(copy).resolve())}:
-        drive = re.sub(r"^([A-Za-z]):", lambda m: "/" + m.group(1).lower(), folder.replace("\\", "/"))
-        for form in (folder.replace("\\", "\\\\"), folder, folder.replace("\\", "/"), drive):
-            output = output.replace(form, "<repository>")
+    """The output as the page shows it: no path of this computer's, no trailing space, and the middle left out when it is long."""
+    away = Path(copy).parent
+    for place, name in ((copy, "<repository>"), (away / "home", "<home>"), (away, "<temporary folder>")):
+        for folder in {str(place), str(Path(place).resolve())}:
+            drive = re.sub(r"^([A-Za-z]):", lambda m: "/" + m.group(1).lower(), folder.replace("\\", "/"))
+            for form in (folder.replace("\\", "\\\\"), folder, folder.replace("\\", "/"), drive):
+                output = output.replace(form, name)
     lines = [line.rstrip() for line in re.sub(r"\x1b\[[0-9;]*m", "", output).replace("\r\n", "\n").strip("\n").split("\n")]
     if len(lines) > LONGEST:
         hit = next((n for n, line in enumerate(lines) if expect and expect in line), 0)
@@ -154,7 +187,7 @@ def run_page(repo, page):
             if reason:
                 row.update(status="not run", reason=reason)
             results.append((b, row))
-    (Path(repo) / page).write_text(annotate(text, results), encoding="utf-8", newline="\n")
+    (Path(repo) / page).write_bytes(lib.styled(Path(repo) / page, annotate(text, results)))
     return [r for _, r in results]
 
 
@@ -166,7 +199,7 @@ def main(argv=None):
     ap.add_argument("--record")
     args = ap.parse_args(argv)
     try:
-        pages = [p["path"] for p in lib.read_json(Path(args.run) / "pages.json", "page list")] if args.run else [Path(p).as_posix() for p in args.pages]
+        pages = [p["path"] for p in lib.load_pages(args.run)] if args.run else [Path(p).as_posix() for p in args.pages]
         if not pages:
             raise lib.Broken("give at least one page, or --run")
         rows = [r for page in pages for r in run_page(args.repo, page)]

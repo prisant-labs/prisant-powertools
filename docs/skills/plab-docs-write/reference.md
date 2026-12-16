@@ -35,7 +35,7 @@ The record holds the pages, every command with its result, what the cold reader 
 
 ## The evidence on a page
 
-Each command has its own `bash`, `powershell` or `cmd` block, and comments around it that a reader of the rendered page does not see. In the Markdown source it looks like this:
+Each command has its own code block, and comments around it that a reader of the rendered page does not see. In the Markdown source it looks like this:
 
 ````markdown
 <!-- expect: 3  garden -->
@@ -57,6 +57,8 @@ python tally.py notes
 | `ran: exit <N>, not matched` | The script | It did not, so the page cannot be committed |
 | `not run: <reason>` | Either | The command was not run, and why |
 
+A block runs when it is marked `bash`, `sh`, `shell`, `zsh`, `powershell`, `pwsh`, `ps1`, `cmd`, `bat` or `batch`. A block that mixes a command with its output, such as `console`, fails the check, and so does a command inside a quote.
+
 Output longer than 30 lines is cut to its first 12 lines, its last 5, and the line that holds the phrase. `[...]` marks each cut.
 
 ### Commands that never run
@@ -65,10 +67,26 @@ The script refuses these whatever the page says, and puts the reason on the page
 
 - a push or a publish, a merge or a rebase, a hard reset or a clean, and a new tag
 - anything that changes GitHub, such as `gh pr create`
-- an install or an upgrade
+- an install or an upgrade, and anything that downloads a program to run it, such as `npx --yes`
+- a change to this computer's settings, such as `git config --global` or `setx`
 - a session with a model, such as `claude -p`
 - anything with administrator rights, and any script piped from the network
-- a command with a placeholder in it, or with a path outside the repository
+- a command with a placeholder in it, such as `<file>`
+- a command that names a place outside the repository, such as `..`, `~`, `$HOME` or a full path
+
+### What a command can see
+
+The list above can never be complete, so each command also runs with little within its reach:
+
+| It gets | It does not get |
+|---|---|
+| A copy of the repository, with no remote | Your repository, or a place to push to |
+| An empty home folder and empty temporary folders | Your files, settings and saved sign-ins |
+| `PATH`, the language and the system's own variables | Every other variable of yours, whatever its name |
+| A neutral name and address for git | Your git settings |
+| 120 seconds, after which it and everything it started are stopped | A way to keep running |
+
+This is not a sandbox. A command still runs as you, so a program that is on your `PATH` and knows a full path could write there.
 
 ## Rules
 
@@ -80,6 +98,8 @@ The script refuses these whatever the page says, and puts the reason on the page
 | `gap-not-in-plan`, `plan-of-another-repository` | The plan does not hold the gap, or is about another repository |
 | `evidence-no-longer-holds` | The repository no longer has the gap |
 | `on-default-branch`, `detached-head` | There is no branch to commit on |
+| `default-branch-unknown` | Git does not say which branch is the default. Set `init.defaultBranch` in the repository |
+| `run-folder-inside` | The folder for the run's own files is inside the repository |
 | `unknown-cell`, `unknown-kind`, `path-unsafe`, `not-documentation`, `wrong-reader` | The target does not fit the documentation map |
 | `too-many-pages` | The list holds more than five pages |
 | `kind-changes`, `split-from` | A page would change its kind, or belongs to another gap |
@@ -93,9 +113,9 @@ The script refuses these whatever the page says, and puts the reason on the page
 | `K1-one-kind` | It mixes kinds. Each heading that does another job is named |
 | `K2-right-kind` | It is not the kind it was listed as, or an existing page changed its kind |
 | `K3-split-linked` | It does not link to a page that was split off it |
-| `C1-evidence` | A command has no result, failed, or did not show what the page expects |
+| `C1-evidence` | A command has no result, failed, did not show what the page expects, or is in a block that cannot be run |
 | `C2-never-run` | A command that must never run claims that it ran |
-| `C3-record` | The output on the page is not what the script recorded |
+| `C3-record` | The result on the page is not the one that the script recorded at that place |
 | `N1-exists` | It names a path, a skill or a skill's flag that does not exist |
 | `N2-script-flag` | A command uses a flag that its script does not define |
 | `D1-dashes` | It holds an em-dash or an en-dash |
@@ -155,9 +175,10 @@ The first edits the page: it adds the output of each command.
 
 ## Limits
 
-- A throwaway copy is not a sandbox. Commands that never run are found by pattern, so a new kind of harmful command could pass. Variables that look like credentials are removed first.
+- The throwaway copy is not a sandbox. [What a command can see](#what-a-command-can-see) says what is kept from it and what is not.
+- A command that needs your settings, a sign-in or a variable of yours fails here. Mark it `not run`, and say why.
 - A command that ends in an error cannot be shown with its output, because an error fails the check. Error messages on a page are described in prose.
-- The screen finds common shapes. A clean result does not prove that a page holds nothing private.
+- The screen finds common shapes. It does not find a password written without quotes, such as `password: x`. A clean result does not prove that a page holds nothing private.
 - Nothing checks whether the prose is right. The record says so each time.
 - The cold reader reads a page once. After a fix, the scripts run again, and the reader does not.
 - The kind of a page is judged by its English headings.
