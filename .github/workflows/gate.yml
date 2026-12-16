@@ -323,6 +323,32 @@ jobs:
         if: always()
         run: python3 skills/plab-docs-refresh/scripts/test-refresh-scripts.py
 
+      # The page-kind classifier (DS-01). Exit 2 means a rule has gone blind, and
+      # is never read as clean. The second step also compares its kinds with the
+      # eight that references/documentation-guide.md defines.
+      - name: The page-kind classifier proves itself
+        if: always()
+        run: python3 lib/docs-kinds.py --self-test
+
+      - name: The page-kind classifier, against fixture pages
+        if: always()
+        run: python3 lib/test-docs-kinds.py
+
+      # plab-docs-plan (DS-01). The facts script runs against throwaway git
+      # repositories. Two mutations prove that a page counts only when it says
+      # something, so exit 2 means the test could not run and is never clean.
+      - name: The docs plan facts script, against fixture repositories
+        if: always()
+        run: python3 skills/plab-docs-plan/scripts/test-derive-docs-facts.py
+
+      - name: The docs plan checker, against its committed sample
+        if: always()
+        run: python3 skills/plab-docs-plan/scripts/plan-check.py --self-test
+
+      - name: The docs plan builder
+        if: always()
+        run: python3 skills/plab-docs-plan/scripts/test-build-plan.py
+
       # Three documentation pages for each skill (DS-03 AC-14). The skills that
       # predate the rule are listed in the script, and the list only shrinks.
       - name: Every skill has its three documentation pages

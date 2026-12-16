@@ -1,0 +1,609 @@
+{
+  "schema": 1,
+  "repo": "sample-repo",
+  "commit": "0000000000000000000000000000000000000000",
+  "branch": "main",
+  "dirty": false,
+  "map": {
+    "source": "detected",
+    "globs": {
+      "human": [
+        "README*",
+        "CHANGELOG*",
+        "FAQ*",
+        "GUIDE*",
+        "CONTRIBUTING*",
+        "docs/*"
+      ],
+      "technical": [
+        "docs/internal/*",
+        "docs/adr/*",
+        "docs/decisions/*",
+        "ARCHITECTURE*",
+        "DESIGN*",
+        "*.schema.json"
+      ],
+      "agentic": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "skills/*/SKILL.md",
+        "skills/*/references/*",
+        ".claude/rules/*",
+        ".claude/agents/*",
+        "agents/*"
+      ],
+      "not-docs": [
+        "evals/*",
+        "tests/*",
+        "test/*",
+        "fixtures/*",
+        "*/examples/*",
+        "*/fixtures/*",
+        "docs/internal/release-plans/*/*",
+        "docs/internal/ideas/*"
+      ]
+    },
+    "proposed_text": "---\nhuman: README*, CHANGELOG*, FAQ*, GUIDE*, CONTRIBUTING*, docs/*\ntechnical: docs/internal/*, docs/adr/*, docs/decisions/*, ARCHITECTURE*, DESIGN*, *.schema.json\nagentic: AGENTS.md, CLAUDE.md, GEMINI.md, skills/*/SKILL.md, skills/*/references/*, .claude/rules/*, .claude/agents/*, agents/*\nnot-docs: evals/*, tests/*, test/*, fixtures/*, */examples/*, */fixtures/*, docs/internal/release-plans/*/*, docs/internal/ideas/*\n---\n"
+  },
+  "inventory": [
+    {
+      "path": "AGENTS.md",
+      "layer": "agentic",
+      "kind": "agent-instructions",
+      "confidence": "high",
+      "unclassified_reason": "",
+      "bytes": 715,
+      "real_content": true,
+      "headings": [
+        "AGENTS.md",
+        "plab-wrap-session",
+        "Conventions",
+        "Working on a change",
+        "Build and validate"
+      ],
+      "mixed": false,
+      "kinds_found": []
+    },
+    {
+      "path": "CHANGELOG.md",
+      "layer": "human",
+      "kind": "changelog",
+      "confidence": "high",
+      "unclassified_reason": "",
+      "bytes": 103,
+      "real_content": true,
+      "headings": [
+        "Changelog",
+        "[1.0.0] - 2026-12-01"
+      ],
+      "mixed": false,
+      "kinds_found": []
+    },
+    {
+      "path": "README.md",
+      "layer": "human",
+      "kind": "how-to",
+      "confidence": "high",
+      "unclassified_reason": "",
+      "bytes": 721,
+      "real_content": true,
+      "headings": [
+        "Sample",
+        "Quick start",
+        "Options"
+      ],
+      "mixed": true,
+      "kinds_found": [
+        {
+          "kind": "how-to",
+          "headings": [
+            "Quick start"
+          ]
+        },
+        {
+          "kind": "reference",
+          "headings": [
+            "Options"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "docs/logo.png",
+      "layer": "human",
+      "kind": "unclassified",
+      "confidence": "high",
+      "unclassified_reason": "file is not a prose document",
+      "bytes": 6,
+      "real_content": false,
+      "headings": [],
+      "mixed": false,
+      "kinds_found": []
+    },
+    {
+      "path": "docs/notes.md",
+      "layer": "human",
+      "kind": "unclassified",
+      "confidence": "uncertain",
+      "unclassified_reason": "no heading or body signal matched",
+      "bytes": 121,
+      "real_content": true,
+      "headings": [
+        "Notes"
+      ],
+      "mixed": false,
+      "kinds_found": []
+    },
+    {
+      "path": "docs/skills/one/README.md",
+      "layer": "human",
+      "kind": "how-to",
+      "confidence": "high",
+      "unclassified_reason": "",
+      "bytes": 303,
+      "real_content": true,
+      "headings": [
+        "one",
+        "Quick start"
+      ],
+      "mixed": false,
+      "kinds_found": [
+        {
+          "kind": "how-to",
+          "headings": [
+            "Quick start"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "skills/one/SKILL.md",
+      "layer": "agentic",
+      "kind": "skill-reference",
+      "confidence": "high",
+      "unclassified_reason": "",
+      "bytes": 386,
+      "real_content": true,
+      "headings": [
+        "one"
+      ],
+      "mixed": false,
+      "kinds_found": []
+    },
+    {
+      "path": "skills/two/SKILL.md",
+      "layer": "agentic",
+      "kind": "skill-reference",
+      "confidence": "high",
+      "unclassified_reason": "",
+      "bytes": 386,
+      "real_content": true,
+      "headings": [
+        "two"
+      ],
+      "mixed": false,
+      "kinds_found": []
+    }
+  ],
+  "cells": [
+    {
+      "cell": "human/discover",
+      "question": "Does a person know that it exists?",
+      "state": "present",
+      "files": [
+        {
+          "path": "README.md",
+          "probe": "readme",
+          "evidence": "heading `Sample`"
+        },
+        {
+          "path": "CHANGELOG.md",
+          "probe": "changes",
+          "evidence": "heading `Changelog`"
+        }
+      ],
+      "notes": [],
+      "missing": []
+    },
+    {
+      "cell": "human/use",
+      "question": "Can a person use it correctly the first time?",
+      "state": "partial",
+      "files": [
+        {
+          "path": "README.md",
+          "probe": "start",
+          "evidence": "heading `Quick start`"
+        },
+        {
+          "path": "docs/skills/one/README.md",
+          "probe": "start",
+          "evidence": "heading `Quick start`"
+        }
+      ],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "example",
+          "needs": "a command or an example to copy",
+          "reason": "no tracked file with real content matched `fenced_code_in_layer`"
+        }
+      ]
+    },
+    {
+      "cell": "human/understand",
+      "question": "Is the reason recorded for a person who uses it?",
+      "state": "absent",
+      "files": [],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "why",
+          "needs": "how it works, why, and when not to use it",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        }
+      ]
+    },
+    {
+      "cell": "human/trust",
+      "question": "Can a person tell that it worked, and recover when it did not?",
+      "state": "absent",
+      "files": [],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "recover",
+          "needs": "troubleshooting",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        },
+        {
+          "probe": "expected",
+          "needs": "what a successful run or an upgrade looks like",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        }
+      ]
+    },
+    {
+      "cell": "technical/discover",
+      "question": "Can a maintainer find the parts?",
+      "state": "absent",
+      "files": [],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "overview",
+          "needs": "an architecture overview",
+          "reason": "no tracked file with real content matched `name_or_title`"
+        },
+        {
+          "probe": "index",
+          "needs": "an index or a status page",
+          "reason": "no tracked file with real content matched `real_file_glob`"
+        },
+        {
+          "probe": "map",
+          "needs": "a documentation map, which tells tools which files are documentation",
+          "reason": "no tracked file with real content matched `map_found`"
+        }
+      ]
+    },
+    {
+      "cell": "technical/use",
+      "question": "Can a maintainer build, test and release it?",
+      "state": "absent",
+      "files": [],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "commands",
+          "needs": "the build, test and release commands",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        },
+        {
+          "probe": "config",
+          "needs": "a schema or a page for its settings",
+          "reason": "no tracked file with real content matched `tracked_glob`"
+        }
+      ]
+    },
+    {
+      "cell": "technical/understand",
+      "question": "Is the reason behind each big choice recorded?",
+      "state": "absent",
+      "files": [],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "decisions",
+          "needs": "a decision record with the options that lost",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        }
+      ]
+    },
+    {
+      "cell": "technical/trust",
+      "question": "Can a maintainer show that it works, and undo a bad change?",
+      "state": "partial",
+      "files": [
+        {
+          "path": "tests/test-tool.py",
+          "probe": "tests",
+          "evidence": "tracked file"
+        }
+      ],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "undo",
+          "needs": "how to undo a bad change",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        }
+      ]
+    },
+    {
+      "cell": "agentic/discover",
+      "question": "Does an agent know what is here?",
+      "state": "present",
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "probe": "agents",
+          "evidence": "heading `AGENTS.md`"
+        },
+        {
+          "path": "skills/one/SKILL.md",
+          "probe": "descriptions",
+          "evidence": "description of 15 words"
+        },
+        {
+          "path": "skills/two/SKILL.md",
+          "probe": "descriptions",
+          "evidence": "description of 15 words"
+        }
+      ],
+      "notes": [],
+      "missing": []
+    },
+    {
+      "cell": "agentic/use",
+      "question": "Does an agent have the exact commands?",
+      "state": "partial",
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "probe": "commands",
+          "evidence": "heading `Build and validate`"
+        }
+      ],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "harnesses",
+          "needs": "how to use it in both Claude Code and Codex",
+          "reason": "no tracked file with real content matched `text_in_layer`"
+        }
+      ]
+    },
+    {
+      "cell": "agentic/understand",
+      "question": "Does an agent know the rules, and why they exist?",
+      "state": "present",
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "probe": "rules",
+          "evidence": "heading `Conventions`"
+        }
+      ],
+      "notes": [],
+      "missing": []
+    },
+    {
+      "cell": "agentic/trust",
+      "question": "Can an agent check its own work?",
+      "state": "absent",
+      "files": [],
+      "notes": [],
+      "missing": [
+        {
+          "probe": "checks",
+          "needs": "a check that an agent can run",
+          "reason": "no tracked file with real content matched `tracked_glob`"
+        },
+        {
+          "probe": "unverified",
+          "needs": "what remains unproved",
+          "reason": "no tracked file with real content matched `heading_in_layer`"
+        }
+      ]
+    }
+  ],
+  "surfaces": {
+    "count": 2,
+    "pages": 1,
+    "missing": [
+      {
+        "name": "two",
+        "proposed_path": "docs/skills/two/README.md"
+      }
+    ]
+  },
+  "mixed": {
+    "pages": [
+      {
+        "path": "README.md",
+        "kinds_found": [
+          {
+            "kind": "how-to",
+            "headings": [
+              "Quick start"
+            ]
+          },
+          {
+            "kind": "reference",
+            "headings": [
+              "Options"
+            ]
+          }
+        ]
+      }
+    ],
+    "clean": 5
+  },
+  "reader_needs": [
+    {
+      "id": "release-history",
+      "need": "a reader can find what each version changed without leaving the repository",
+      "state": "met",
+      "evidence": "CHANGELOG.md"
+    }
+  ],
+  "agent_doc": {
+    "tracked": true,
+    "path": "AGENTS.md",
+    "real_content": true,
+    "bytes": 715
+  },
+  "previous": null,
+  "previous_gaps": {},
+  "last_gap": 0,
+  "gap_candidates": [
+    {
+      "cell": "human/use",
+      "kind_needed": "how-to",
+      "proposed_path": "README.md",
+      "reader": "human",
+      "evidence": "no page gives a command or an example to copy",
+      "evidence_rank": 1,
+      "key": "human/use|README.md"
+    },
+    {
+      "cell": "human/understand",
+      "kind_needed": "explanation",
+      "proposed_path": "docs/how-it-works.md",
+      "reader": "human",
+      "evidence": "no page gives how it works, why, and when not to use it",
+      "evidence_rank": 2,
+      "key": "human/understand|docs/how-it-works.md"
+    },
+    {
+      "cell": "human/trust",
+      "kind_needed": "how-to",
+      "proposed_path": "docs/troubleshooting.md",
+      "reader": "human",
+      "evidence": "no page gives troubleshooting",
+      "evidence_rank": 2,
+      "key": "human/trust|docs/troubleshooting.md"
+    },
+    {
+      "cell": "human/trust",
+      "kind_needed": "how-to",
+      "proposed_path": "docs/upgrade.md",
+      "reader": "human",
+      "evidence": "no page gives what a successful run or an upgrade looks like",
+      "evidence_rank": 2,
+      "key": "human/trust|docs/upgrade.md"
+    },
+    {
+      "cell": "technical/discover",
+      "kind_needed": "explanation",
+      "proposed_path": "docs/internal/architecture.md",
+      "reader": "technical",
+      "evidence": "no page gives an architecture overview",
+      "evidence_rank": 2,
+      "key": "technical/discover|docs/internal/architecture.md"
+    },
+    {
+      "cell": "technical/discover",
+      "kind_needed": "reference",
+      "proposed_path": "docs/status.md",
+      "reader": "technical",
+      "evidence": "no page gives an index or a status page",
+      "evidence_rank": 2,
+      "key": "technical/discover|docs/status.md"
+    },
+    {
+      "cell": "technical/discover",
+      "kind_needed": "reference",
+      "proposed_path": ".claude/plab-ship.local.md",
+      "reader": "technical",
+      "evidence": "the repository does not have a documentation map, which tells tools which files are documentation",
+      "evidence_rank": 2,
+      "key": "technical/discover|.claude/plab-ship.local.md"
+    },
+    {
+      "cell": "technical/use",
+      "kind_needed": "how-to",
+      "proposed_path": "docs/internal/build-test-release.md",
+      "reader": "technical",
+      "evidence": "no page gives the build, test and release commands",
+      "evidence_rank": 2,
+      "key": "technical/use|docs/internal/build-test-release.md"
+    },
+    {
+      "cell": "technical/use",
+      "kind_needed": "reference",
+      "proposed_path": "docs/internal/configuration.md",
+      "reader": "technical",
+      "evidence": "the repository does not have a schema or a page for its settings",
+      "evidence_rank": 2,
+      "key": "technical/use|docs/internal/configuration.md"
+    },
+    {
+      "cell": "technical/understand",
+      "kind_needed": "decision-record",
+      "proposed_path": "docs/decisions/0001-first-decision.md",
+      "reader": "technical",
+      "evidence": "no page gives a decision record with the options that lost",
+      "evidence_rank": 2,
+      "key": "technical/understand|docs/decisions/0001-first-decision.md"
+    },
+    {
+      "cell": "technical/trust",
+      "kind_needed": "how-to",
+      "proposed_path": "docs/internal/undo-a-change.md",
+      "reader": "technical",
+      "evidence": "no page gives how to undo a bad change",
+      "evidence_rank": 1,
+      "key": "technical/trust|docs/internal/undo-a-change.md"
+    },
+    {
+      "cell": "agentic/use",
+      "kind_needed": "agent-instructions",
+      "proposed_path": "AGENTS.md",
+      "reader": "agentic",
+      "evidence": "no page gives how to use it in both Claude Code and Codex",
+      "evidence_rank": 1,
+      "key": "agentic/use|AGENTS.md"
+    },
+    {
+      "cell": "agentic/trust",
+      "kind_needed": "reference",
+      "proposed_path": "evals/",
+      "reader": "agentic",
+      "evidence": "the repository does not have a check that an agent can run",
+      "evidence_rank": 2,
+      "key": "agentic/trust|evals/"
+    },
+    {
+      "cell": "agentic/trust",
+      "kind_needed": "agent-instructions",
+      "proposed_path": "AGENTS.md",
+      "reader": "agentic",
+      "evidence": "no page gives what remains unproved",
+      "evidence_rank": 2,
+      "key": "agentic/trust|AGENTS.md"
+    },
+    {
+      "cell": "human/use",
+      "kind_needed": "how-to",
+      "proposed_path": "docs/skills/two/README.md",
+      "reader": "human",
+      "evidence": "the skill `two` has no page with real content",
+      "evidence_rank": 3,
+      "key": "human/use|docs/skills/two/README.md"
+    }
+  ],
+  "unreadable": []
+}

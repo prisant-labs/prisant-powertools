@@ -2,7 +2,7 @@
 
 The current configuration of every skill in `prisant-powertools`, as declared in the repository. One row per skill, plus the setup each one needs and where its output lands.
 
-**Plugin version:** 0.17.0 **Skills:** 16 (7 auto-discoverable, 9 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-15
+**Plugin version:** 0.17.0 **Skills:** 17 (7 auto-discoverable, 10 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-15
 
 > This file describes what the repository declares, not what is installed on any given machine. To check a local install, read `~/.claude/plugins/installed_plugins.json`.
 
@@ -28,6 +28,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-ship` | 1.3.0 | **Explicit only** | `[<branch\|PR> ...] [--release] [--no-fetch]` | `_local/_shipped/YYYY-MM-DD_<byline>.md` (gitignored), plus merges and any release |
 | `plab-org-profile-readme` | 1.1.0 | **Explicit only** | `<org> [--setup] ["<instructions>"]` | A branch and one pull request in `<org>/.github`; nothing local |
 | `plab-docs-refresh` | 1.0.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
+| `plab-docs-plan` | 1.0.0 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
 
 **Explicit only** means the skill carries `disable-model-invocation: true` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. It never fires on its own and is absent from the auto-loaded skill listing. It runs when you type its name and only then. **`plab-init-project`, `plab-audit`, `plab-release-plan`, `plab-current-status`, `plab-usage-audit`, `plab-project-pulse`, `plab-ship` and `plab-org-profile-readme` carry it now.** `plab-release-plan` carried it through 1.3.0, was auto-discoverable from 1.4.0 to 1.5.1, and carries it again from 1.6.0, provisionally. `plab-spec` carried it through 1.2.1 and is now auto-discoverable, using an explicit do-NOT-fire clause in its description instead of the binary flag.
 
@@ -301,6 +302,23 @@ Finds documentation that is no longer true, corrects what a script can prove, an
 
 **The script decides what is false, and the model only suggests.** A correction is applied without asking only when a script found the statement and computed the new text from the repository. What the judge finds is always asked.
 
+---
+
+### `plab-docs-plan` 1.0.0, explicit only
+
+Finds what documentation a repository is missing, and ranks it.
+
+| Property | Value |
+|---|---|
+| Invocation | `disable-model-invocation: true`, from 1.0.0 |
+| Output | One plan at `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the current project |
+| Scripts | `lib/docs-kinds.py` and `lib/docs-map.py`, shared; `derive-docs-facts.py`, called once a run; `build-plan.py`; `plan-check.py`, its own output gate, which proves thirteen rules against the committed sample on every run; `test-derive-docs-facts.py` and `test-build-plan.py` |
+| Agents | One Sonnet helper for the pages whose kind is unclear, at most 40; one Haiku helper that reads `AGENTS.md` alone and answers the routing questions |
+| Setup required | Python 3 and git. Without a documentation map it detects the layers and proposes a map |
+| References | 5 files |
+
+**A model never words or ranks a gap.** Every gap comes from a script, so two runs on one commit give the same list. A complete cell means that a page with real content exists, and never that the page is good.
+
 **Nothing is applied on the default branch, and a changelog is never edited.** `apply-fixes.py` enforces both, so neither depends on the model following the text.
 
 ---
@@ -326,6 +344,8 @@ Moved here from `AGENTS.md` on 2026-12-15, so that an always-loaded file stays s
 `plab-org-profile-readme` ships gated from its first version, 1.0.0, under RM-01 (the org profile README skill). It writes to an organization's public `.github` repository and opens pull requests there, and "update the README" is an ordinary request about any repository's own README, which a skill that fired on it would hijack.
 
 `plab-docs-refresh` ships gated from its first version, 1.0.0, under DS-03 (docs refresh). It commits to documents on a branch, so an accidental run changes files, and "docs" and "refresh" are ordinary words in a conversation about work. Its no-fire eval asks whether the docs are still up to date, which is the closest thing to a request that is not an invocation.
+
+`plab-docs-plan` ships gated from its first version, 1.0.0, under DS-01 (docs plan). It reads a whole repository and starts up to two helpers, and "what documentation is missing" is an ordinary question in any session, which a skill that fired on it would hijack. Its no-fire eval uses that question.
 
 `plab-spec` carried the same flag through v0.4.3 and no longer does. Its description now carries an explicit do-NOT-fire clause instead, which is the mechanism that took `plab-continue-session` from over-triggering to correct: a narrowed description is a better instrument than a binary gate, because it can distinguish a request from a mention.
 

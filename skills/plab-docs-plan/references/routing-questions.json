@@ -1,0 +1,14 @@
+{
+  "about": "What an agent must be able to answer after reading AGENTS.md and nothing else. Each question passes when every group in `expect` has one of its strings in the answer, whatever the case. A change here is a change to a test: review it like one, and confirm that each expected string is in AGENTS.md.",
+  "applies_to": {"file": "library.json", "contains": "\"name\": \"prisant-powertools\""},
+  "questions": [
+    {"id": "rq-01", "question": "Which skill writes a feature specification?", "expect": [["plab-spec"]], "cell": "agentic/discover", "where": "Skills"},
+    {"id": "rq-02", "question": "Where do generated artifacts go?", "expect": [["_output/"]], "cell": "agentic/understand", "where": "Design frame"},
+    {"id": "rq-03", "question": "Which skill closes a session and writes its log?", "expect": [["plab-wrap-session"]], "cell": "agentic/discover", "where": "Skills"},
+    {"id": "rq-04", "question": "Which two dash characters must never be written?", "expect": [["em-dash", "U+2014"], ["en-dash", "U+2013"]], "cell": "agentic/understand", "where": "Design frame"},
+    {"id": "rq-05", "question": "How does a change reach `main`?", "expect": [["pull request"]], "cell": "agentic/understand", "where": "Engineering discipline"},
+    {"id": "rq-06", "question": "What one command runs every test the gate runs?", "expect": [["scripts/run-tests.py"]], "cell": "agentic/use", "where": "Build and validate"},
+    {"id": "rq-07", "question": "Where does `plab-ship` write its run record?", "expect": [["_local/_shipped"]], "cell": "agentic/understand", "where": "Design frame"},
+    {"id": "rq-08", "question": "Which file is the canonical manifest?", "expect": [["library.json"]], "cell": "agentic/use", "where": "Build and validate"}
+  ]
+}
