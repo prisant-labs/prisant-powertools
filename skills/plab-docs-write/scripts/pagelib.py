@@ -277,7 +277,7 @@ def command_blocks(text):
         n, output = after(last + 1), None
         shown = next((f for f in every if f[3] == n and f[0] == "text"), None)
         if shown:
-            n, output = after(shown[4] + 1), "\n".join(shown[2])
+            n, output, b.end = after(shown[4] + 1), "\n".join(shown[2]), shown[4]  # an output without a result after it is old, so a run replaces it
         m = re.match(r"^\s*<!-- (ran|not run): (.+?) -->\s*$", lines[n]) if n < len(lines) else None
         if m:
             b.status, b.note, b.end = m.group(1), m.group(2), n

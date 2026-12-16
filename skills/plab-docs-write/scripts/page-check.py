@@ -136,10 +136,16 @@ def n1(p, ctx):
 
 
 def n2(p, ctx):
+    root = here = Path(ctx["repo"]).resolve()
     for b in p.blocks:
-        for line in b.command.splitlines():
+        for line in re.split(r"\n|&&|;", b.command):
+            moved = re.match(r"\s*cd\s+[\"']?([^\s\"']+)", line)
+            if moved:
+                there = (here / moved.group(1)).resolve()
+                here = there if there.is_dir() and there.is_relative_to(root) else here
+                continue
             m = re.match(r"\s*(?:python3?|node|bash|sh)\s+([\w./-]+\.(?:py|mjs|js|sh))\b(.*)", line)
-            script = Path(ctx["repo"]) / m.group(1) if m else None
+            script = here / m.group(1) if m else None
             if not script or not script.is_file():
                 continue
             known = lib.read(script)
