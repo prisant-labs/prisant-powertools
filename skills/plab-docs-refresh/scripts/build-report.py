@@ -84,6 +84,8 @@ def quoted(text):
 def group(run, finding):
     if finding["id"] in run["run"]["applied"]:
         return "Applied"
+    if run["run"]["answers"].get(finding["id"]) == "declined":
+        return "Declined"
     return {"judged": "Judged by a model", "false": "Asked"}.get(finding["status"], "Unverified")
 
 
@@ -93,7 +95,7 @@ def changelog_places(run):
     for f in run["findings"]:
         place = "%s:%d" % (f["file"], f["line"])
         internal = f["file"].startswith("docs/internal/") or Path(f["file"]).name.upper().startswith("CHANGELOG")
-        if f["status"] != "unverified" and f["rule"] != "budget-over" and not internal and place not in places:
+        if group(run, f) not in ("Unverified", "Declined") and f["rule"] != "budget-over" and not internal and place not in places:
             places.append(place)
     return places
 
@@ -102,8 +104,8 @@ def counts_line(run):
     n = {}
     for f in run["findings"]:
         n[group(run, f)] = n.get(group(run, f), 0) + 1
-    return ("Checked %d documents: %d applied, %d to ask about, %d judged by a model, %d unverified."
-            % (run["checked"]["documents"], n.get("Applied", 0), n.get("Asked", 0), n.get("Judged by a model", 0), n.get("Unverified", 0)))
+    return ("Checked %d documents: %d applied, %d to ask about, %d judged by a model, %d declined, %d unverified."
+            % (run["checked"]["documents"], n.get("Applied", 0), n.get("Asked", 0), n.get("Judged by a model", 0), n.get("Declined", 0), n.get("Unverified", 0)))
 
 
 def block(run, finding, number):
@@ -112,12 +114,15 @@ def block(run, finding, number):
     out = ["### %s%s" % ("%d. " % number if number else "", title[0].upper() + title[1:]), "",
            "- **Id:** `%s`" % finding["id"], "- **File:** `%s`" % finding["file"], "- **Line:** %d" % finding["line"],
            "- **Claim:** %s" % quoted(clip_claim(finding)), "- **Evidence:** %s" % finding["evidence"]]
-    if fix.get("new"):
+    if "new" in fix and fix["new"] is None:
+        out.append("- **Proposed fix:** delete the line")
+    elif fix.get("new"):
         out.append("- **Proposed fix:** replace the line with %s" % quoted(clip_new(finding)))
     else:
         out.append("- **Proposed fix:** %s" % (finding.get("proposal") or "None; look at the line."))
     if finding["id"] in state["applied"]:
         out.append("- **Commit:** `%s`" % state["applied"][finding["id"]][:9])
+        out.append("- **Decided by:** %s" % ("the maintainer" if finding["id"] in state["answers"] else "the script, which computed the new text from the repository"))
     elif number:
         out.append("- **Confidence:** %s" % finding.get("confidence", "high, because a script found it and the repository disproves it"))
     if finding["id"] in state["held"]:
@@ -143,12 +148,13 @@ def build(run, words):
     out = ["# Documentation refresh: %s" % run["repo"], "", "## Answer", "", answer, "", counts_line(run), ""]
     number = 0
     intro = {
-        "Applied": "A script found each of these, computed the correction from the repository, and the line still matched.",
-        "Asked": "The repository disproves each of these. Answer by number, such as `1 y, 2 n`.",
+        "Applied": "Each of these is corrected, in the commit it names.",
+        "Asked": "The repository disproves each of these. Answer by number, such as `1 y, 2 n`, or with the words to use.",
         "Judged by a model": "No script can prove these. A model read the document and judged that it contradicts itself. Answer by number.",
+        "Declined": "The maintainer chose to leave each of these as it is.",
         "Unverified": "A script noticed each of these and could not tell whether it is wrong. Most are fine. None is a claim that the document is false.",
     }
-    for name in ("Applied", "Asked", "Judged by a model", "Unverified"):
+    for name in ("Applied", "Asked", "Judged by a model", "Declined", "Unverified"):
         found = [f for f in run["findings"] if group(run, f) == name]
         out += ["## " + name, ""] + ([intro[name], ""] if found else ["None.", ""])
         for f in found:

@@ -56,9 +56,20 @@ All three must hold:
 2. The new text was computed from the repository, such as a recounted number.
 3. The line still matches the text in the report.
 
-A correction that meets them is still held, with the reason in the report, when its file has uncommitted edits, when git does not track the file, when another correction changes the same line, or when the file is a changelog.
+A correction that meets them is still held, with the reason in the report, when its line has changed, when its file has uncommitted edits, when git does not track the file, when another correction changes the same line, or when the file is a changelog.
 
 Nothing is applied on the default branch or with no branch checked out.
+
+## Answers
+
+| Answer | Effect |
+|---|---|
+| `1 y` | Use the proposed line |
+| `1 n` | Leave the page as it is, and record the finding as declined |
+| `1 delete` | Delete the line |
+| `1 <what you want>` | Write the line your way. You see the new line before it is applied |
+| `ok` | Accept every finding that has a proposed line |
+| Nothing | The finding stays open |
 
 ## Output
 
@@ -75,12 +86,13 @@ The skill never pushes, and never edits `CHANGELOG.md`.
 | Section | Holds |
 |---|---|
 | Answer | What was wrong and what needs a decision, in plain English, then the counts |
-| Applied | Corrections made, each with its commit |
+| Applied | Corrections made, each with its commit and who decided it |
 | Asked | Statements the repository disproves, numbered |
 | Judged by a model | What the model found, numbered |
+| Declined | What you chose to leave as it is, with no changelog line |
 | Unverified | What a script could not settle |
 | Gate gaps | Findings that an existing check should have caught, with the name of the check |
-| Size limits | Each agent document, its size and its limit |
+| Size limits | Each agent document over its limit, or one line saying that none is |
 | Changelog draft | One `Fixed` line for each corrected place that a user of the project can read |
 | Coverage | The commit, the rules, what the model read and what it did not |
 
@@ -123,7 +135,7 @@ The skill runs these for you. Each can also be run alone. `lib/` is in the plugi
 | `lib/docs-map.py` | Prints which files are documentation | Printed | Not used | The folder is not a git repository |
 | `apply-fixes.py batches` | Splits the model's pages into groups, one for each agent | Printed | Not used | An input could not be read |
 | `apply-fixes.py combine` | Joins the model's findings to the script's, and drops one whose quote is not on its line | Written | Not used | An input could not be read |
-| `apply-fixes.py apply` | Applies corrections in one commit | It ran, and may have held some | Refused, and nothing was applied | Git failed, and the files are as they were |
+| `apply-fixes.py apply` | Applies corrections in one commit, and records the answers | It ran, and may have held some | Refused, and nothing was applied | Git failed, and the files are as they were |
 | `build-report.py` | Writes the report | Written | Some words are missing, and nothing was written | An input could not be read |
 | `report-check.py` | Checks the report against the run, with nine rules | The report is complete | A rule failed | The checker could not prove itself |
 

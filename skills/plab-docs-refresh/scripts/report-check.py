@@ -23,9 +23,10 @@ THE RULES (DS-03, docs refresh)
   R3  every finding carries its file, line, claim, evidence and proposed fix,
       and one the maintainer is asked about carries a number and a confidence
   R4  every gate gap is listed and names the gate
-  R5  every applied fix names its commit, and a held fix gives its reason
+  R5  every applied fix names its commit and who decided it, and a held fix
+      gives its reason
   R6  the changelog draft holds one `Fixed` line for each corrected place
-      outside `docs/internal/`, and no other
+      outside `docs/internal/` that was not declined, and no other
   R7  the Answer's counts match the run file
   R8  every document in scope that nobody judged, and every judged finding
       that was dropped, is listed under Coverage
@@ -42,7 +43,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SECTIONS = ["Answer", "Applied", "Asked", "Judged by a model", "Unverified", "Gate gaps", "Size limits", "Changelog draft", "Coverage"]
+SECTIONS = ["Answer", "Applied", "Asked", "Judged by a model", "Declined", "Unverified", "Gate gaps", "Size limits", "Changelog draft", "Coverage"]
 PARTS = ["File", "Line", "Claim", "Evidence", "Proposed fix"]
 SAMPLE = Path(__file__).resolve().parent.parent / "examples" / "sample-report"
 
@@ -85,10 +86,10 @@ def check(text, run, commit_files=None):
 
     want = {}
     for f in run["findings"]:
-        want[f["id"]] = ("Applied" if f["id"] in state["applied"] else "Judged by a model" if f["status"] == "judged"
+        want[f["id"]] = ("Applied" if f["id"] in state["applied"] else "Declined" if state["answers"].get(f["id"]) == "declined" else "Judged by a model" if f["status"] == "judged"
                          else "Asked" if f["status"] == "false" else "Unverified")
     by_id, seen, numbers = {f["id"]: f for f in run["findings"]}, {}, []
-    for name in ("Applied", "Asked", "Judged by a model", "Unverified"):
+    for name in ("Applied", "Asked", "Judged by a model", "Declined", "Unverified"):
         for title, part in blocks(body[name]):
             fid = part.get("Id", "").strip("`")
             if fid not in want:
@@ -112,6 +113,8 @@ def check(text, run, commit_files=None):
                     bad.append("R3 `%s` has no confidence of high, medium or low" % fid)
             if fid in state["applied"] and part.get("Commit", "").strip("`") != state["applied"][fid][:9]:
                 bad.append("R5 `%s` was applied and does not name its commit" % fid)
+            if fid in state["applied"] and not part.get("Decided by", "").startswith("the maintainer" if fid in state["answers"] else "the script"):
+                bad.append("R5 `%s` does not say who decided it" % fid)
             if fid in state["held"] and not part.get("Held"):
                 bad.append("R5 `%s` was held and does not say why" % fid)
     for fid in want:
@@ -125,14 +128,14 @@ def check(text, run, commit_files=None):
             bad.append("R4 the gate gap `%s` is missing or does not name its gate" % fid)
 
     places = {"%s:%d" % (f["file"], f["line"]) for f in run["findings"]
-              if f["status"] != "unverified" and f["rule"] != "budget-over" and not f["file"].startswith("docs/internal/") and not is_changelog(f["file"])}
+              if want[f["id"]] not in ("Unverified", "Declined") and f["rule"] != "budget-over" and not f["file"].startswith("docs/internal/") and not is_changelog(f["file"])}
     drafts = re.findall(r"^- Fixed: (.*) \(`([^`]+)`\)$", body["Changelog draft"], re.M)
     lines = [l for l in body["Changelog draft"].splitlines() if l.startswith("- ")]
     if len(lines) != len(drafts) or any(not words.strip() for words, _ in drafts) or sorted(p for _, p in drafts) != sorted(places):
         bad.append("R6 the changelog draft covers %s and should cover %s" % (sorted(p for _, p in drafts), sorted(places)))
 
-    tally = [sum(v == s for v in want.values()) for s in ("Applied", "Asked", "Judged by a model", "Unverified")]
-    counts = "Checked %d documents: %d applied, %d to ask about, %d judged by a model, %d unverified." % (run["checked"]["documents"], *tally)
+    tally = [sum(v == s for v in want.values()) for s in ("Applied", "Asked", "Judged by a model", "Declined", "Unverified")]
+    counts = "Checked %d documents: %d applied, %d to ask about, %d judged by a model, %d declined, %d unverified." % (run["checked"]["documents"], *tally)
     if counts not in body["Answer"]:
         bad.append("R7 the Answer does not say: %s" % counts)
 
@@ -166,7 +169,7 @@ def mutations(text, run):
     applied = {f["file"] for f in run["findings"] if f["id"] in run["run"]["applied"]}
     first_unverified = text.index("### ", text.index("## Unverified"))
     end = text.index("\n### ", first_unverified) if "\n### " in text[first_unverified:text.index("## Gate gaps")] else text.index("## Gate gaps")
-    judged = text[text.index("### ", text.index("## Judged by a model")):text.index("## Unverified")]
+    judged = text[text.index("### ", text.index("## Judged by a model")):text.index("## Declined")]
     yield "R1", text.replace("## Size limits\n", "## Budgets\n"), applied
     yield "R2", text[:first_unverified] + text[end:], applied
     yield "R2", text.replace(judged, "").replace("## Unverified\n", "## Unverified\n\n" + judged, 1), applied
@@ -174,6 +177,7 @@ def mutations(text, run):
     yield "R3", re.sub(r"^- \*\*Confidence:\*\*.*\n", "", text, count=1, flags=re.M), applied
     yield "R4", re.sub(r"(## Gate gaps\n(?:.*\n)*?- `[^`]+`: ).*", r"\1a check", text, count=1), applied
     yield "R5", re.sub(r"^- \*\*Commit:\*\*.*\n", "", text, count=1, flags=re.M), applied
+    yield "R5", text.replace("- **Decided by:** the maintainer", "- **Decided by:** the script", 1), applied
     yield "R5", re.sub(r"^- \*\*Held:\*\*.*\n", "", text, count=1, flags=re.M), applied
     yield "R6", text.replace("- Fixed: ", "- Fixed: another line (`docs/other.md:1`)\n- Fixed: ", 1), applied
     yield "R7", re.sub(r"Checked \d+ documents", "Checked 9999 documents", text, count=1), applied

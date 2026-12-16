@@ -34,7 +34,12 @@
       "claim": "The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.",
       "span": "skills/plab-x/missing.md",
       "evidence": "path does not exist: `skills/plab-x/missing.md` is not in the repository",
-      "fix": null,
+      "fix": {
+        "old": "The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.",
+        "new": "The guide is `docs/guide.md`.\n\nIt holds the rules.\n\nRead it first.",
+        "auto": false,
+        "basis": "the maintainer's answer"
+      },
       "proposal": "Correct the path, or delete the reference.",
       "gate": null
     },
@@ -47,7 +52,12 @@
       "claim": "Run `plab-ghost` first.",
       "span": "plab-ghost",
       "evidence": "there is no `skills/plab-ghost/` folder",
-      "fix": null,
+      "fix": {
+        "old": "Run `plab-ghost` first.",
+        "new": null,
+        "auto": false,
+        "basis": "the maintainer's answer"
+      },
       "proposal": "Name a current skill, or delete the mention.",
       "gate": null
     },
@@ -221,11 +231,20 @@
       }
     ],
     "applied": {
-      "count-stale:AGENTS.md:3:16e018ec": "69010d8c2ccaa91020237933fbd461bce71a27a0",
-      "version-claim:docs/notes.md:7:c07b8ffc": "69010d8c2ccaa91020237933fbd461bce71a27a0"
+      "count-stale:AGENTS.md:3:16e018ec": "9b96e5cb8e307be8d43b156d67da17802a341747",
+      "version-claim:docs/notes.md:7:c07b8ffc": "9b96e5cb8e307be8d43b156d67da17802a341747",
+      "path-missing:README.md:3:3b2226b2": "ce7f99d31ab2913b3d8e72d4e6b488fe82bb0d8a",
+      "name-missing:README.md:5:ebd1200f": "ce7f99d31ab2913b3d8e72d4e6b488fe82bb0d8a"
     },
     "held": {
       "judged-self-promise:docs/log.md:3:bd06475a": "the line has changed since the report"
+    },
+    "answers": {
+      "judged-tense:CHANGELOG.md:1:00000000": "accepted",
+      "judged-self-promise:docs/log.md:3:bd06475a": "accepted",
+      "path-missing:README.md:3:3b2226b2": "accepted",
+      "name-missing:README.md:5:ebd1200f": "accepted",
+      "flag-missing:docs/notes.md:3:02bccc8d": "declined"
     }
   }
 }

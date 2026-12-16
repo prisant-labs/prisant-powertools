@@ -1,6 +1,6 @@
 ---
 name: plab-docs-refresh
-description: "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest with a patch and a confidence. Drafts a changelog line for each reader-facing correction. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
+description: "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest. Use before a release, after adding or renaming a skill, flag or file, or when coming back to a repository. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
 argument-hint: "[--all]"
 disable-model-invocation: true
 license: MIT
@@ -81,17 +81,28 @@ Exit 1 names each gap: fix the words and build again, and never edit the report 
 
 Show the answer, then each numbered finding under Asked and Judged by a model: the place, the sentence, why it looks wrong, the proposed line and the confidence. Take one line, such as `1 y, 3 n`, or `ok` for every finding with a proposed line. A finding without one needs a direction, such as `2 delete` or `4 say it is planned`, so say which those are. Silence approves nothing. Mention the unverified findings by number only, and never present one as false.
 
-Apply the accepted ones by id, which may be several at once:
+Turn the reply into `<temp>/answers.json`, with one entry for each finding that was answered and none for the others:
 
-```bash
-python <skill>/scripts/apply-fixes.py apply --repo <project root> --run <temp>/run.json --ids <id> <id>
+```json
+{
+  "<id>": "y",
+  "<id>": "n",
+  "<id>": {"new": "<the whole line, reworded as asked>"},
+  "<id>": {"new": null}
+}
 ```
 
-A finding with no replacement text needs an edit by hand: write it, show it, and commit it on the branch. Then repeat step 4.
+`y` uses the proposed line, `n` leaves the page as it is and records that, and `null` deletes the line. When the maintainer gave a direction and not the exact words, show the lines you wrote before applying them. Then apply, and repeat step 4:
+
+```bash
+python <skill>/scripts/apply-fixes.py apply --repo <project root> --run <temp>/run.json --answers <temp>/answers.json
+```
+
+Never edit the run file by hand. A correction that reaches beyond the reported line is an ordinary edit: make it, commit it on the branch, and say so in the reply, because the report cannot show it.
 
 ### 6. Confirm
 
-Run step 1's command again. Every corrected finding must be gone, and one still present is reported as failed. Reply with the answer, the number applied, what is still open, and the report's path. Do not push. Offer `/plab-ship` to carry the branch.
+Run step 1's command again, into a new file. Every corrected finding must be gone, and one still present is reported as failed. The script cannot recheck a judged finding, so read its line. Reply with the answer, the number applied, what is still open, and the report's path. Do not push. Offer `/plab-ship` to carry the branch.
 
 ## Constraints
 

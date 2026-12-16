@@ -89,6 +89,12 @@ def judge_file(work, read, *findings):
     return path
 
 
+def answers(tmp, given):
+    path = Path(tmp) / "answers.json"
+    write(path, json.dumps(given))
+    return path
+
+
 def status(repo):
     return subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
 
@@ -141,7 +147,7 @@ def test_chain(tmp, br, keep_sample):
     data["findings"].append(dict(judged[0], id="judged-tense:CHANGELOG.md:1:00000000", file="CHANGELOG.md", line=1,
                                  fix={"old": "# Changelog", "new": "# Changes", "auto": False}))
     write(out, json.dumps(data))
-    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--ids", "judged-tense:CHANGELOG.md:1:00000000")
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(work, {"judged-tense:CHANGELOG.md:1:00000000": "y"}))
     check("a changelog is never edited", code == 0 and "edits a changelog" in said and not status(repo), said)
     data = read_json(out)
     data["findings"].pop()
@@ -153,8 +159,26 @@ def test_chain(tmp, br, keep_sample):
     original = page.read_text(encoding="utf-8")
     write(page, original.replace("at the end of it", "at the bottom"))
     dc.fixture_git(repo, "commit", "-q", "-am", "someone edits the page")
-    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--ids", judged[0]["id"])
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(work, {judged[0]["id"]: "y"}))
     check("a fix whose line has changed since the report is held", code == 0 and "the line has changed" in said and "at the bottom" in page.read_text(encoding="utf-8"), said)
+
+    # One round of answers: new words, a deleted line, a refusal to change, and two left open.
+    by_place = {"%s:%d" % (f["file"], f["line"]): f["id"] for f in read_json(out)["findings"]}
+    path, name, ignored, flag = (by_place[p] for p in ("README.md:3", "README.md:5", "README.md:7", "docs/notes.md:3"))
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(work, {path: "y"}))
+    check("a yes to a finding with no proposed line is refused, and says what is needed", code == 1 and "needs the text to use" in said and not status(repo), said)
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers",
+                     answers(work, {path: {"new": "The guide is `docs/guide.md`.\n\nIt holds the rules.\n\nRead it first."}, name: {"new": None}, flag: "n"}))
+    data, readme = read_json(out), (repo / "README.md").read_text(encoding="utf-8")
+    check("new words and a deleted line land in one commit, with no doubled blank line",
+          code == 0 and data["run"]["applied"][path] == data["run"]["applied"][name] == head(repo) and not status(repo)
+          and "The guide is `docs/guide.md`.\n\nIt holds the rules.\n\nRead it first.\n\nSee `private" in readme, (said, readme))
+    check("a declined finding is recorded and left as it was", data["run"]["answers"][flag] == "declined" and flag not in data["run"]["applied"]
+          and "--no-such-flag" in (repo / "docs/notes.md").read_text(encoding="utf-8"), data["run"])
+    found = [f for f in data["findings"] if f["id"] == ignored][0]
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--dry-run", "--answers", answers(work, {ignored: {"new": "Ask for the details."}}))
+    check("a line that moved is followed to its new place", code == 0 and json.loads(said)["applied"] == [ignored]
+          and readme.splitlines()[found["line"] - 1] != found["claim"], said)
 
     words = work / "words.json"
     report = work / "report.md"
@@ -173,6 +197,9 @@ def test_chain(tmp, br, keep_sample):
         write(SAMPLE / "words.json", words.read_text(encoding="utf-8"))
         write(SAMPLE / "report.md", br.build(data, read_json(words))[0])
     code, said = run(HERE / "report-check.py", report, "--run", out, "--repo", repo)
+    text = report.read_text(encoding="utf-8")
+    declined = text[text.index("## Declined"):text.index("## Unverified")]
+    check("a declined finding is listed as declined, with no changelog line", flag in declined and "docs/notes.md:3" not in text[text.index("## Changelog draft"):], declined)
     check("the report of a real run passes its checker", code == 0 and "CLEAN" in said, said)
 
     write(report, report.read_text(encoding="utf-8").replace("- **Evidence:**", "- **Because:**", 1))
@@ -212,17 +239,17 @@ def test_guards(tmp):
     repo, _, out = start(tmp, "ids")
     fid = [f["id"] for f in read_json(out)["findings"] if f["status"] == "judged"][0]
     write(repo / "scratch.txt", "untracked\n")
-    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--ids", fid)
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {fid: "y"}))
     check("an accepted finding is applied, alone, beside an untracked file that is left alone", code == 0 and list(read_json(out)["run"]["applied"]) == [fid]
           and JUDGED["new"] in (repo / "docs/log.md").read_text(encoding="utf-8") and status(repo) == "?? scratch.txt\n", said)
-    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--ids", "no-such-id")
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {"no-such-id": "y"}))
     check("an unknown id is refused", code == 1 and "no finding has the id" in said, said)
 
     repo, _, out = start(tmp, "crlf")
     page = repo / "docs" / "log.md"
     page.write_bytes(page.read_bytes().replace(b"\n", b"\r\n"))
     dc.fixture_git(repo, "commit", "-q", "-am", "windows line endings")
-    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--ids", fid)
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {fid: "y"}))
     data = page.read_bytes()
     check("a fix keeps the file's line endings", code == 0 and JUDGED["new"].encode() + b"\r\n" in data and data.count(b"\n") == data.count(b"\r\n"), said)
 
@@ -232,18 +259,18 @@ def test_guards(tmp):
     hook.write_bytes(b"#!/bin/sh\nexit 1\n")
     hook.chmod(0o755)
     before = head(repo)
-    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--ids", fid)
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {fid: "y"}))
     check("a commit that fails leaves the files as they were", code == 2 and head(repo) == before and JUDGED["quote"] in (repo / "docs/log.md").read_text(encoding="utf-8"), said)
 
     # The guard that matters most, removed.
     source = (HERE / "apply-fixes.py").read_text(encoding="utf-8")
-    guard = 'if not 1 <= n <= len(lines) or split_ending(lines[n - 1])[0] != finding["fix"]["old"]:'
+    guard = "if n < len(bodies) and bodies[n] == old:"
     mutant = tmp / "mutant.py"
-    write(mutant, source.replace(guard, "if not 1 <= n <= len(lines):"))
+    write(mutant, source.replace(guard, "if n < len(bodies):"))
     repo, _, out = start(tmp, "mutant")
     write(repo / "docs" / "log.md", "# Log\n\nA different sentence that nobody reported.\n")
     dc.fixture_git(repo, "commit", "-q", "-am", "the page is rewritten")
-    run(mutant, "apply", "--repo", repo, "--run", out, "--ids", fid)
+    run(mutant, "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {fid: "y"}))
     check("without the line check the wrong sentence would be overwritten, so the check is what protects it",
           source.count(guard) == 1 and "A different sentence" not in (repo / "docs/log.md").read_text(encoding="utf-8"))
 

@@ -4,11 +4,11 @@
 
 The skill count in the README was out of date and is corrected. One page promises a record of its changes and keeps none.
 
-Checked 13 documents: 2 applied, 5 to ask about, 1 judged by a model, 2 unverified.
+Checked 13 documents: 4 applied, 2 to ask about, 1 judged by a model, 1 declined, 2 unverified.
 
 ## Applied
 
-A script found each of these, computed the correction from the repository, and the line still matched.
+Each of these is corrected, in the commit it names.
 
 ### A count that is out of date in `AGENTS.md`, line 3
 
@@ -18,7 +18,30 @@ A script found each of these, computed the correction from the repository, and t
 - **Claim:** `Two general-purpose agent skills for the sample repository.`
 - **Evidence:** the text says Two and the repository has 3 skills
 - **Proposed fix:** replace the line with `Three general-purpose agent skills for the sample repository.`
-- **Commit:** `69010d8c2`
+- **Commit:** `9b96e5cb8`
+- **Decided by:** the script, which computed the new text from the repository
+
+### A path that does not exist in `README.md`, line 3
+
+- **Id:** `path-missing:README.md:3:3b2226b2`
+- **File:** `README.md`
+- **Line:** 3
+- **Claim:** ``The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.``
+- **Evidence:** path does not exist: `skills/plab-x/missing.md` is not in the repository
+- **Proposed fix:** replace the line with ``The guide is `docs/guide.md`. It holds the rules. Read it first.``
+- **Commit:** `ce7f99d31`
+- **Decided by:** the maintainer
+
+### A skill that does not exist in `README.md`, line 5
+
+- **Id:** `name-missing:README.md:5:ebd1200f`
+- **File:** `README.md`
+- **Line:** 5
+- **Claim:** ``Run `plab-ghost` first.``
+- **Evidence:** there is no `skills/plab-ghost/` folder
+- **Proposed fix:** delete the line
+- **Commit:** `ce7f99d31`
+- **Decided by:** the maintainer
 
 ### A version that is out of date in `docs/notes.md`, line 7
 
@@ -28,33 +51,14 @@ A script found each of these, computed the correction from the repository, and t
 - **Claim:** `` `plab-a` 1.0.0 is the current version. ``
 - **Evidence:** `plab-a` is at 1.1.0, and the text says 1.0.0
 - **Proposed fix:** replace the line with `` `plab-a` 1.1.0 is the current version. ``
-- **Commit:** `69010d8c2`
+- **Commit:** `9b96e5cb8`
+- **Decided by:** the script, which computed the new text from the repository
 
 ## Asked
 
-The repository disproves each of these. Answer by number, such as `1 y, 2 n`.
+The repository disproves each of these. Answer by number, such as `1 y, 2 n`, or with the words to use.
 
-### 1. A path that does not exist in `README.md`, line 3
-
-- **Id:** `path-missing:README.md:3:3b2226b2`
-- **File:** `README.md`
-- **Line:** 3
-- **Claim:** ``The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.``
-- **Evidence:** path does not exist: `skills/plab-x/missing.md` is not in the repository
-- **Proposed fix:** Correct the path, or delete the reference.
-- **Confidence:** high, because a script found it and the repository disproves it
-
-### 2. A skill that does not exist in `README.md`, line 5
-
-- **Id:** `name-missing:README.md:5:ebd1200f`
-- **File:** `README.md`
-- **Line:** 5
-- **Claim:** ``Run `plab-ghost` first.``
-- **Evidence:** there is no `skills/plab-ghost/` folder
-- **Proposed fix:** Name a current skill, or delete the mention.
-- **Confidence:** high, because a script found it and the repository disproves it
-
-### 3. A citation of a file git ignores in `README.md`, line 7
+### 1. A citation of a file git ignores in `README.md`, line 7
 
 - **Id:** `ignored-cite:README.md:7:35e0384f`
 - **File:** `README.md`
@@ -64,17 +68,7 @@ The repository disproves each of these. Answer by number, such as `1 y, 2 n`.
 - **Proposed fix:** Cite a tracked file, or say what the file holds instead of pointing at it.
 - **Confidence:** high, because a script found it and the repository disproves it
 
-### 4. A flag that does not exist in `docs/notes.md`, line 3
-
-- **Id:** `flag-missing:docs/notes.md:3:02bccc8d`
-- **File:** `docs/notes.md`
-- **Line:** 3
-- **Claim:** `` `plab-a` accepts `--no-such-flag` on every run. `plab-a` accepts `--known` too. ``
-- **Evidence:** neither the argument hint nor the scripts of `plab-a` define `--no-such-flag`
-- **Proposed fix:** Name a flag the skill defines, or delete the mention.
-- **Confidence:** high, because a script found it and the repository disproves it
-
-### 5. A path that does not exist in `skills/plab-a/SKILL.md`, line 13
+### 2. A path that does not exist in `skills/plab-a/SKILL.md`, line 13
 
 - **Id:** `path-missing:skills/plab-a/SKILL.md:13:8ac1e06d`
 - **File:** `skills/plab-a/SKILL.md`
@@ -88,7 +82,7 @@ The repository disproves each of these. Answer by number, such as `1 y, 2 n`.
 
 No script can prove these. A model read the document and judged that it contradicts itself. Answer by number.
 
-### 6. A promise the document does not keep in `docs/log.md`, line 3
+### 3. A promise the document does not keep in `docs/log.md`, line 3
 
 - **Id:** `judged-self-promise:docs/log.md:3:bd06475a`
 - **File:** `docs/log.md`
@@ -98,6 +92,19 @@ No script can prove these. A model read the document and judged that it contradi
 - **Proposed fix:** replace the line with `Changes to this page are in the git history.`
 - **Confidence:** medium
 - **Held:** the line has changed since the report
+
+## Declined
+
+The maintainer chose to leave each of these as it is.
+
+### A flag that does not exist in `docs/notes.md`, line 3
+
+- **Id:** `flag-missing:docs/notes.md:3:02bccc8d`
+- **File:** `docs/notes.md`
+- **Line:** 3
+- **Claim:** `` `plab-a` accepts `--no-such-flag` on every run. `plab-a` accepts `--known` too. ``
+- **Evidence:** neither the argument hint nor the scripts of `plab-a` define `--no-such-flag`
+- **Proposed fix:** Name a flag the skill defines, or delete the mention.
 
 ## Unverified
 
@@ -138,7 +145,6 @@ The repository sets no size limits for its agent documents.
 - Fixed: a statement in `README.md` that was no longer true (`README.md:3`)
 - Fixed: a statement in `README.md` that was no longer true (`README.md:5`)
 - Fixed: a statement in `README.md` that was no longer true (`README.md:7`)
-- Fixed: a statement in `docs/notes.md` that was no longer true (`docs/notes.md:3`)
 - Fixed: a statement in `docs/notes.md` that was no longer true (`docs/notes.md:7`)
 - Fixed: a statement in `skills/plab-a/SKILL.md` that was no longer true (`skills/plab-a/SKILL.md:13`)
 - Fixed: a statement in `docs/log.md` that was no longer true (`docs/log.md:3`)

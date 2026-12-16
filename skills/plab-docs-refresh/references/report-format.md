@@ -14,7 +14,7 @@
 ```
 
 - **`answer`** is two to five plain sentences for someone who reads nothing else. Say what was wrong, what is fixed, and what needs a decision. When nothing was wrong, say that. Do not name rules, ids or counts, because the report adds the counts itself.
-- **`changelog`** has one entry for each corrected or proposed place that a user of the project can read. The key is `<file>:<line>`. The value completes the sentence "Fixed: ...", so write what was wrong as the reader saw it. The builder names any entry that is missing and any that is not needed. Places under `docs/internal/` and in a changelog need none.
+- **`changelog`** has one entry for each corrected or proposed place that a user of the project can read. The key is `<file>:<line>`. The value completes the sentence "Fixed: ...", so write what was wrong as the reader saw it. The builder names any entry that is missing and any that is not needed, such as one for a declined finding. Places under `docs/internal/` and in a changelog need none.
 
 ## The sections, in order
 
@@ -24,6 +24,7 @@
 | Applied | Computed fixes and accepted findings, each with its commit |
 | Asked | Statements the repository disproves, numbered, waiting for an answer |
 | Judged by a model | What the judge found, numbered, waiting for an answer |
+| Declined | What the maintainer chose to leave as it is. It gets no changelog line |
 | Unverified | What a script noticed and could not settle. It is not a claim that the page is wrong |
 | Gate gaps | Findings an existing check should have caught, with the check's name |
 | Size limits | Agent documents over their limit in `.github/docs-budgets.json` |

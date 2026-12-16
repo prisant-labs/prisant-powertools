@@ -5,7 +5,7 @@ USAGE
 -----
   apply-fixes.py batches --repo <root> --findings <facts.json>
   apply-fixes.py combine --repo <root> --findings <facts.json> [--judged <judged.json>] --out <run.json>
-  apply-fixes.py apply   --repo <root> --run <run.json> [--ids <id> ...] [--dry-run]
+  apply-fixes.py apply   --repo <root> --run <run.json> [--answers <answers.json>] [--dry-run]
 
 `batches` splits the documents the judge should read into groups, one group per
 agent, by size, so that no agent gets more than it reads with care.
@@ -16,12 +16,20 @@ finding whose quote is not on its line, gives the rest an id, and records which
 documents in the judge's scope nobody read.
 
 `apply` applies fixes in one commit and writes what happened into the run file.
-Without `--ids` it takes every finding whose `fix.auto` is true: a script found
-it and the replacement text was computed from the repository. With `--ids` it
-takes exactly the named findings, which the maintainer accepted.
+Without `--answers` it takes every finding whose `fix.auto` is true: a script
+found it and the replacement text was computed from the repository. With
+`--answers` it takes exactly the maintainer's answers, one for each finding id:
 
-A fix is held, with its reason recorded, when its line no longer matches the
-text the report quoted, when its file has uncommitted edits, or when its file
+  {"<id>": "y",                     use the proposed line
+   "<id>": "n",                     decline: never asked again, never drafted
+   "<id>": {"new": "<text>"},       use this in place of the whole line
+   "<id>": {"new": null}}           delete the line
+
+A finding with no answer stays open.
+
+A line that moved is followed when its text is in the file exactly once. A fix
+is held, with its reason recorded, when its line no longer matches the text the
+report quoted, when its file has uncommitted edits, or when its file
 is a changelog, which only the maintainer or `/plab-ship` edits. On the default
 branch, or with no branch checked out, nothing is applied at all.
 
@@ -153,8 +161,60 @@ def combine(repo, facts, judged):
     run["findings"] = facts["findings"] + kept
     run["run"] = {"branch": current, "default_branch": default, "may_apply": bool(current) and current != default,
                   "judged_read": sorted(set(read) & set(scope)), "judged_missing": [f for f in scope if f not in read],
-                  "dropped": dropped, "applied": {}, "held": {}}
+                  "dropped": dropped, "applied": {}, "held": {}, "answers": {}}
     return run
+
+
+def locate(lines, finding):
+    """Where the reported line is now, counted from 0, or None when it changed."""
+    old, n = finding["fix"]["old"], finding["line"] - 1
+    bodies = [split_ending(line)[0] for line in lines]
+    if n < len(bodies) and bodies[n] == old:
+        return n
+    return bodies.index(old) if old.strip() and bodies.count(old) == 1 else None
+
+
+def rewrite(lines, edits):
+    """The file's lines with each edit made: {index: new text, or None to delete the line}."""
+    out = []
+    for i, line in enumerate(lines):
+        if i not in edits:
+            # A deleted paragraph would leave two blank lines where there was one.
+            if out and not line.strip() and not out[-1].strip() and i - 1 in edits and edits[i - 1] is None:
+                continue
+            out.append(line)
+        elif edits[i] is not None:
+            ending = split_ending(line)[1]
+            out.append((ending or "\n").join(edits[i].splitlines()) + ending)
+    return out
+
+
+def take_answers(run, answers):
+    """Record each answer, and return the accepted findings with the text to use."""
+    by_id, chosen = {f["id"]: f for f in run["findings"]}, []
+    for i, answer in answers.items():
+        if i not in by_id:
+            raise Refused("no finding has the id %s" % i)
+        f = by_id[i]
+        if i in run["run"]["applied"]:
+            raise Refused("%s is already applied" % i)
+        if answer == "n":
+            continue
+        if answer == "y":
+            if not (f.get("fix") or {}).get("new"):
+                raise Refused("%s has no proposed line, so its answer needs the text to use, or null to delete the line" % i)
+        elif isinstance(answer, dict) and "new" in answer and (answer["new"] is None or isinstance(answer["new"], str) and answer["new"].strip()):
+            if answer["new"] == f["claim"]:
+                raise Refused("the text given for %s is the line as it is" % i)
+            f["fix"] = {"old": f["claim"], "new": answer["new"], "auto": False, "basis": "the maintainer's answer"}
+        else:
+            raise Refused("the answer for %s is not `y`, `n`, or an object with `new`" % i)
+        chosen.append(f)
+    for i, answer in answers.items():
+        run["run"]["answers"][i] = "declined" if answer == "n" else "accepted"
+        if answer == "n":
+            run["run"]["held"].pop(i, None)
+    return chosen
 
 
 def held_reason(repo, finding, root_files):
@@ -165,14 +225,12 @@ def held_reason(repo, finding, root_files):
         return "git does not track the file"
     if git(repo, "status", "--porcelain", "--", path).strip():
         return "the file has uncommitted edits"
-    lines = lines_of(Path(repo) / path)
-    n = finding["line"]
-    if not 1 <= n <= len(lines) or split_ending(lines[n - 1])[0] != finding["fix"]["old"]:
+    if locate(lines_of(Path(repo) / path), finding) is None:
         return "the line has changed since the report"
     return None
 
 
-def apply(repo, run, ids, dry):
+def apply(repo, run, answers, dry):
     state = run.get("run")
     if state is None:
         raise Broken("this is not a run file; make one with `combine`")
@@ -181,14 +239,8 @@ def apply(repo, run, ids, dry):
         raise Refused("no branch is checked out, so nothing was applied")
     if current == default:
         raise Refused("`%s` is the default branch, so nothing was applied. Create a branch and run again" % current)
-    by_id = {f["id"]: f for f in run["findings"]}
-    if ids:
-        for i in ids:
-            if i not in by_id:
-                raise Refused("no finding has the id %s" % i)
-            if not (by_id[i].get("fix") or {}).get("new"):
-                raise Refused("%s has no replacement text, so it needs an edit by hand" % i)
-        chosen = [by_id[i] for i in dict.fromkeys(ids)]
+    if answers is not None:
+        chosen = take_answers(run, answers)
     else:
         chosen = [f for f in run["findings"] if (f.get("fix") or {}).get("auto")]
     chosen = [f for f in chosen if f["id"] not in state["applied"]]
@@ -199,7 +251,7 @@ def apply(repo, run, ids, dry):
     edits, held = {}, {}
     for f in chosen:
         reason = held_reason(repo, f, root_files)
-        key = (f["file"], f["line"])
+        key = (f["file"], None if reason else locate(lines_of(Path(repo) / f["file"]), f))
         if reason is None and key in edits and edits[key][0] != f["fix"]["new"]:
             reason = "another fix changes the same line; run again after it lands"
         if reason:
@@ -217,13 +269,11 @@ def apply(repo, run, ids, dry):
     try:
         for name in files:
             lines = lines_of(Path(repo) / name)
-            for (f, n), (new, _) in edits.items():
-                if f == name:
-                    lines[n - 1] = new + split_ending(lines[n - 1])[1]
+            lines = rewrite(lines, {n: new for (f, n), (new, _) in edits.items() if f == name})
             (Path(repo) / name).write_bytes("".join(lines).encode("utf-8"))
-        body = "\n".join("- %s line %d" % (f, n) for f, n in sorted(edits))
+        body = "\n".join("- %s line %d" % (f, n + 1) for f, n in sorted(edits))
         count = len(edits)
-        subject = "docs: correct %d %s found by the docs check" % (count, "statement" if count == 1 else "statements")
+        subject = "docs: correct %d %s found by the docs %s" % (count, "line" if count == 1 else "lines", "check" if answers is None else "refresh, as answered")
         git(repo, "commit", "-q", "-m", subject, "-m", body, "--only", "--", *files)
     except (Broken, OSError) as exc:
         for name, data in originals.items():
@@ -253,7 +303,7 @@ def main(argv=None):
     a = sub.add_parser("apply", help="apply fixes in one commit")
     a.add_argument("--repo", required=True)
     a.add_argument("--run", required=True)
-    a.add_argument("--ids", nargs="+", help="findings the maintainer accepted")
+    a.add_argument("--answers", help="the maintainer's answers; without it, only the computed fixes are applied")
     a.add_argument("--dry-run", action="store_true", help="say what would be applied, and change nothing")
     args = ap.parse_args(argv)
     try:
@@ -269,7 +319,7 @@ def main(argv=None):
                      "may" if run["run"]["may_apply"] else "may not"))
         else:
             run = load(args.run)
-            result = apply(args.repo, run, args.ids, args.dry_run)
+            result = apply(args.repo, run, load(args.answers) if args.answers else None, args.dry_run)
             if not args.dry_run:
                 save(args.run, run)
             print(json.dumps(result, indent=2, ensure_ascii=False))
