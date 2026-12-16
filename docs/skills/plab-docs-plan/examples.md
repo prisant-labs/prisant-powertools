@@ -72,7 +72,7 @@ The run took 63 seconds and cost $0.76. A Sonnet helper settled what kind of pag
 This run was started in one folder and read another: this plugin as it was on an earlier day, with 121 documentation files.
 
 ```text
-/plab-docs-plan E:/tmp/pt-docs-457646d
+/plab-docs-plan <folder of the older copy>
 ```
 
 ```text

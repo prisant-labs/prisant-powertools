@@ -3,65 +3,76 @@
 **Version:** 1.1.1
 **Source:** [`skills/plab-project-pulse/`](../../../skills/plab-project-pulse/)
 
-Roll every repository you keep into one private weekly pulse: what shipped, what each project says is next, and what waits on you, ranked across projects with the age of each waiting item. It reuses fresh `plab-current-status` snapshots instead of re-reading those repositories, and writes a self-contained dashboard. Manual invocation only.
+Roll every repository you keep into one private weekly pulse. It shows what shipped, what each project says is next, and what waits on you, ranked across projects with the age of each waiting item. It reuses fresh [`plab-current-status`](../plab-current-status/README.md) snapshots instead of reading those repositories again, and it writes a dashboard that opens in any browser. Every flag, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
----
+The skill runs only when you type its name. It never commits, pushes or publishes, and it changes no repository.
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Check what you need. You need Python 3.11 or later and `git` on your path. The GitHub command line `gh` is optional. Without it, the pulse has no release or pull request counts.
+2. Create the settings file. Copy the example in [`references/settings-example.md`](../../../skills/plab-project-pulse/references/settings-example.md) to `.claude/plab-project-pulse.local.md` in the repository you run the skill from, and keep it out of git. Edit every value. The file names your root folders, how deep to search, your commit author pattern, your time zone, the output folder and the state file. The [reference](reference.md#the-settings-file) describes each key.
+3. In Claude Code, type:
 
-```
-/plab-project-pulse
-```
+   ```text
+   /plab-project-pulse
+   ```
 
-The run lands in `<output_dir>/YYYY-MM-DD/`. Open `dashboard.html` in a browser, or read `readout.md`.
+4. Wait for the reply. It gives the run folder, a three-sentence answer, the three oldest waiting items and the checker's result line.
+5. Open `dashboard.html` in the run folder `<output_dir>/YYYY-MM-DD/` with a browser, or read `readout.md` beside it.
 
-### Common Invocations
+A full run launches a few model agents to read repositories that have no fresh snapshot. For a run with no agent at all, add `--quick`:
 
-```
-# The full weekly run: facts, log readers and scouts for active repositories
-/plab-project-pulse
-
-# No agents at all: facts, snapshots and carried entries only
+```text
 /plab-project-pulse --quick
+```
 
-# Reuse the digest the usage audit already wrote for the same week
+To reuse the session-log digest that [`plab-usage-audit`](../plab-usage-audit/README.md) wrote for the same week, pass it with `--digest`, and no log reader runs:
+
+```text
 /plab-project-pulse --digest audits/2026-11-06_claude-usage/data/digest.jsonl
 ```
 
-### Setup
+## When to use it
 
-Copy the example in [`references/settings-example.md`](../../../skills/plab-project-pulse/references/settings-example.md) to `.claude/plab-project-pulse.local.md` in the repository you run it from, and keep it gitignored. It names your roots, depth, author pattern, time zone, output folder and state file. Python 3.11 or later and git on PATH; `gh` optional.
+- At the weekly review, to see where everything stands and which decisions wait on you.
+- When you want the waiting items of every project in one list, oldest first.
+- When you want to know which active repository to document next. The readout lists each active repository that has no fresh snapshot, with "run `/plab-current-status` there". A snapshot makes the next pulse cheaper and deeper.
 
----
+## When to use something else
 
-## How It Differs From plab-current-status
+| You want | Use |
+|---|---|
+| Where one project stands, and what to do next in it | [`/plab-current-status`](../plab-current-status/README.md). It reads the one repository you are in, in depth, and writes a Markdown file to that repository's `_local/_status/` |
+| To answer the waiting decisions | [`/plab-resolve-open-items`](../plab-resolve-open-items/README.md). The pulse offers it and never starts it |
+| What the repository contains and what is wrong with it | [`/plab-audit`](../plab-audit/README.md) |
+| Your own Claude Code spend and routing | [`/plab-usage-audit`](../plab-usage-audit/README.md) |
 
-| | `plab-current-status` | `plab-project-pulse` |
+The two skills divide the question. "Where is this project?" is `/plab-current-status`. "Where is everything?" is the pulse, which keeps one entry per repository and never writes a snapshot.
+
+## How to tell it worked
+
+- The reply names the run folder and ends with the checker's result line, `CLEAN: canary proved, ...`. The word "canary" means the checker first proved that each of its eleven rules can fail.
+- The run folder holds `pulse.json`, `coverage.md`, `readout.md` and `dashboard.html`. The [reference](reference.md#output) lists every file.
+- `coverage.md` states what the run could not see, such as repositories without an upstream or failed `gh` calls. A gap is written down and never left silent.
+- The dashboard shows one card for each repository the pulse found.
+
+To check a finished folder yourself, from the plugin's `skills/plab-project-pulse/scripts/` folder:
+
+```bash
+python pulse-check.py <run folder>
+```
+<!-- not run: it holds a placeholder that the reader replaces -->
+
+## Troubleshooting
+
+| What you see | Why | What to do |
 |---|---|---|
-| Question | Where does this project stand, and what do I do next in it? | Where does everything stand, and what waits on me? |
-| Scope | The one repository you are in | Every repository under your roots |
-| Depth | Deep | One entry per repository |
-| Output | A Markdown file in that repository's `_local/_status/` | A private folder with data, a readout and a dashboard |
-
-"Where is this project?" runs `/plab-current-status`. "Where is everything?" runs the pulse. A repository with a snapshot newer than its last commit costs the pulse no agent, and the readout lists the active repositories whose snapshot is missing or stale, so running `/plab-current-status` there makes the next pulse cheaper and deeper.
-
-## What a Run Does
-
-1. `derive-pulse-facts.py` finds every repository, sweeps git read-only, optionally asks `gh`, classifies each repository as active or dormant, carries dormant entries forward, reads fresh snapshots, ages waiting items and finds recent work in folders git does not protect.
-2. In `--week`, log readers and scouts read only the active repositories without a fresh snapshot, and each scout's count is checked.
-3. The main loop picks at most ten next steps across everything.
-4. `build-pulse.py` writes `pulse.json` and `coverage.md`, and updates the state only after validation.
-5. In `--week`, `readiness.py` and one judge agent rank the active repositories' work by readiness for a long autonomous run, against seven criteria: a GitHub remote, passing tests, a spec with acceptance criteria, agent instructions, checkpointed stages, safe tests and a clean branch. Three are scored by the script, and four by the judge.
-6. `render.py` writes the dashboard, and `pulse-check.py` checks all of it.
-
-## Safety
-
-- No command changes a repository: no fetch, pull, checkout or commit.
-- No agent may open a credential file.
-- All output is private, and the skill never commits, pushes or publishes.
-
-## Specification
-
-[PP-01 (project pulse skill)](../../internal/release-plans/_unassigned/PP-01_project-pulse/spec.md). D1, D2, D4 and D5 were decided on 2026-11-01, and D2's readiness ranking was built in 1.1.0. D3, a GitHub Projects feed, waits until the board's trial ends on 2026-11-08.
+| The skill stops and shows the example settings | The settings file is missing | Create `.claude/plab-project-pulse.local.md` from the example, then run again |
+| The skill asks you for `--out` | The output folder is inside a git repository that does not ignore it, and a pulse is private | Pass `--out` with a folder outside every repository, or add the folder to the repository's ignore file |
+| `BROKEN: no configured root is a readable directory` | Not one root in your settings exists | Fix `roots`, using full paths, and run again |
+| The report lists gaps about `gh` | `gh` is not installed, not signed in, or timed out | The pulse still ran. Sign in with `gh auth login`, or accept the gap |
+| The checker prints `R9` or another rule name and exit 1 | The output broke a rule | The skill fixes each named failure and runs it again. Read the named rule in the [reference](reference.md#the-eleven-rules) |
+| The checker exits 2 | It could not prove its rules or could not read the folder | Treat the output as unverified, never as clean |
+| A dormant repository shows an old entry | Dormant repositories keep the entry they had when last refreshed, with that date on the card | Nothing is wrong. It refreshes when the repository next has a commit or a session log |
+| A waiting item's age restarted | Its wording changed between runs, and the age is matched by repository and text | Nothing to fix. It is a known limit |
+| Spend shows as unknown | No `projects.json` from the usage audit was given, or its folders matched no repository | Pass the usage audit's `projects.json` for the same week to `build-pulse.py` with `--spend`. The settings key `usage_projects_json` is not read in this version. Spend that matches no repository is named in the gaps |

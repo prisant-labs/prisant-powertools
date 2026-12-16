@@ -3,299 +3,81 @@
 **Version:** 1.6.2
 **Source:** [`skills/plab-release-plan/`](../../../skills/plab-release-plan/)
 
-Manage a version-scoped release plan. Owns the release folder, the `_unassigned/` -> release promotion ceremony, the aggregation table, hygiene gates, and the doc-update checklist that gates the tag.
+Keep one folder for everything that goes into a version: its plan, the specs of the work in it, and the plans for building each one. The skill creates the folder, moves into it the work you mean to ship, keeps a table of what is inside, and tells you whether the version can be tagged yet. It checks hygiene gates and a checklist of documents to update, and it never tags anything itself. Every subcommand is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
----
+The skill runs only when you type its name, because it moves folders and a stray phrase should not start it.
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Write the specs first. Each spec lives in its own folder in `docs/internal/release-plans/_unassigned/`, which is where [`/plab-spec`](../plab-spec/README.md) writes it. Those folders are named like `S-07_retry-policy`, with an effort id and a short name.
 
-Create a new release:
+2. Create the release, with its version and a theme. The theme names the folder, and the version is only stored inside the plan:
 
-```
-/plab-release-plan --create v1.5.0
-```
+   ```text
+   /plab-release-plan --create v1.5.0 --theme "Retry policy"
+   ```
 
-Move work into it:
+3. Move the efforts you mean to ship into it:
 
-```
-/plab-release-plan --promote --from _unassigned --to v1.5.0 S-07 S-09
-```
+   ```text
+   /plab-release-plan --promote --from _unassigned --to v1.5.0 S-07 S-09
+   ```
 
-Check readiness:
+4. Check whether you can tag yet. This reads and never writes, so run it as often as you like:
 
-```
-/plab-release-plan --gate v1.5.0
-```
+   ```text
+   /plab-release-plan --gate v1.5.0
+   ```
 
-### Five Subcommands
+5. Read the report. It lists each gate as PASS or FAIL with the cause, and counts the checklist boxes you have ticked. Fix the causes, tick the boxes, and run it again. When it says `READY`, the tag is yours to cut.
 
-| Subcommand | What it does |
-|-----------|--------------|
-| `--create vX.Y.Z` | Start a new release: create the folder, write `plan.md` inside it, scaffold the doc-update checklist and hygiene gates section |
-| `--promote --from _unassigned --to vX.Y.Z S-NN ...` | Move named per-effort folders into the release; update spec frontmatter (`target-release`, `linked-release`); refresh aggregation |
-| `--demote --from vX.Y.Z [--to _unassigned] S-NN` | Reverse promote: move the effort folder back, clear spec frontmatter. `--to` defaults to `_unassigned` |
-| `--update vX.Y.Z` | Regenerate the aggregation table + dynamic frontmatter (`spec-count`, `plan-count`, `checklist-complete`) by walking the folder |
-| `--gate vX.Y.Z` | Read-only readiness report. Walks the 5 hygiene gates + counts the doc-update checklist. Reports pass/fail per gate |
+Two more subcommands help along the way. `--update vX.Y.Z` refreshes the table of efforts after a spec's status changes. `--demote --from vX.Y.Z S-07` moves an effort back out of a release.
 
-### Installation
+## When to use it
 
-Install via the prisant-labs marketplace:
+- You are scoping a release: which efforts go in, and which wait.
+- You want to move an effort into a release, or out of one.
+- You want to know what stands between you and a tag.
 
-```bash
-/plugin marketplace add prisant-labs/agent-plugins
-/plugin install prisant-powertools@prisant-labs
-```
+## When to use something else
 
-Or symlink into a project:
+| You want | Use |
+|---|---|
+| To write the spec | [`/plab-spec`](../plab-spec/README.md) |
+| To write the implementation plan | The template, `docs/internal/release-plans/implementation-plan-template.md` |
+| To tag or push | Do it yourself. The skill says when the release is ready, and does no more |
+| To add an acceptance criterion | Edit the spec, or run `/plab-spec --revise`. The skill refuses to add one |
+| To change the content of the CHANGELOG, README or HISTORY | Edit them. The skill only keeps the list of what to update |
+| Release notes, or a question about what already shipped | The CHANGELOG, and the GitHub Releases page |
+| To carry a finished branch through to merge and release | [`/plab-ship`](../plab-ship/README.md) |
 
-```bash
-ln -s /path/to/prisant-powertools/skills/plab-release-plan .claude/skills/plab-release-plan
-```
+## How to tell it worked
 
-### Invocation
+- After `--create`, a folder `plan_NN_<theme>/` holds a `plan.md`, and `status` is `draft`. [An example](examples.md#how-to-start-a-release-plan).
+- After `--promote`, the effort's folder is under the release folder, and no longer under `_unassigned/`. The spec's `linked-release` names the plan, and the plan's `includes` lists the effort. The aggregation table has a row for it.
+- After `--gate`, you get a verdict: `READY`, `NOT READY TO SHIP`, or `INCONCLUSIVE`. `INCONCLUSIVE` means that the release holds no efforts yet, and that no gate was evaluated.
+- Nothing is committed. `git status` shows the new and moved files, for you to review and commit.
 
-**Manual only from 1.6.0, provisionally.** The skill ships with `disable-model-invocation: true` again, so it never fires on its own and runs only when you type `/plab-release-plan` with a subcommand. It shipped with the flag through 1.3.0, was auto-discoverable from 1.4.0 to 1.5.1, and regained it by the maintainer's ruling of 2026-10-17.
+## Troubleshooting
 
-The skill has never been run in this repository. It was built for release plans numbered in advance, while versions are now assigned at ship time, and its readiness gate (f) cites two files this repository does not have. A review of the wider release plan will decide whether the flag comes off again or the skill is retired.
+| What you see | Why | What to do |
+|---|---|---|
+| The gate says `INCONCLUSIVE` | The release holds no efforts, so gates (a) to (e) have nothing to check | Promote an effort in. [An example](examples.md#how-to-read-a-gate-on-an-empty-release) |
+| Gate (a) fails | An effort's spec is still a `draft` | Review the spec, and commit it so that its status is `committed` |
+| Gate (b) fails | An effort has no `implementation-plan.md` | Write the plan, or add a waiver with a reason to the plan's frontmatter |
+| Gates (c), (d) and (e) pass, but show "0 of 0 plans" | There are no plans, so they checked nothing | Clear gate (b). They then become real checks |
+| Gate (f) fails | The plugin manifests do not declare this version | Bump both `plugin.json` files and merge to main before tagging |
+| `--create` refuses, naming a plan | Another plan already carries that version | Change that plan's `target-version`, or pick a different version |
+| `--promote` refuses a whole batch | One effort is missing, or its folder already exists in the release | Fix that one, or promote the others in a separate command |
+| The plan says an effort is in `includes` but shows no row | A promote or demote left the plan out of step | Run `--update vX.Y.Z`. It reconciles the plan with the folders |
+| The checklist row does not fit your project | The eight built-in rows assume a plugin repository | Tick it as `[x] N/A - <reason>`. An N/A note counts as checked |
+| A request to add an acceptance criterion is refused | They belong in the spec | Edit the spec, or run `/plab-spec --revise` |
 
-Cutting a release is a deliberate act performed on a handful of days. A skill that reshapes release folders should not be reachable by an ambiguous phrase match mid-conversation.
-
----
-
-## The Release Folder
-
-The release folder is **self-contained**. The plan document lives inside its own folder, alongside per-effort subfolders as peers.
-
-```
-docs/internal/release-plans/
-├── plan_v1.4.0/                                  # release folder
-│   ├── plan_v1.4.0.md                            # the release plan document
-│   ├── S-07_retry-policy/                        # per-effort folder
-│   │   ├── spec.md
-│   │   └── implementation-plan.md
-│   └── S-05_config-loader-refactor/
-│       ├── spec.md
-│       └── implementation-plan.md
-├── _unassigned/                                  # pre-release home, per-effort shape
-│   └── S-09_effort-intake/
-│       └── spec.md
-└── release-checklist.yaml                        # optional, project-level checklist extensions
-```
-
-The release is the **closure boundary**: when `v1.4.0` ships, every artifact under `plan_v1.4.0/` is frozen together as a coherent unit. The skill never modifies a released folder.
-
----
-
-## The Aggregation Table
-
-Auto-generated by `--update` from the folder walk. Never hand-edit rows; if you find yourself wanting to, run `--update` instead.
-
-```markdown
-| id | title | spec-status | plan-status | AC-coverage | has-plan? |
-|----|-------|-------------|-------------|-------------|-----------|
-| S-07 | Retry policy with backoff | committed | executing | complete | yes |
-| S-05 | Config loader refactor | draft | (none) | (none) | no |
-```
-
-The skill walks `plan_NN_<slug>/<id>_<slug>/` subfolders, reads each effort's `spec.md` and `implementation-plan.md` frontmatter, and reports facts. No inference.
-
----
-
-## The Five Hygiene Gates
-
-Gates block tagging. `--gate` reports current pass/fail. Defined in [`references/hygiene-gates.md`](../../../skills/plab-release-plan/references/hygiene-gates.md):
-
-| Gate | Condition |
-|------|-----------|
-| **(a) Spec status** | Every effort's `spec.md` has `status: committed` or `fulfilled` (no `draft`) |
-| **(b) Coupled plan** | Every effort folder has an `implementation-plan.md`, or is waived in `gate-waivers` |
-| **(c) AC coverage** | Every `implementation-plan.md` has `ac-coverage: complete` |
-| **(d) Phases done** | Every plan's completion table shows every phase `Done` |
-| **(e) Staleness** | No `spec.md` edited after its sibling `implementation-plan.md` |
-
-Plus the **doc-update checklist** (next section).
-
-### Gate waivers
-
-Genuine exceptions get explicit waivers in the release plan's frontmatter:
-
-```yaml
-gate-waivers:
-  - id: S-12
-    gate: b
-    reason: "One-line README fix; no implementation plan needed."
-```
-
-Waivers require a reason. `--gate` shows waived items as `PASS (waived: <reason>)` so they remain visible rather than silent.
-
----
-
-## The Doc-Update Checklist
-
-A table in `plan.md` with checkboxes. Every box must be checked before the tag.
-
-### Built-in defaults
-
-| Doc | Update |
-|-----|--------|
-| `CHANGELOG.md` | Move items from [Unreleased] to vX.Y.Z |
-| `README.md` | Bump version references |
-| `AGENTS.md` | Reflect new or renamed skills |
-| `docs/skills/README.md` | Sync per-skill version table |
-| `skills/*/HISTORY.md` | Append the version's changes per affected skill |
-| `.claude-plugin/plugin.json` | Bump plugin `version` |
-| `skills/*/SKILL.md` | Bump per-skill `version` frontmatter per affected skill |
-| Git tag `vX.Y.Z` | Create the annotated tag |
-
-### Project-level extensions
-
-Optional `docs/internal/release-plans/release-checklist.yaml` adds project-specific items:
-
-```yaml
-# Optional. Skill applies built-in defaults plus anything listed here.
-add:
-  - doc: "marketplace.json"
-    update: "Description text references new version"
-  - doc: ".github/workflows/release.yml"
-    update: "Bump version variable if used"
-```
-
-See [`references/checklist-extension.md`](../../../skills/plab-release-plan/references/checklist-extension.md) for the schema.
-
-### Per-release tweaks
-
-The generated checklist in `plan.md` is hand-editable. If a specific release needs a one-off item ("update migration guide for breaking change in v1.4.0"), edit the file directly. The next `--update` does not clobber manual additions.
-
----
-
-## Output Shape
-
-`--create` produces a self-contained release folder `docs/internal/release-plans/plan_NN_<slug>/` holding `plan.md` plus per-effort `<id>_<slug>/` subfolders as peers. The plan document includes (in order):
-
-| Section / Element | Purpose |
-|-------------------|---------|
-| Frontmatter | `type: release-plan` metadata: version, status, dates, `includes:` effort list, and `spec-count` / `plan-count` / `checklist-complete` fields computed by `--update` |
-| `## Theme` | One-line release theme (from `--theme` or defaulted) |
-| `## Context` | Optional maintainer-authored note on why this release exists |
-| `## Aggregation` | Auto-generated table (one row per effort folder: id, title, spec-status, plan-status, AC-coverage, has-plan?). Never hand-edited |
-| `## Hygiene Gates` | The five default tag-blocking gates (spec status, coupled plan, AC coverage, phases done, staleness) with a Status column updated by `--gate` |
-| `## Doc-Update Checklist` | Checkbox table of docs to update before the tag: built-in defaults plus any `release-checklist.yaml` extensions |
-| `## Open Questions / Decisions` | First-class maintainer-authored section for release-planning decisions and open questions, following the decisions-section standard |
-| `## Notes` | Maintainer-authored catch-all for anything that doesn't fit elsewhere |
-
-The aggregation, gate Status, and dynamic frontmatter are generated by walking the folder; theme, context, decisions, and notes are maintainer-authored and left untouched by `--update`. Full structural contract in [`references/plan-template.md`](../../../skills/plab-release-plan/references/plan-template.md).
-
----
-
-## Examples
-
-### Example 1: Scaffold a new release
-
-```
-$ /plab-release-plan --create v1.5.0
-
-Creating: docs/internal/release-plans/plan_v1.5.0/
-Creating: docs/internal/release-plans/plan_v1.5.0/plan_v1.5.0.md
-  (per-effort subfolders appear on --promote or plab-spec write)
-
-Aggregation table: 0 efforts (folder is empty).
-Doc-update checklist: 8 items, all unchecked.
-Hygiene gates: N/A (no efforts in scope).
-
-Next: run /plab-release-plan --promote to bring efforts in scope.
-```
-
-### Example 2: Promote work in
-
-```
-$ /plab-release-plan --promote --from _unassigned --to v1.5.0 S-07 S-05
-
-Promoting S-07 (retry policy):
-  + Move folder: _unassigned/S-07_retry-policy/
-              -> plan_v1.5.0/S-07_retry-policy/
-              (contains: spec.md, implementation-plan.md)
-  + Update spec.md frontmatter: target-release = v1.5.0,
-              linked-release = docs/internal/release-plans/plan_v1.5.0/plan_v1.5.0.md
-
-Promoting S-05 (Config loader refactor):
-  + Move folder: _unassigned/S-05_config-loader-refactor/
-              -> plan_v1.5.0/S-05_config-loader-refactor/
-              (contains: spec.md only; no implementation plan yet)
-  + Update spec.md frontmatter
-
-Updated: plan_v1.5.0.md aggregation table now shows 2 efforts.
-```
-
-### Example 3: Refuse to ship before ready
-
-```
-$ /plab-release-plan --gate v1.5.0
-
-Aggregation: 2 efforts, 1 plan, 12 AC across the release.
-
-Hygiene gates:
-  (a) spec status committed/fulfilled .......... FAIL (S-05 is draft)
-  (b) every effort has coupled plan ............ FAIL (S-05 has no plan; not waived)
-  (c) implementation plan ac-coverage complete . PASS (1 of 1)
-  (d) every phase Done ......................... FAIL (S-07: P3 In progress, P4 Not started)
-  (e) no spec edited after plan ................ PASS
-
-Doc-update checklist: 0 of 8 checked.
-
-NOT READY TO SHIP. Resolve the 3 failed gates and check the 8 doc-update items,
-then re-run --gate.
-```
-
----
-
-## The Promote / Demote Atomicity Contract
-
-Each promote or demote is atomic at the folder level: either the whole folder move + frontmatter updates complete, or the operation fails with no partial state. Details in [`references/promote-demote.md`](../../../skills/plab-release-plan/references/promote-demote.md).
-
-On a successful promote:
-
-1. The source folder no longer exists in `_unassigned/`
-2. The destination folder exists in `plan_NN_<slug>/` with all original contents
-3. The spec's `target-release` and `linked-release` frontmatter is updated
-4. The implementation plan's `linked-release` is updated (if it exists)
-5. The release plan's `includes:` list grows
-
-On a failure, the source folder is preserved with original contents; no half-move state.
-
----
-
-## Reference Files
-
-| File | Purpose |
-|------|---------|
-| [`references/plan-template.md`](../../../skills/plab-release-plan/references/plan-template.md) | Full template for `plan.md` |
-| [`references/frontmatter-schema.md`](../../../skills/plab-release-plan/references/frontmatter-schema.md) | `type: release-plan` fields, validation rules |
-| [`references/aggregation-table.md`](../../../skills/plab-release-plan/references/aggregation-table.md) | Aggregation table format; what `--update` reads from each effort |
-| [`references/hygiene-gates.md`](../../../skills/plab-release-plan/references/hygiene-gates.md) | The five default gates; how each is computed |
-| [`references/checklist-extension.md`](../../../skills/plab-release-plan/references/checklist-extension.md) | `release-checklist.yaml` schema and merge rules |
-| [`references/promote-demote.md`](../../../skills/plab-release-plan/references/promote-demote.md) | Atomicity, frontmatter side effects, failure modes |
-
-This repository is itself a worked example of the folder shape described above: see [`docs/internal/release-plans/`](../../internal/release-plans/), which holds five release folders and sixteen effort folders, plus a `release-checklist.yaml` extending the built-in defaults.
-
----
-
-## Hard Constraints
-
-1. **AC live in specs, not the release plan.** If asked to add AC, refuse and redirect to `/plab-spec --revise`.
-2. **Atomicity of promote/demote.** Move + frontmatter updates either both complete or both fail. No partial state.
-3. **Aggregation is generated, not authored.** `--update` regenerates the table; never hand-edit rows.
-4. **Status flows up from evidence.** Never auto-set `status: released`. The skill reports readiness; the human acts on it.
-5. **Checklist is a gate, not a reminder.** `--gate` reports unchecked items as FAIL. Tag time requires every box checked.
-6. **Folder is self-contained.** `plan.md` lives INSIDE `plan_NN_<slug>/`, not as a sibling.
-
----
+A gate that fails is working as intended. To ship despite a gate, record a waiver with a reason, so that the decision stays visible.
 
 ## Tips
 
-- **Run `--gate` often.** It's read-only, fast, and tells you exactly what's between you and ready.
-- **Promote drafts.** Per D1: you can promote a spec while it's still `draft`. The gate at tag time catches it. This lets you scope work into a release before the AC are fully frozen.
-- **Use waivers sparingly.** Each `gate-waiver` is an explicit decision to ship despite a missing safeguard. Document why.
-- **`--update` is safe to run anytime.** It only regenerates the dynamic sections (aggregation + dynamic frontmatter fields); maintainer-authored sections (theme, decisions, checklist text) are untouched.
-- **The doc-update checklist is the most-deferrable part of a release.** Most people leave it for the very end. If you're not sure something is ready to ship, work the checklist first - it surfaces dependencies on other docs.
+- Run `--gate` often. It is read-only and fast, and it says what is between you and ready.
+- Promote a draft if you need to. A promote does not require a committed spec, and gate (a) catches the draft before the tag.
+- Use waivers sparingly. Each one is a decision to ship without a safeguard.
+- Work the checklist early. It is the part people leave to the end, and it shows which other documents you depend on.

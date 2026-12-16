@@ -3,192 +3,70 @@
 **Version:** 1.3.4
 **Source:** [`skills/plab-spec/`](../../../skills/plab-spec/)
 
-Produce a feature specification: the contract between intent and implementation. Spec defines **what** to build and how the team knows it's done. Distinct from the implementation-plan template in `docs/internal/release-plans/` (how to build) and `/plab-strategy-brief` (explore problem space).
+Turn a feature you have decided to build into a specification: a file that says what to build and how anyone will know it is done. Every requirement and every numbered acceptance criterion in it names its source, or says honestly that it has none. The spec says what to build and never how. Every option and field is in the [reference](reference.md), real runs are in the [examples](examples.md), and the reasons for its design are in [how a spec works](how-a-spec-works.md).
 
-> **v1.1.0 note:** the default output path changed. Specs now live in per-effort folders under `release-plans/_unassigned/` (or directly in a release folder when `--target-release` is passed). The legacy `docs/internal/efforts/<id>/<id>_spec.md` path is no longer the default. That change predates this plugin; prior history remains in the private upstream.
+The skill can start itself when you ask for a spec, and typing `/plab-spec` always works. It writes one file, and committing it is left to you.
 
----
+## Quick start
 
-## Getting Started
+1. Write the effort down. An effort is a short note about one piece of work: why it matters, what you want, and what you have already decided. It can be a Markdown file anywhere in the repository. The [examples](examples.md#how-to-write-a-spec-for-one-effort) show one.
 
-### Quick Start
+2. Type the command, and name the effort by its id or its path:
 
-```
-/plab-spec --effort S-11
-```
+   ```text
+   /plab-spec --effort docs/efforts/S-01_min-length.md
+   ```
 
-This reads effort `S-11`, walks the 6-phase pipeline, and writes a spec at `docs/internal/release-plans/_unassigned/S-11_<slug>/spec.md` (the slug is auto-derived from the effort title; pass `--slug` to override).
+   If the effort is missing or the skill cannot find it, it asks you. It never invents an id.
 
-### Common Invocations
+3. Answer if it stops. The skill asks before it goes on when the effort looks like one criterion or fewer, when it looks like more than 10, or when it spans more than one type of user.
 
-```
-# Baseline - writes into _unassigned/ until a release is assigned
-/plab-spec --effort S-11
+4. Read the reply. It names the file, which is `docs/internal/release-plans/_unassigned/<id>_<slug>/spec.md`, and says how many criteria it wrote, how many claims are its own judgment, and which decisions are open.
 
-# Born directly into a release folder
-/plab-spec --effort S-11 --target-release v1.5.0
+5. Read the spec. Check each claim marked `[model-inference]`, and answer each open decision. Then commit the file yourself, and change `status` from `draft` to `committed`. The skill never does either.
 
-# Override the auto-derived slug
-/plab-spec --effort S-11 --slug my-feature
+To write the spec straight into a release folder, add `--target-release v1.5.0`. To see what would be written, add `--dry-run`. To change a spec that exists, add `--revise`. The [reference](reference.md#arguments) lists them all.
 
-# Seed from an upstream strategy brief
-/plab-spec --effort S-11 --from-brief docs/internal/.../<id>_strategy-brief.md
+## When to use it
 
-# Preview without writing
-/plab-spec --effort S-11 --dry-run
+- You have decided to build a feature, and the problem is already explored.
+- Your acceptance criteria need a home that survives a rewrite of the plan.
+- Several agents or reviewers will read the requirements, and need a file they can parse.
+- The feature spans more than one session, or ships to users.
+- You need to show where each requirement came from.
 
-# Revise an existing spec (append-only to Revisions section)
-/plab-spec --effort S-11 --revise
-```
+## When to use something else
 
-### Installation
+| You want | Use |
+|---|---|
+| To explore the problem first, and compare options | [`/plab-strategy-brief`](../plab-strategy-brief/README.md) |
+| To write the steps, the order and the owners | The implementation plan template, `docs/internal/release-plans/implementation-plan-template.md` |
+| To bundle finished work into a release | [`/plab-release-plan`](../plab-release-plan/README.md) |
+| To write a spec for a feature that is one sentence and one criterion | Write it inline in the effort |
+| To create a new skill | `/skill-creator` |
+| To document how something works today | [`/plab-docs-write`](../plab-docs-write/README.md) |
 
-Install via the prisant-labs marketplace:
+## How to tell it worked
 
-```bash
-/plugin marketplace add prisant-labs/agent-plugins
-/plugin install prisant-powertools@prisant-labs
-```
+- The file exists at the path in the reply, and its `status` is `draft`.
+- The `## Task Summary` block is the first section after the title.
+- `ac-count` in the frontmatter equals the number of `AC-` entries in the body. [The examples](examples.md#how-to-check-a-specs-counts-yourself) show a way to check.
+- Every requirement and criterion ends in `[S1]`, or in `[model-inference]`.
+- If any claim is `[model-inference]`, the frontmatter says `requires-human-review: true`, and the same claim is listed under Unverified Claims.
+- The reply says that every quality gate passes. If a gate fails, the skill stops and tells you before it delivers the file.
 
-Or symlink into a project:
+## Troubleshooting
 
-```bash
-ln -s /path/to/prisant-powertools/skills/plab-spec .claude/skills/plab-spec
-```
+| What you see | Why | What to do |
+|---|---|---|
+| The skill asks which effort you mean | `--effort` is missing, or does not match a file | Give the path to the effort file |
+| The skill says a spec already exists and writes nothing | The target path is taken, and `--revise` was not given | Use `--revise` to append a dated change, or choose another `--slug` |
+| It warns that the effort should be split | The effort needs more than 10 criteria, or spans several types of user | Split the effort into two, or say that you want one spec anyway |
+| It offers to write the spec inline | The effort is one criterion or fewer | Write it inline, or say that you want the file |
+| It asks before creating a release folder | `--target-release` names a folder that does not exist | Run [`/plab-release-plan --create`](../plab-release-plan/README.md) first, or answer yes |
+| It refuses to put the criteria in a plan, or to skip the sources | These rules never bend | Keep the criteria in the spec. If a source is missing, accept `[model-inference]` and review the claim |
+| Many claims are marked `[model-inference]` | The effort holds little that can be cited | Add sources to the effort, or review each marked claim and decide |
+| `linked-effort` holds words and not a path | The effort lives in a private folder, and a tracked file must not cite an untracked one | Leave it. The spec's Sources section holds the substance |
+| The counts in the frontmatter are wrong | The skill miscounted | Fix `ac-count` or `source-count`. They must equal the body |
 
-### Invocation
-
-**Auto-discoverable as of 1.3.0.** Through 1.2.1 this skill shipped with `disable-model-invocation: true` and ran only when typed. That flag is gone. It now fires on an explicit request to write a spec or turn requirements into acceptance criteria, and its description carries a do-NOT-fire clause covering the three ways the word "spec" appears without being a request: a passing mention, a question about an existing spec, and a request to implement one.
-
-Typing `/plab-spec` still works and is still the precise way to run it.
-
----
-
-## When to Use
-
-- A team has decided to build a feature -- the problem space is already explored
-- Acceptance criteria need a stable home that survives plan rewrites
-- Multiple agents or reviewers will read the requirements and need a parseable contract
-- The feature spans more than one session or ships to users
-- Audit trail from requirement to source is required
-
-## When NOT to Use
-
-- The problem space hasn't been explored yet -- use `/plab-strategy-brief` first
-- You're writing implementation steps -- that's `docs/internal/release-plans/implementation-plan-template.md`
-- Bundling completed features for release -- that's `/plab-release-plan`
-- The feature is one sentence and one AC -- write it inline in the effort brief
-- The skill being spec'd is itself a new skill -- use `/skill-creator` (it has its own discovery/zone flow)
-
----
-
-## The Skill Chain
-
-```
-plab-strategy-brief  ->  plab-spec  ->  implementation-plan.md  ->  [implementation]  ->  plab-release-plan
-   (explore)           (commit what)    (commit how)                                 (bundle + ship)
-```
-
-Each artifact has a distinct purpose. `plab-spec` produces the middle one: **commit what to build**, with acceptance criteria, source traceability, and links to the related effort and plan.
-
----
-
-## Output Shape
-
-Every spec includes (in order):
-
-| Section | Purpose |
-|---------|---------|
-| Frontmatter | Machine-readable metadata -- see [frontmatter-schema.md](../../../skills/plab-spec/references/frontmatter-schema.md) |
-| `## Task Summary` | Agent-updated status block -- state, not content. See [task-summary-block.md](../../../skills/plab-spec/references/task-summary-block.md) |
-| `## Purpose` | 2-4 sentences; what the feature does and why |
-| `## Scope` / `## Non-Goals` | What's in, what's deliberately out |
-| `## Users / Actors` | Who interacts, how |
-| `## Requirements` | Prose requirements with citations |
-| `## Acceptance Criteria` | Numbered AC-1, AC-2, ...; one observable outcome each; cited |
-| `## Behavior / Examples` | Walkthroughs for non-trivial AC |
-| `## Non-Functional Requirements` | Performance, security, etc. -- only what's actually constrained |
-| `## Revisions` | Append-only change log |
-| `## Sources & Evidence` | Citations with credibility classes A/B/C |
-| `## Open Questions` | Outstanding decisions |
-
-All sections required. Empty sections write `N/A - <reason>` rather than being omitted.
-
----
-
-## Examples
-
-Canonical worked examples live in the skill's references:
-
-- **[Simple example](../../../skills/plab-spec/references/examples/example-spec-simple.md)** -- 3 AC, 1 source, small CI-script feature. Shows the template applied to a minimal case.
-- **[Complex example](../../../skills/plab-spec/references/examples/example-spec-complex.md)** -- 7 AC, 4 sources, multi-actor (plab-ai-review), with mid-implementation Task Summary state and a Revisions entry. Shows the template at full complexity.
-
-A third set of worked artifacts ships in this repository itself: every `spec.md` under `docs/internal/release-plans/` was written to this template. Sixteen of them exist across five planned releases, at a range of sizes.
-
----
-
-## Key Concepts
-
-**Spec vs implementation-plan vs strategy-brief.** Three distinct artifacts. Spec is the stable contract (what to build). Implementation plan is the dynamic implementation steps (how, who, when). Strategy-brief is the upstream exploration (why, what are the options). An AC change never touches a plan; a phase reorder never touches a spec.
-
-**Task Summary block.** Separates state from content. As implementation progresses, agents update the Task Summary block at the top (AC fulfillment, revision count, open-questions count) without rewriting the spec body. This keeps the spec stable while still reflecting reality.
-
-**Source traceability.** Every requirement and AC cites either an external source `[Sn]` (listed in Sources & Evidence with credibility class A/B/C) or is marked `[model-inference]`. No unsourced claims -- if there's no source, mark it honestly.
-
-**Append-only revisions.** Committed AC are never silently rewritten. To change an AC, mark the original as superseded with a date marker and add a new numbered AC. The Revisions table records the change. Stable AC IDs let plans, tests, and PRs reference the same AC across time.
-
-**Constraint-driven enforcement.** The skill refuses to relax its rules under pressure -- "just skip sources, I'm in a hurry" or "put the AC in the plan, it's simpler" get rejected. The rules exist because the ecosystem (plans, releases, audits) depends on them.
-
----
-
-## Reference Files
-
-Loaded on demand per SKILL.md's references table:
-
-| File | Purpose | When to Read |
-|------|---------|-------------|
-| `references/spec-template.md` | Full output template with all sections | Building the output |
-| `references/frontmatter-schema.md` | Required + optional frontmatter fields, validation rules | Populating frontmatter |
-| `references/task-summary-block.md` | Position, structure, update rules for the status block | Writing or updating the block |
-| `references/ac-format.md` | AC writing rules, Given/When/Then pattern, common smells | Writing acceptance criteria |
-| `references/source-traceability.md` | Citation format, credibility classes, model-inference marker | Sourcing requirements and AC |
-| `references/examples/example-spec-simple.md` | Worked example: 3 AC, small feature | When stuck on shape for a simple case |
-| `references/examples/example-spec-complex.md` | Worked example: 7 AC, multi-actor, with revisions | When stuck on shape for a complex case |
-
----
-
-## Hard Constraints
-
-Non-negotiable. Pressure tests (deadline, "just this once", user insistence) do not relax them:
-
-1. **AC lives in the spec.** Never in the plan. If asked to write AC into a plan, the skill refuses and redirects.
-2. **Every claim has a source.** External `[Sn]` citation or `[model-inference]` marker.
-3. **Frontmatter required fields are required.** `id`, `title`, `type`, `status`, `created`, `updated`, `linked-effort`, `ac-count`.
-4. **Spec stays in scope.** No problem re-exploration, no implementation steps, no feature bundling.
-5. **Task Summary at top.** Position is load-bearing -- other agents update it; they expect to find it there.
-6. **Revisions are append-only.** Never silently rewrite committed AC.
-
-See [SKILL.md § Hard Constraints](../../../skills/plab-spec/SKILL.md) for the full list with enforcement notes.
-
----
-
-## Workflow (What Happens When You Invoke)
-
-1. **Intake & scope check** -- resolves `--effort`, size-checks AC count, confirms output doesn't already exist (unless `--revise`)
-2. **Locate and gather sources** -- reads effort brief, strategy-brief, linked issue, ADRs
-3. **Build frontmatter + Task Summary block** -- writes the top-of-file contract
-4. **Write requirements + AC** -- with citations per each; updates Task Summary AC checklist
-5. **Add behavior, examples, NFR, revisions, open questions** -- rounds out the spec
-6. **Verify quality gates** -- runs 8 structural + source checks before declaring done
-
-Each phase produces verifiable output. If a gate fails in Phase 6, the skill surfaces the failure to the user before writing the final file.
-
----
-
-## Improvement Ideas
-
-Candidates for future versions (propose them in `docs/internal/ideas/`):
-
-- **v1.1.0**: clearer bias toward `N/A` for empty NFR sections; open-questions count auto-sync; user-session credibility-class guidance
-- **v1.2.0**: AC-smell detector with rewrite suggestions; auto-detect "is this better as inline-in-effort?" via size check
-- **Future**: spec linter script (structural validation beyond CI frontmatter lint); cross-LLM review (`/plab-ai-review`) of sample outputs
+A real refusal is in [the examples](examples.md#how-to-read-a-refusal-to-overwrite).

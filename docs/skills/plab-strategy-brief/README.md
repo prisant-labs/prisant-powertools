@@ -3,230 +3,79 @@
 **Version:** 1.1.1
 **Source:** [`skills/plab-strategy-brief/`](../../../skills/plab-strategy-brief/)
 
-Transform messy, unstructured thinking into a structured, decision-ready analysis document with a consistent 7-section anatomy.
+Turn a pile of unsorted thoughts into a written analysis that you can act on. You paste your notes as they are, and the skill gives back one document that restates what you meant, widens the problem, weighs the options, and says which one to start with. Every rule, section and lens is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
----
+Typing the skill's name starts it, and so do phrases such as "help me think through", "brain dump", "make sense of this" and "80/20 analysis".
 
-## Getting Started
+## Quick start
 
-### Quick Start
+1. Install the plugin by typing these two lines in Claude Code:
 
-Paste your raw thinking into Claude and say something like:
+   ```text
+   /plugin marketplace add prisant-labs/agent-plugins
+   /plugin install prisant-powertools@prisant-labs
+   ```
 
-```
-Help me think through whether we should migrate from Postgres to DynamoDB.
-Here's what I'm weighing: [paste brain dump]
-```
+2. Write down what is on your mind, in any order, with typos. You need at least two separate threads, such as a choice you are weighing and a worry about it. A single clear question is better asked in chat.
 
-Or explicitly:
+3. Type the name of the skill and paste your notes after it:
 
-```
-/plab-strategy-brief
-[paste your messy notes]
-```
+   ```text
+   /plab-strategy-brief I keep going back and forth about Tally, the little word counter in this folder. [...] Help me think through what to do next.
+   ```
 
-The skill produces a standalone markdown document - not inline chat. The output is designed to be saved, shared, and referenced later. See [Output Location](#output-location) for where it lands.
+4. Wait for the reply. It summarizes the brief and names the file.
 
-### What You'll Need
+5. Open the file, which is in `_output/plab-strategy-brief/` under the folder where you started. Read section 1 first. It says, in your own terms, what the skill understood. If that is wrong, the rest is wrong, so say what is wrong and ask for the brief again.
 
-- Raw input with at least 2 substantive threads (the skill skips clarifying questions when input is sufficient)
-- A problem worth analyzing (not a simple factual question)
+6. Read section 5, the 80/20 recommendation. It stands alone, so you can read it without the rest.
 
-### Installation
+7. Answer the open questions at the end. They are yours to decide, and the skill leaves each one marked as pending.
 
-Install via the prisant-labs marketplace:
+## When to use it
 
-```bash
-/plugin marketplace add prisant-labs/agent-plugins
-/plugin install prisant-powertools@prisant-labs
-```
+- You have scattered notes, and you want them organized and argued through.
+- You want pros, cons, several different approaches and one recommendation in the same document.
+- You are tired or busy, and you want the structure done for you.
 
----
+## When to use something else
 
-## When to Use
+| You want | Use |
+|---|---|
+| A quick answer to a plain question | Ask in chat. The skill is for problems with more than one thread |
+| A polished document improved | Ask for edits directly. The skill analyses, and it does not edit |
+| A search of sources with no thinking of your own to start from | Ask for research directly |
+| A second model to challenge the brief | [`/plab-ai-review`](../plab-ai-review/README.md) |
+| The brief's decisions answered one at a time | [`/plab-resolve-open-items`](../plab-resolve-open-items/README.md) |
+| A specification of what to build once you have decided | [`/plab-spec`](../plab-spec/README.md) |
 
-- You have a brain dump, stream-of-consciousness notes, or scattered thoughts that need structure
-- You want help thinking through a problem with pros/cons, approaches, and a recommendation
-- You say things like "help me think through X", "summarize and expand", "what's the 80/20"
-- You're combining multiple analytical requests ("give me pros/cons AND approaches AND next steps")
-- You're tired or busy and want Claude to do the structural heavy lifting
+Typing the skill's name runs it even on a small question. On a one-line question about quote style, it wrote all seven sections, as the [examples](examples.md#how-to-read-what-it-does-with-a-small-question) show.
 
-## When NOT to Use
+## How to choose where the file goes
 
-- Simple factual questions ("what's the syntax for X?")
-- Editing or polishing already-structured documents
-- Code review or debugging
-- Quick yes/no decisions that don't need analysis
-
----
-
-## The 7-Section Output
-
-Every output follows this anatomy, scaled to input complexity:
-
-### 1. What I Understand (Input Mirror)
-
-Reflects your input back in organized form. Surfaces assumptions, sub-threads, and gaps. This is the most important validation step - if the mirror is wrong, the analysis will be wrong.
-
-*100-300 words*
-
-### 2. Problem Space (Expansion)
-
-Expands beyond what you framed: why it matters now, desired outcomes, stakeholders, adjacent problems. Uses JTBD framing when applicable.
-
-*200-500 words*
-
-### 3. Analysis (Lenses)
-
-Applies analytical frameworks to your problem. Always uses the 5 core lenses (Strengths, Weaknesses, Risks, Open Questions, Concerns) plus 2-4 situational lenses selected for relevance.
-
-*300-800 words*
-
-### 4. Approaches (Distinct Paths)
-
-2-4 genuinely different paths. Each with pros, cons, risks, effort estimate, and commentary. No padding - if only 2 viable paths exist, present 2.
-
-*400-1,200 words*
-
-### 5. The 80/20 Recommendation
-
-What gets 80% of the value for 20% of the effort. Opinionated, specific, actionable. This section must stand alone - some readers skip straight here.
-
-*150-400 words*
-
-### 6. Evidence & Source Map
-
-Sources consulted, data points relied on, and gaps in sourcing. Honest about what's well-supported vs. inferred.
-
-*Variable*
-
-### 7. Uncertainties & Open Items
-
-What's unsure, what needs human judgment, follow-up prompts for deeper exploration.
-
-*100-300 words*
-
----
-
-## Output Location
-
-Briefs are written to `_output/plab-strategy-brief/<slug>-<YYYY-MM-DD>.md` relative to your working directory,
-where `<slug>` is a 3-6 word kebab-case derivation of the topic. The `_output/` root is shared with the
-plugin's other producing skills and is intended to be gitignored at the project level.
-
-To override it, name a destination in the request or pass `--out`:
+By default the file is `_output/plab-strategy-brief/<slug>-<date>.md`, where the slug is three to six words about the topic. Say where you want it in the same message, or give `--out`:
 
 | You say | Result |
 |---|---|
-| `--out /path/to/brief.md` | Written to that exact file |
-| `--out /path/to/dir` | Written to `<dir>/<slug>-<YYYY-MM-DD>.md` |
-| "as a chat artifact only", "do not save" | No disk write |
+| `--out /path/to/brief.md` | The brief is written to that file |
+| `--out /path/to/folder` | The brief is written to that folder, named `<slug>-<date>.md` |
+| "as a chat artifact only" or "do not save" | Nothing is written to disk |
 
----
+## How to tell it worked
 
-## Examples
+- A file exists with seven numbered sections, from "What I Understand" to the open questions.
+- Section 1 describes your situation in terms you recognize.
+- Section 5 names one thing to do first, and one thing to leave alone for now.
+- Section 6 says which claims were checked and which are the skill's reasoning. If it consulted no source, it says so.
 
-### Example 1: Simple Input
+## Troubleshooting
 
-**Input:** "I'm thinking about switching from Notion to Todoist for task management. Notion is getting slow and I never check my tasks in it."
-
-**Output:** ~1,000 words. Clarifies the real problem (friction, not "Notion is bad"), presents 2 approaches (switch vs. restructure Notion), recommends based on whether the core issue is discoverability or performance.
-
-### Example 2: Medium Input
-
-**Input:** A paragraph mixing tool evaluation concerns, organizational workflow gaps, and half-formed ideas about notification fatigue.
-
-**Output:** ~2,000 words. Separates threads (tool, process, people), applies Friction Analysis and JTBD lenses, presents 3 approaches (change tool, change process, change both), recommends the 80/20 path.
-
-### Example 3: Complex Input
-
-**Input:** A long brain dump mixing technical architecture, organizational politics, stakeholder opinions, compliance constraints, and timeline pressure.
-
-**Output:** ~3,500 words. Maps 4 stakeholder groups, applies Dependency Analysis and Second-Order Effects lenses, presents 4 distinct approaches with effort/risk matrices, gives a staged 80/20 recommendation with concrete first steps.
-
-### What It Won't Do
-
-- "Should I use tabs or spaces?" - Too trivial for structured analysis
-- "Here's my polished proposal, make it better" - That's editing, not strategy
-- "What's the best JavaScript framework?" - That's research, not thinking amplification
-
----
-
-## Depth Scaling
-
-The output scales automatically based on input complexity:
-
-| Complexity | Signals | Total Length |
-|------------|---------|-------------|
-| Simple | 1 clear question, narrow scope | 800-1,500 words |
-| Medium | 2-3 threads, some ambiguity | 1,500-2,500 words |
-| Complex | 4+ threads, broad scope, many unknowns | 2,500-4,000 words |
-
----
-
-## Reference Files
-
-| File | Purpose | When to Read |
-|------|---------|-------------|
-| `references/section-guide.md` | Per-section authoring guidance with word counts, structure options, techniques | When customizing section behavior |
-| `references/analysis-lenses.md` | Full catalog: 5 core + 10 situational + 3 domain-specific lenses | When understanding which analytical frameworks apply |
-| `references/template.md` | Output skeleton with instructional comments | When examining the exact output structure |
-| `references/examples.md` | 3 complexity-level examples + 3 anti-examples | When understanding what good vs. bad output looks like |
-
-### Analysis Lenses
-
-The skill draws from a catalog of analytical frameworks:
-
-**Core (always applied):** Strengths, Weaknesses, Risks, Open Questions, Concerns
-
-**Situational (pick 2-4 based on relevance):**
-- JTBD (Jobs to Be Done)
-- Stakeholder Mapping
-- Opportunity Cost
-- Reversibility
-- Scalability
-- Dependencies
-- Constraint Analysis
-- Second-Order Effects
-- Build vs. Buy
-- Effort-to-Value
-- Time Horizon
-
-**Domain-specific:**
-- Product: MoSCoW, RICE
-- Technical: Complexity Budget, Coupling Analysis
-- Personal: Friction Analysis, Automation Readiness
-
----
-
-## Skill Files
-
-```
-skills/plab-strategy-brief/
-├── SKILL.md                        # Core instructions (~130 lines)
-├── references/
-│   ├── section-guide.md            # Per-section writing guidance
-│   ├── analysis-lenses.md          # Full lens catalog
-│   ├── template.md                 # Output skeleton
-│   └── examples.md                 # Worked examples + anti-examples
-```
-
----
-
-## Tips
-
-- **Section 5 is the most important section.** Some readers skip straight to the 80/20 recommendation. Make sure it stands alone.
-- **Don't force 3 approaches.** If only 2 viable paths exist, present 2. A filler "hybrid" approach is padding.
-- **The mirror step catches misunderstandings.** It might seem like wasted space, but surfacing assumptions before analysis prevents going deep on the wrong problem.
-- **Use web search for current topics.** If the input involves current tools, market conditions, or verifiable facts, the skill should search before analyzing.
-- **Follow-up artifacts are valuable.** After the brief, the skill can generate a spec, decision doc, or action plan as a logical next step.
-
----
-
-## Improvement Ideas
-
-- Add domain-specific output variants (product brief, technical brief, personal decision)
-- Support collaborative mode where the user iterates on specific sections
-- Track which lenses are most frequently useful (usage analytics)
-- Add a "quick brief" mode (~500 words) for simpler decisions
-- Support structured input (not just brain dumps) - e.g., pre-filled templates with constraints
+| What you see | Why | What to do |
+|---|---|---|
+| A long brief for a short question | The skill scales its length to your notes, but a typed name always runs it | Ask in chat next time, or paste more of what you are weighing |
+| One question before any brief | Your notes were too vague to start from | Answer in a sentence. The skill asks only one |
+| No file, and the brief is in the reply | You said "do not save", or the skill was told to answer in chat | Ask it to write the brief to a file |
+| The file is not where you looked | It is written under the folder where Claude Code started | Search for `_output/plab-strategy-brief/` there, or use `--out` |
+| Section 1 says something you did not mean | It rebuilt your meaning from a thin or ambiguous note | Correct it in a reply, and ask for the brief again |
+| The last section is called "Open Questions & Decisions" and holds numbered decisions, not a list of uncertainties | The skill's template uses that section name, and its description says "Uncertainties & Open Items" | Either is the same last section. Answer the decisions yourself, or with `/plab-resolve-open-items` |
+| A claim has no source | The skill reports what it could not check | Look at the evidence gaps in section 6 |

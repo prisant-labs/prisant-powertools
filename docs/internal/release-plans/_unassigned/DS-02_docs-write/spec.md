@@ -21,11 +21,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** committed. The skill is built: phases 1 to 8 of the plan are done, and 14 of 16 criteria are met
-**Last updated:** 2026-12-16 by claude (Opus 5.5), the skill built and criteria AC-1 to AC-14 met
+**Status:** committed. The skill is built: every phase of the plan is done, and all 16 criteria are met. It is not released
+**Last updated:** 2026-12-16 by claude (Opus 5.5), the tutorial, the three pages for every skill, and criteria AC-15 and AC-16 met
 **Linked plan:** [implementation-plan.md](implementation-plan.md), eleven phases, built third, after DS-03 (docs refresh) and DS-01 (docs plan)
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-write`
-**Revisions:** 8
+**Revisions:** 9
 
 ### Acceptance Criteria Fulfillment
 
@@ -43,12 +43,12 @@ priority: P2
 - [x] AC-12: The report drafts one CHANGELOG line per reader-facing page change, and the run never edits CHANGELOG.md
 - [x] AC-13: An explanation page on the cold reader ships with the first release, linked from the documentation standard
 - [x] AC-14: The skill ships a guide, a reference page and worked examples, and writes pages to the shared documentation guide and templates
-- [ ] AC-15: A tutorial takes a newcomer through all three docs skills on a sample repository, and works as written
-- [ ] AC-16: Every skill in this repository has the three pages, and the documentation guide names this repository's best page of each type
+- [x] AC-15: A tutorial takes a newcomer through all three docs skills on a sample repository, and works as written
+- [x] AC-16: Every skill in this repository has the three pages, and the documentation guide names this repository's best page of each type
 
 ### Currently In Progress
 
-AC-15 (the tutorial) and AC-16 (three pages for every skill, and a best example of each type), in phases 9 to 11 of the plan.
+Nothing. The results, and where the build differs from its steps, are in phases 9 to 11 of the plan.
 
 ---
 
@@ -183,6 +183,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
 | 2026-12-15 | claude (Opus 5.5) | revised | Committed, with no question open. **AC-14, AC-15 and AC-16 added**, so `ac-count` goes from 13 to 16. Reason: the maintainer asked on 2026-12-15: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example. Also create a reference documentation about the types, structure, best practices, etc". The new reference is `references/documentation-guide.md`, with `references/documentation-templates.md` |
 | 2026-12-16 | claude (Opus 5.5) | revised | AC-1 to AC-14 marked met, with the skill built. No criterion changed. The plan records where the build differs from its steps |
+| 2026-12-16 | claude (Opus 5.5) | revised | AC-15 and AC-16 marked met. No criterion changed. AC-16 says that the list of older skills is empty; the list was deleted, which has the same effect |
 
 ## Sources & Evidence
 

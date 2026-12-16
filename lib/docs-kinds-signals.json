@@ -7,6 +7,8 @@
     {"rule": "p-agent", "kind": "agent-instructions", "globs": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".claude/rules/*"]},
     {"rule": "p-skill", "kind": "skill-reference", "globs": ["skills/*/SKILL.md", "skills/*/references/*"]},
     {"rule": "p-decision", "kind": "decision-record", "globs": ["docs/adr/*", "docs/decisions/*", "docs/internal/decisions/*"], "except": ["README.md"]},
+    {"rule": "p-tutorial", "kind": "tutorial", "globs": ["docs/tutorials/*"], "except": ["README.md"], "read_sections": true},
+    {"rule": "p-reference", "kind": "reference", "globs": ["docs/skills/*/reference.md", "docs/commands/*/reference.md"], "read_sections": true},
     {"rule": "p-entrance", "kind": "how-to", "globs": ["README.md", "docs/skills/*/README.md", "docs/commands/*/README.md"], "read_sections": true, "allow": ["when not to use"]}
   ],
   "heading_rules": [

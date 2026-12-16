@@ -34,6 +34,6 @@
       {"id": "rules", "required": true, "test": "heading_in_layer", "layer": "agentic", "kind": "agent-instructions", "regex": "conventions|\\brules\\b|design frame|engineering discipline", "needs": "the rules that the code does not show, each with its reason", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"}]},
     "agentic/trust": {"question": "Can an agent check its own work?", "probes": [
       {"id": "checks", "required": true, "test": "tracked_glob", "globs": ["evals/*", "scripts/*check*"], "needs": "a check that an agent can run", "kind_needed": "reference", "reader": "agentic", "proposed_path": "evals/"},
-      {"id": "unverified", "required": true, "test": "heading_in_layer", "layer": "agentic", "regex": "unverified|known limits|not verified|what remains", "needs": "what remains unproved", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"}]}
+      {"id": "unverified", "required": true, "test": "heading_in_layer", "layer": "agentic", "regex": "unverified|unproved|unproven|known limits|what remains|\\bnot (?:verified|covered|proven|tested|prove|cover|test)\\b", "needs": "what remains unproved", "kind_needed": "agent-instructions", "reader": "agentic", "proposed_path": "AGENTS.md"}]}
   }
 }

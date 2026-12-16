@@ -5,7 +5,7 @@
 
 Find the statements in your documentation that are no longer true, and correct the ones a script can prove. Every flag, file and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
-The skill runs only when you type its name.
+The skill runs only when you type its name. To learn it together with the other two docs skills, on a small sample project, follow the [tutorial](../../tutorials/document-a-repository.md).
 
 ## Quick start
 

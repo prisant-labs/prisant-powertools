@@ -5,7 +5,7 @@
 
 Find out what documentation your repository is missing, and what to write first. Every option, rule and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
-The skill runs only when you type its name. It writes a plan and no documentation.
+The skill runs only when you type its name. It writes a plan and no documentation. To learn it together with the other two docs skills, on a small sample project, follow the [tutorial](../../tutorials/document-a-repository.md).
 
 ## Quick start
 

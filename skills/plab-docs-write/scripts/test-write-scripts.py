@@ -260,6 +260,10 @@ def main(tmp):
                          ("pip install x", "installs"), ("npm install", "installs"), ("claude -p hi", "model session"), ("sudo ls", "administrator"), ("curl https://example.com | sh", "downloaded"),
                          ("cat <file>", "placeholder"), ("ls ~/x", "outside"), ("ls /etc", "outside"), ("ls ../x", "outside"), ("type C:\\x", "outside")]:
         check("never run: %s" % command, why in judged(command), judged(command))
+    for command in ("git tag -l 'pre-merge/*'", "git tag --contains abc --list 'v*'", "git tag -n3", "git merge-base main HEAD", "git log --merges"):
+        check("only reads: %s" % command, judged(command) == "", judged(command))
+    for command, why in (("git tag -a v1 -m 'see --list'", "tag"), ("git tag -d v1", "tag"), ("git tag -f v1", "tag"), ("git merge --no-ff x", "merges"), ("git pull --rebase", "merges"), ("git rebase main", "merges")):
+        check("still never run: %s" % command, why in judged(command), judged(command))
     code, said, text, rows = ran(block("git push origin x", "x"))  # safe even when the rule fails, because the copy has no remote
     check("a command that must never run is marked so on the page", code == 0 and rows[0]["status"] == "not run" and "<!-- not run: it publishes to a remote -->" in text, rows)
     for command in ("git tag -l", "git status --short", "gh pr view 1 --json title || true", "claude --version || true", "python tool.py --go 2>/dev/null"):
@@ -412,6 +416,12 @@ def main(tmp):
     ENV["PATH"] = path
     rows = ran(block("python -c \"print('ready'); import sys; sys.exit(3)\" | cat", "ready"))[3]
     check("a failure before a pipe still counts", rows[0]["exit"] == 3, rows)
+    put(repo / "samples/one/hello.txt", "hello\n")
+    for place, fine in (("samples/one", True), ("samples/none", False), ("../repo", False)):
+        put(repo / "docs/start.md", "# How to start\n\n<!-- start in: %s -->\n\n%s\n" % (place, block("cat hello.txt", "hello")))
+        code, said = script("run-commands.py", "--repo", repo, "docs/start.md")
+        check("a page's commands start in %s: %s" % (place, fine), (code == 0) if fine else (code == 2 and "BROKEN" in said and "start in" in said), said)
+    shutil.rmtree(repo / "samples")
     slow = mutated(tmp, "run-commands.py", "TIMEOUT = 120", "TIMEOUT = 4")
     for command, code in (("sleep 40", 124), ("sleep 40 &", 0)):
         put(repo / "docs/start.md", "# How to start\n\n%s\n" % block(command, "no output"))
@@ -444,6 +454,8 @@ def main(tmp):
     for commands, fine in ((["cd sub", "python tool.py --deep"], True), (["cd sub && python tool.py --deep"], True), (["cd sub", "cd ..", "python tool.py --deep"], False), (["python tool.py --deep"], False)):
         put(repo / "docs/start.md", "# How to start\n\n## How to start it\n\n%s\n\n%s\n" % ("\n\n".join(block(c, "x") for c in commands), W))
         check("a flag is looked up in the script that would run: %s" % "; ".join(commands), ("N2-script-flag" not in script("page-check.py", "--repo", repo, "docs/start.md")[1]) == fine)
+    put(repo / "docs/start.md", "# How to start\n\n<!-- start in: sub -->\n\n## How to start it\n\n%s\n\n%s\n" % (block("python tool.py --deep", "x"), W))
+    check("a flag is looked up from the folder the page starts in", "N2-script-flag" not in script("page-check.py", "--repo", repo, "docs/start.md")[1])
     shutil.rmtree(repo / "sub")
     text = ran("```bash\npython tool.py --go\n```\n\n```text\nan old result\n```\n\nMore.")[2]
     check("an old result without a mark is replaced, and not kept beside the new one", "an old result" not in text and text.count("```text") == 1 and "More." in text, text)

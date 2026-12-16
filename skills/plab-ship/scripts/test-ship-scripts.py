@@ -98,6 +98,9 @@ def test_facts():
         before_hash = tree_hash(repo)
         rc, out = facts(repo)
         check("facts exit 0", rc == 0, out[:200])
+        near = subprocess.run([sys.executable, "-B", str(FACTS), "--repo", "repo", "--no-fetch", "--gh", "no-such-gh"], cwd=tmp,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+        check("a repository named by a relative folder is found", near.returncode == 0, (near.stdout + near.stderr)[:200])
         data = json.loads(out)
         check("the facts write nothing in the working tree",
               git(repo, "status", "--porcelain") == before_status and tree_hash(repo) == before_hash)

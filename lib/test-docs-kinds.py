@@ -38,6 +38,8 @@ PATHS = {
     "p-agent": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".claude/rules/a.md"],
     "p-skill": ["skills/x/SKILL.md", "skills/x/references/a.md"],
     "p-decision": ["docs/adr/1.md", "docs/decisions/1.md", "docs/internal/decisions/1.md"],
+    "p-tutorial": ["docs/tutorials/a.md"],
+    "p-reference": ["docs/skills/x/reference.md", "docs/commands/x/reference.md"],
     "p-entrance": ["README.md", "docs/skills/x/README.md", "docs/commands/x/README.md"],
 }
 VERBS = ("run open create add install copy save click set type select choose start stop edit check press enter use "
@@ -83,6 +85,23 @@ def guide_kinds(text):
     return {h.strip().lower().replace(" ", "-") for h in re.findall(r"^### (.+)$", part.group(1), re.M)} if part else set()
 
 
+def examples_wrong(dk, sig, text):
+    """Each type in the guide names this repository's best page of that type; say which do not hold."""
+    part = re.search(r"^## The eight types$(.*?)^## ", text, re.M | re.S)
+    bad = []
+    for name, body in re.findall(r"^### (.+?)$(.*?)(?=^### |\Z)", part.group(1), re.M | re.S):
+        links = re.findall(r"^- \*\*Best example here:\*\* \[[^\]]+\]\(\.\./([^)#]+)\)", body, re.M)
+        want = name.strip().lower().replace(" ", "-")
+        page = GUIDE.parent.parent / links[0] if len(links) == 1 else None
+        if not page or not page.is_file():
+            bad.append("%s names %d page(s), or a missing one" % (want, len(links)))
+            continue
+        got = dk.classify(links[0], page.read_text(encoding="utf-8"), signals=sig)
+        if got["kind"] != want or got["mixed"]:
+            bad.append("%s: %s is %s%s" % (want, links[0], got["kind"], ", mixed" if got["mixed"] else ""))
+    return bad
+
+
 def main():
     dk = load()
     raw = json.loads((HERE / "docs-kinds-signals.json").read_text(encoding="utf-8"))
@@ -123,6 +142,11 @@ def main():
     text = GUIDE.read_text(encoding="utf-8")
     check("the guide and the signals file name the same kinds", guide_kinds(text) == set(raw["kinds"]), guide_kinds(text) ^ set(raw["kinds"]))
     check("a kind missing from the guide is noticed", guide_kinds(text.replace("### Tutorial\n", "", 1)) ^ set(raw["kinds"]) == {"tutorial"})
+
+    wrong = examples_wrong(dk, sig, text)
+    check("the guide's best example of each type exists and is of that type", not wrong, wrong)
+    check("an example that is missing is noticed", len(examples_wrong(dk, sig, text.replace("](../CHANGELOG.md)", "](../NONE.md)"))) == len(wrong) + 1 or wrong)
+    check("an example of another type is noticed", len(examples_wrong(dk, sig, text.replace("](../CHANGELOG.md)", "](../AGENTS.md)"))) == len(wrong) + 1 or wrong)
 
     def run(*args):
         r = subprocess.run([sys.executable, str(HERE / "docs-kinds.py"), *map(str, args)], capture_output=True, text=True, encoding="utf-8")

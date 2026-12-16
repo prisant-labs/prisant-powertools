@@ -59,7 +59,7 @@ Specs written before being assigned to a release: the documented default home `/
 | [CS-01](_unassigned/CS-01_current-status/spec.md) | current status | CS (current-status roadmap item) | fulfilled | complete | P2 | Yes |
 | [D-10](_unassigned/D-10_log-format-contract/spec.md) | log format contract | D (defect in the wrap and continue pair) | committed | in-progress | P2 | No |
 | [DS-01](_unassigned/DS-01_docs-plan/spec.md) | docs plan | DS (docs-skills roadmap item) | committed | complete | P2 | Yes |
-| [DS-02](_unassigned/DS-02_docs-write/spec.md) | docs write | DS (docs-skills roadmap item) | committed | draft | P2 | Yes |
+| [DS-02](_unassigned/DS-02_docs-write/spec.md) | docs write | DS (docs-skills roadmap item) | committed | complete | P2 | Yes |
 | [DS-03](_unassigned/DS-03_docs-refresh/spec.md) | docs refresh | DS (docs-skills roadmap item) | committed | complete | P2 | Yes |
 | [H-05](_unassigned/H-05_retire-dash-enforcement/spec.md) | retire dash enforcement | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
 | [H-06](_unassigned/H-06_optional-release-plan-version/spec.md) | optional release plan version | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
@@ -103,7 +103,7 @@ One row per effort, grouped by release in sequence order (see the Release column
 | [CS-01](_unassigned/CS-01_current-status/spec.md) | current status | CS (current-status roadmap item) | fulfilled | complete | `_unassigned/` | - | P2 | Yes |
 | [D-10](_unassigned/D-10_log-format-contract/spec.md) | log format contract | D (defect in the wrap and continue pair) | committed | in-progress | `_unassigned/` | - | P2 | No |
 | [DS-01](_unassigned/DS-01_docs-plan/spec.md) | docs plan | DS (docs-skills roadmap item) | committed | complete | `_unassigned/` | - | P2 | Yes |
-| [DS-02](_unassigned/DS-02_docs-write/spec.md) | docs write | DS (docs-skills roadmap item) | committed | draft | `_unassigned/` | - | P2 | Yes |
+| [DS-02](_unassigned/DS-02_docs-write/spec.md) | docs write | DS (docs-skills roadmap item) | committed | complete | `_unassigned/` | - | P2 | Yes |
 | [DS-03](_unassigned/DS-03_docs-refresh/spec.md) | docs refresh | DS (docs-skills roadmap item) | committed | complete | `_unassigned/` | - | P2 | Yes |
 | [H-05](_unassigned/H-05_retire-dash-enforcement/spec.md) | retire dash enforcement | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
 | [H-06](_unassigned/H-06_optional-release-plan-version/spec.md) | optional release plan version | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |

@@ -136,7 +136,8 @@ def n1(p, ctx):
 
 
 def n2(p, ctx):
-    root = here = Path(ctx["repo"]).resolve()
+    root = Path(ctx["repo"]).resolve()
+    here = lib.start_folder(root, p.path, p.text)
     for b in p.blocks:
         for line in re.split(r"\n|&&|;", b.command):
             moved = re.match(r"\s*cd\s+[\"']?([^\s\"']+)", line)

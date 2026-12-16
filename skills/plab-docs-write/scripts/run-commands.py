@@ -174,6 +174,7 @@ def run_page(repo, page):
         tools.mkdir()
         lib.throwaway_copy(repo, copy)
         env, cwd = environment(tools), copy
+        cwd = lib.start_folder(copy, page, text)
         for b in blocks:
             row = {"page": page, "line": b.line, "command": b.command, "expect": b.expect}
             reason = lib.refusal(b) or (b.note if b.status == "not run" else "")

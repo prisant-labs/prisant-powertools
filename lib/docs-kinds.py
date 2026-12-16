@@ -203,6 +203,8 @@ CANARIES = {
     "p-agent": ("AGENTS.md", "# A\n\n" + W, "agent-instructions", "docs/AGENTS.md", "# A\n\n" + W, "agent-instructions"),
     "p-skill": ("skills/x/references/a.md", "# A\n\n" + W, "skill-reference", "docs/skills/x/notes.md", "# A\n\n" + W, "skill-reference"),
     "p-decision": ("docs/decisions/0001-a.md", "# A\n\n" + W, "decision-record", "docs/internal/decisions/README.md", "# A\n\n" + W, "decision-record"),
+    "p-tutorial": ("docs/tutorials/a.md", "# A\n\n" + W, "tutorial", "docs/tutorials/examples/x/README.md", "# A\n\n" + W, "tutorial"),
+    "p-reference": ("docs/skills/x/reference.md", "# A\n\n" + W, "reference", "docs/skills/x/notes.md", "# A\n\n" + W, "reference"),
     "p-entrance": ("README.md", "# A\n\n## Why it exists\n\n" + W, "how-to", "lib/README.md", "# A\n\n## Why it exists\n\n" + W, "how-to"),
     "h-tutorial": ("a.md", "# A\n\n## Build your first page\n\n" + W, "tutorial", "a.md", "# A\n\n## Learn more\n\n" + W, "tutorial"),
     "h-howto": ("a.md", "# A\n\n## How to move a file\n\n" + W, "how-to", "a.md", "# A\n\n## Knowing how to wait\n\n" + W, "how-to"),

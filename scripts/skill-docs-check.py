@@ -25,10 +25,8 @@ For each `skills/<name>/`, in `docs/skills/<name>/`:
   S4  examples.md has at least three `##` sections that each show a fenced block
       and carry an `<!-- outcome: ... -->` comment saying how the run ended, and
       at least one run did not end in `ok`
-  S5  a skill listed in OLDER has a folder, and still fails one of S1 to S4
 
-OLDER names the skills that predate the rule. S1 to S4 skip them, and S5 makes the
-list shrink: converting a skill's pages means deleting its name here.
+No skill is exempt. A new skill ships with its three pages.
 
 The check cannot tell whether an example is real or a page is good. A reviewer does.
 """
@@ -41,11 +39,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-OLDER = {
-    "plab-ai-review", "plab-audit", "plab-continue-session", "plab-current-status", "plab-guide", "plab-init-project",
-    "plab-org-profile-readme", "plab-project-pulse", "plab-release-plan", "plab-resolve-open-items", "plab-ship", "plab-spec",
-    "plab-strategy-brief", "plab-usage-audit", "plab-wrap-session",
-}
 PAGES = ("README.md", "reference.md", "examples.md")
 OUTCOMES = ("ok", "empty", "refused", "failed")
 FENCE = re.compile(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[`~]*[ \t]*$", re.M | re.S)
@@ -116,19 +109,14 @@ def check_skill(repo, name):
     return bad
 
 
-def check(repo, older):
+def check(repo):
     repo = Path(repo)
     names = sorted(p.parent.name for p in (repo / "skills").glob("*/SKILL.md"))
     if not names:
         raise OSError("no skills/*/SKILL.md under %s" % repo)
     bad = []
     for name in names:
-        found = check_skill(repo, name)
-        if name not in older:
-            bad += found
-        elif not found:
-            bad.append("S5 %s now has its three pages, so delete it from OLDER in scripts/skill-docs-check.py" % name)
-    bad += ["S5 OLDER names %s, and there is no such skill" % name for name in sorted(older - set(names))]
+        bad += check_skill(repo, name)
     return names, bad
 
 
@@ -142,8 +130,6 @@ GOOD = {
     "docs/skills/plab-new/README.md": "# New\n\nSee the [reference](reference.md) and the [examples](examples.md#first).\n",
     "docs/skills/plab-new/reference.md": "# New reference\n\nSee [how to use it](README.md). It takes `--all` and `--out <path>`, and runs `make.py`.\n",
     "docs/skills/plab-new/examples.md": "# New examples\n\nSee [how to use it](README.md).\n\n" + RUN % ("a", "ok") + RUN % ("b", "ok") + RUN % ("c", "refused"),
-    "skills/plab-old/SKILL.md": "---\nname: plab-old\n---\n\n# Old\n",
-    "docs/skills/plab-old/README.md": "# Old\n\nOne page.\n",
 }
 D = "docs/skills/plab-new/"
 BREAKS = [
@@ -156,7 +142,6 @@ BREAKS = [
     ("S4", D + "examples.md", "outcome: refused", "outcome: ok"),
     ("S4", D + "examples.md", "outcome: refused", "outcome: fine"),
     ("S4", D + "examples.md", "<!-- outcome: refused -->\n\n```text\n## not a heading\noutput\n```", "<!-- outcome: refused -->"),
-    ("S5", "skills/plab-old/SKILL.md", None, None),
 ]
 
 
@@ -170,10 +155,9 @@ def build(folder, files):
 def self_test():
     """Return a list of problems; empty means every rule was proved."""
     problems = []
-    older = {"plab-old"}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         build(Path(tmp) / "good", GOOD)
-        problems += ["a complete skill fails: " + b for b in check(Path(tmp) / "good", older)[1]]
+        problems += ["a complete skill fails: " + b for b in check(Path(tmp) / "good")[1]]
         for i, (rule, name, old, new) in enumerate(BREAKS):
             files = dict(GOOD)
             if old is None:
@@ -185,11 +169,9 @@ def self_test():
                 files[name] = files[name].replace(old, new, 1)
             root = Path(tmp) / str(i)
             build(root, files)
-            found = check(root, older)[1]
+            found = check(root)[1]
             if not found or any(not b.startswith(rule) for b in found):
                 problems.append("break %d should report %s and nothing else, and reported %s" % (i, rule, found))
-        if not any(b.startswith("S5 plab-new now has") for b in check(Path(tmp) / "good", older | {"plab-new"})[1]):
-            problems.append("S5 did not report a listed skill that has its pages")
     return problems
 
 
@@ -204,17 +186,16 @@ def main(argv=None):
             print("BROKEN: the check could not prove itself.\n" + "\n".join("  - " + p for p in problems))
             return 2
         if args.self_test:
-            print("CLEAN: canary proved, 5 rules fail on their %d breaks." % (len(BREAKS) + 1))
+            print("CLEAN: canary proved, 4 rules fail on their %d breaks." % len(BREAKS))
             return 0
-        names, bad = check(args.repo, OLDER)
+        names, bad = check(args.repo)
     except (OSError, UnicodeDecodeError) as exc:
         print("BROKEN: %s: %s" % (type(exc).__name__, exc))
         return 2
     for b in bad:
         print("FINDING: " + b)
-    older = len(OLDER & set(names))
     print("FINDINGS: %d" % len(bad) if bad else
-          "CLEAN: canary proved, %d skill(s) have their three pages, and %d older skill(s) are still to convert." % (len(names) - older, older))
+          "CLEAN: canary proved, all %d skill(s) have their three pages." % len(names))
     return 1 if bad else 0
 
 
