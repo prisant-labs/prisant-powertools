@@ -173,6 +173,17 @@ def main():
         check("three wrong counts on one line share one corrected line", {found[s]["fix"]["new"] for s in ("9", "eight", "seven")} == {want},
               [found[s]["fix"] for s in found if found[s]["fix"]])
 
+        # Counts that stand for the present although a guard would pass them over.
+        write(repo / "docs/counts.md", "# Counts\n\nA hand marks the nine skills that run only when you type their name, for example `/plab-a`.\n\n"
+              "**Plugin:** 1.0 **Skills:** 9 (seven auto-discoverable, 8 explicit-invocation only) **As of:** 2026-01-01\n\n"
+              "```\nskills/   # the nine skills, one folder each\n```\n\n"
+              "For example, a page might say the nine skills that run only by name.\n\nAs of 2026-01-01 there were nine agent skills.\n")
+        dc.fixture_git(repo, "add", "-A")
+        dc.fixture_git(repo, "commit", "-q", "-m", "seven")
+        stale = [(f["line"], f["span"]) for f in dc.analyse(repo, only=["docs/counts.md"])["findings"] if f["status"] == "false"]
+        check("a count before an example, in a label or in a folder tree is still checked, and an example or a dated one is not",
+              sorted(stale) == [(3, "nine"), (5, "8"), (5, "9"), (5, "seven"), (8, "nine")], stale)
+
         # The three skills that run the script, so that removing a call fails here.
         for caller in ("skills/plab-ship/SKILL.md", "skills/plab-wrap-session/SKILL.md", "skills/plab-audit/references/lenses/docs.md"):
             check("%s runs the documentation check" % caller, "lib/docs-check.py" in (HERE.parent / caller).read_text(encoding="utf-8"))

@@ -180,6 +180,18 @@ def test_chain(tmp, br, keep_sample):
     check("a finding with no evidence fails the checker", code == 1 and "has no Evidence" in said, said)
 
 
+def test_batches(tmp):
+    af = load(HERE / "apply-fixes.py", "apply_fixes_for_batches")
+    sizes = [50_000] * 3 + [130_000] + [10] * 13
+    docs = []
+    for i, n in enumerate(sizes):
+        write(tmp / "sizes" / ("%02d.md" % i), "x" * n)
+        docs.append({"file": "%02d.md" % i})
+    groups = af.batches(tmp / "sizes", {"judge_scope": {"documents": docs}})
+    check("documents are grouped by size and by number, one too large for a group goes alone, and none is lost",
+          [len(g) for g in groups] == [2, 1, 1, 12, 1] and [f for g in groups for f in g] == [d["file"] for d in docs], [len(g) for g in groups])
+
+
 def test_guards(tmp):
     repo, _, out = start(tmp, "default", branch=None)
     before = head(repo)
@@ -280,6 +292,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         tmp = Path(folder)
         test_chain(tmp, br, "--write-sample" in sys.argv)
+        test_batches(tmp)
         test_guards(tmp)
     test_sample(br)
     test_skill_text()

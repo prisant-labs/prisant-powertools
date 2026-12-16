@@ -42,7 +42,13 @@ When `map.source` is not `settings`, stop and say so before going on. Without a 
 
 ### 2. Judge
 
-Read `references/judge-prompt.md`. Take the documents in `judge_scope.documents`, at most six to a batch, and start one agent per batch with `model: sonnet`, giving it that prompt and its batch. Above 30 documents, say how many agents it takes and ask first. Where the harness has no agents, judge the documents yourself and say so in the answer.
+Read `references/judge-prompt.md`, then split the documents in scope into batches by size:
+
+```bash
+python <skill>/scripts/apply-fixes.py batches --repo <project root> --findings <temp>/facts.json
+```
+
+Start one agent per batch with `model: sonnet`, giving it that prompt and its batch. Above four batches, say how many agents it takes and ask first. The maintainer may name fewer documents to judge, and the report then lists the rest as not judged. Where the harness has no agents, judge the documents yourself and say so in the answer.
 
 Join the replies into `<temp>/judged.json` as `{"read": [<every document an agent read>], "findings": [...]}`. Then start the run file:
 

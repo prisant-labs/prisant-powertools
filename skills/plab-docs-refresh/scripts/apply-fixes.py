@@ -3,8 +3,12 @@
 
 USAGE
 -----
+  apply-fixes.py batches --repo <root> --findings <facts.json>
   apply-fixes.py combine --repo <root> --findings <facts.json> [--judged <judged.json>] --out <run.json>
   apply-fixes.py apply   --repo <root> --run <run.json> [--ids <id> ...] [--dry-run]
+
+`batches` splits the documents the judge should read into groups, one group per
+agent, by size, so that no agent gets more than it reads with care.
 
 `combine` starts the run file. It takes the output of `lib/docs-check.py --json`
 and the judge's `{"read": [<file>, ...], "findings": [...]}`, drops every judged
@@ -39,6 +43,8 @@ from pathlib import Path
 
 KINDS = ("self-promise", "tense")
 CONFIDENCE = ("high", "medium", "low")
+BATCH_BYTES = 120_000
+BATCH_DOCUMENTS = 12
 
 
 class Broken(Exception):
@@ -95,6 +101,19 @@ def branches(repo):
 def judged_id(item):
     digest = hashlib.sha1(item["quote"].encode("utf-8")).hexdigest()[:8]
     return "judged-%s:%s:%d:%s" % (item["kind"], item["file"], item["line"], digest)
+
+
+def batches(repo, facts):
+    """Documents in order, a new group whenever the next one would pass either limit."""
+    groups, size = [], 0
+    for d in facts["judge_scope"]["documents"]:
+        n = (Path(repo) / d["file"]).stat().st_size
+        if not groups or size + n > BATCH_BYTES or len(groups[-1]) == BATCH_DOCUMENTS:
+            groups.append([])
+            size = 0
+        groups[-1].append(d["file"])
+        size += n
+    return groups
 
 
 def combine(repo, facts, judged):
@@ -223,6 +242,9 @@ def apply(repo, run, ids, dry):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Join the judge's findings to the script's, and apply the fixes a run may apply.")
     sub = ap.add_subparsers(dest="step", required=True)
+    b = sub.add_parser("batches", help="split the judge's documents into groups, one per agent")
+    b.add_argument("--repo", required=True)
+    b.add_argument("--findings", required=True)
     c = sub.add_parser("combine", help="start the run file")
     c.add_argument("--repo", required=True)
     c.add_argument("--findings", required=True, help="the output of docs-check.py --json")
@@ -236,7 +258,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         git(args.repo, "rev-parse", "--is-inside-work-tree")
-        if args.step == "combine":
+        if args.step == "batches":
+            print(json.dumps(batches(args.repo, load(args.findings)), indent=2, ensure_ascii=False))
+        elif args.step == "combine":
             run = combine(args.repo, load(args.findings), load(args.judged) if args.judged else {})
             save(args.out, run)
             judged = sum(f["status"] == "judged" for f in run["findings"])
