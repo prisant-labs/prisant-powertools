@@ -346,7 +346,9 @@ def main(tmp):
     code, words = report()
     record = (repo / "_output" / "w" / "2026-12-15_the-demo.md").read_text(encoding="utf-8") if not code else ""
     check("the report names the commit, the command, the open gap and the draft line", all(x in record for x in ("1 of 1 page is committed on `docs/new`", "`python tool.py --go` | ran, exit 0", "stays: The tool cannot fail yet.", "### Added\n\n- **Write docs/start.md.** A reader can start the demo.")), (words, record))
-    check("a second report gets a name of its own", "2026-12-15_the-demo-2.md" in report()[1])
+    check("a second report of one run replaces the first", "2026-12-15_the-demo.md" in report()[1])
+    (run / "record.txt").unlink(missing_ok=True)
+    check("a report of another run gets a name of its own", "2026-12-15_the-demo-2.md" in report()[1])
     put(repo / "CHANGELOG.md", "# Changelog\n")
     check("a file that is not the run's to change stops the report", "stray-files" in report()[1] and "CHANGELOG.md" in report()[1])
     sys.path.insert(0, str(HERE))

@@ -28,7 +28,7 @@ Give one of the two forms, whole. The skill never looks for the newest plan and 
 | What | Where |
 |---|---|
 | One commit for each page, with the link that leads to it | The current branch, as `docs(<page>): <summary>` |
-| The record of the run | `_output/plab-docs-write/YYYY-MM-DD_<byline>.md`, and `-2` when the name is taken |
+| The record of the run | `_output/plab-docs-write/YYYY-MM-DD_<byline>.md`, and `-2` when another run has that name. A second report of one run replaces the first |
 | The run's own files | A folder outside the repository, which can be deleted afterwards |
 
 The record holds the pages, every command with its result, what the cold reader found, the pages elsewhere that this run made untrue, draft changelog lines, and what nobody has proved.

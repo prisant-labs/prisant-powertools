@@ -4,7 +4,7 @@ title: "Docs write: create or expand one documentation page of one kind, with re
 type: spec
 status: committed
 created: 2026-11-24
-updated: 2026-12-15
+updated: 2026-12-16
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -21,34 +21,34 @@ priority: P2
 
 ## Task Summary
 
-**Status:** committed. Nothing is built yet; it is built third, after `plab-docs-refresh` and `plab-docs-plan`
-**Last updated:** 2026-12-15 by claude (Opus 5.5), committed, and AC-14 to AC-16 (the skill's own pages, a tutorial, and this repository as the example) added
+**Status:** committed. The skill is built: phases 1 to 8 of the plan are done, and 14 of 16 criteria are met
+**Last updated:** 2026-12-16 by claude (Opus 5.5), the skill built and criteria AC-1 to AC-14 met
 **Linked plan:** [implementation-plan.md](implementation-plan.md), eleven phases, built third, after DS-03 (docs refresh) and DS-01 (docs plan)
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-write`
-**Revisions:** 7
+**Revisions:** 8
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: A run takes either a plan file plus a gap id from it, or an explicit cell, kind and path, re-checks the gap's evidence before writing, and refuses with neither
-- [ ] AC-2: The run lists every page before writing, stops above five, and changes only those pages and their links, each of one kind
-- [ ] AC-3: Expanding a page keeps its kind; content of another kind goes to a listed, linked page, and never from another gap
-- [ ] AC-4: The checker rejects a page that mixes kinds, naming the offending headings
-- [ ] AC-5: Every command in the page was run with its exit status and expected result checked and its real output shown, or it is marked as not run with the reason; a failed command blocks the page
-- [ ] AC-6: Every path, flag and skill name the page cites exists in the repository
-- [ ] AC-7: The new page is reachable from the repository's discovery surface, or the run says why not
-- [ ] AC-8: The cold reader from the documentation standard runs on human-layer pages, follows the page's quick start as well as answering the five questions, and each gap it finds is fixed or recorded
-- [ ] AC-9: Pages are committed one by one on a non-default branch behind a credential and personal-data screen, and the run never pushes, merges or tags
-- [ ] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
-- [ ] AC-11: A sweep reports only the drift the run introduced, and the run edits no page outside its list
-- [ ] AC-12: The report drafts one CHANGELOG line per reader-facing page change, and the run never edits CHANGELOG.md
-- [ ] AC-13: An explanation page on the cold reader ships with the first release, linked from the documentation standard
-- [ ] AC-14: The skill ships a guide, a reference page and worked examples, and writes pages to the shared documentation guide and templates
+- [x] AC-1: A run takes either a plan file plus a gap id from it, or an explicit cell, kind and path, re-checks the gap's evidence before writing, and refuses with neither
+- [x] AC-2: The run lists every page before writing, stops above five, and changes only those pages and their links, each of one kind
+- [x] AC-3: Expanding a page keeps its kind; content of another kind goes to a listed, linked page, and never from another gap
+- [x] AC-4: The checker rejects a page that mixes kinds, naming the offending headings
+- [x] AC-5: Every command in the page was run with its exit status and expected result checked and its real output shown, or it is marked as not run with the reason; a failed command blocks the page
+- [x] AC-6: Every path, flag and skill name the page cites exists in the repository
+- [x] AC-7: The new page is reachable from the repository's discovery surface, or the run says why not
+- [x] AC-8: The cold reader from the documentation standard runs on human-layer pages, follows the page's quick start as well as answering the five questions, and each gap it finds is fixed or recorded
+- [x] AC-9: Pages are committed one by one on a non-default branch behind a credential and personal-data screen, and the run never pushes, merges or tags
+- [x] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
+- [x] AC-11: A sweep reports only the drift the run introduced, and the run edits no page outside its list
+- [x] AC-12: The report drafts one CHANGELOG line per reader-facing page change, and the run never edits CHANGELOG.md
+- [x] AC-13: An explanation page on the cold reader ships with the first release, linked from the documentation standard
+- [x] AC-14: The skill ships a guide, a reference page and worked examples, and writes pages to the shared documentation guide and templates
 - [ ] AC-15: A tutorial takes a newcomer through all three docs skills on a sample repository, and works as written
 - [ ] AC-16: Every skill in this repository has the three pages, and the documentation guide names this repository's best page of each type
 
 ### Currently In Progress
 
-None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. It is built last of the three docs skills.
+AC-15 (the tutorial) and AC-16 (three pages for every skill, and a best example of each type), in phases 9 to 11 of the plan.
 
 ---
 
@@ -182,6 +182,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D1 and D6, written before the implementation plan as its template requires. **AC-2 old text:** "AC-2: After a run, exactly one documentation file is new or changed, apart from the one link AC-7 allows, and the checker classifies it as a single kind. [S4]" Reason: D3 option F allows up to five pages of one target, listed before the first write. **AC-3 old text:** "AC-3: When a run expands an existing page, the page's kind before and after the run is the same; any content of another kind appears in a separate page that the expanded page links to. [S4] [model-inference]" Reason: the extra pages must come from the one target, never another gap. **AC-9 old text:** "AC-9: A run on the default branch writes nothing and says to create a branch; a run on any other branch never runs `git merge`, `gh pr merge` or `git push` to the default branch. [S5]" Reason: D1 option D commits each page behind a screen. **Requirement 2 old text:** "2. A run writes or expands one page, and that page is of one kind, because a page that does two jobs does neither well [S4]." **AC-11 added** for D3 option F's report-only sweep, **AC-12** for DS-01 D6 option E's drafted changelog line, and **AC-13** for D2's explanation page. `spec-dependencies` gains DS-03, whose check script the sweep runs. `ac-count` goes from 10 to 13 |
 | 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
 | 2026-12-15 | claude (Opus 5.5) | revised | Committed, with no question open. **AC-14, AC-15 and AC-16 added**, so `ac-count` goes from 13 to 16. Reason: the maintainer asked on 2026-12-15: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example. Also create a reference documentation about the types, structure, best practices, etc". The new reference is `references/documentation-guide.md`, with `references/documentation-templates.md` |
+| 2026-12-16 | claude (Opus 5.5) | revised | AC-1 to AC-14 marked met, with the skill built. No criterion changed. The plan records where the build differs from its steps |
 
 ## Sources & Evidence
 

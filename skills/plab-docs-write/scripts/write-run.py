@@ -414,8 +414,11 @@ def report_step(args, folder, run):
     unproved.append("Whether the prose is right where no command or path proves it. Read each page before you merge.")
     lines += ["", "## What I Don't Know", ""] + ["- " + u for u in unproved]
     names = ("%s_%s%s.md" % (args.date, re.sub(r"[^a-z0-9]+", "-", args.byline.lower()).strip("-") or "run", "-%d" % n if n > 1 else "") for n in itertools.count(1))
-    out = next(p for p in (Path(args.out_dir) / name for name in names) if not p.exists())
+    before = folder / "record.txt"  # where this run's record went, so that a corrected page does not leave an old record beside the new one
+    mine = Path(lib.read(before).strip()) if before.is_file() else None
+    out = mine if mine and mine.is_file() and mine.parent == Path(args.out_dir).resolve() else next(p for p in (Path(args.out_dir) / name for name in names) if not p.exists())
     out.parent.mkdir(parents=True, exist_ok=True)
+    before.write_text(str(out.resolve()), encoding="utf-8")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("Wrote %s" % out.as_posix())
     print(answer)

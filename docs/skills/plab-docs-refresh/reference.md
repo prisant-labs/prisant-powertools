@@ -20,7 +20,7 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 
 | Rule | Reports |
 |---|---|
-| `path-missing` | A cited path that does not exist. A file name without a folder is reported only when git has seen it, and as `false` only when git records that the file was renamed from the top folder |
+| `path-missing` | A cited path that does not exist. A file name without a folder is reported only when git has seen it, and as `false` only when git records that the file was renamed from the top folder. A name inside a longer quotation, such as an error message, is not found |
 | `name-missing` | A `plab-` skill that has no folder |
 | `flag-missing` | A flag that the named skill does not define |
 | `count-stale` | A stated number of skills that is wrong |
