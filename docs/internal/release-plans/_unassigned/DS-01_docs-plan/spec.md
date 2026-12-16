@@ -4,7 +4,7 @@ title: "Docs plan: a read-only map of a repository's documentation gaps against 
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-14
+updated: 2026-12-15
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -21,9 +21,9 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-14 by claude (Opus 5.5), the walk's fifth round recorded (D1 decided as three skills, D6 as option E), the criteria revised, and the implementation plan written
+**Last updated:** 2026-12-15 by claude (Opus 5.5), D3 (page kinds) and D4 (gap ranking) decided at option A
 **Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
-**Open questions:** 0. D3 (page kinds) and D4 (gap ranking) are provisional and in force; the implementation plan's review confirms them
+**Open questions:** every recorded decision is settled. One question raised on 2026-12-15 is not recorded below yet: whether specs, implementation plans and release plans are documentation the docs skills cover. It is settled before Phase 1 is built
 **Revisions:** 7
 
 ### Acceptance Criteria Fulfillment

@@ -4,13 +4,13 @@ title: "Docs refresh: find the documentation that is no longer true, and propose
 type: spec
 status: draft
 created: 2026-11-24
-updated: 2026-12-14
+updated: 2026-12-15
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
 ac-count: 13
-source-count: 5
+source-count: 6
 requires-human-review: true
 spec-dependencies: [DS-01]
 target-release: null
@@ -22,10 +22,10 @@ priority: P2
 ## Task Summary
 
 **Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-14 by claude (Opus 5.5), the criteria the decisions changed rewritten, and the implementation plan written
+**Last updated:** 2026-12-15 by claude (Opus 5.5), AC-11 and AC-12 changed to a fixed, blocking size limit, and the plan changed to match
 **Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
-**Revisions:** 5
+**Revisions:** 6
 
 ### Acceptance Criteria Fulfillment
 
@@ -39,8 +39,8 @@ priority: P2
 - [ ] AC-8: The mechanical checks cover every mapped document on every run; the judge covers documents changed since the latest tag, or all with --all
 - [ ] AC-9: Only script-found, repository-computed fixes whose target still matches are applied without asking, on a branch; everything else is asked
 - [ ] AC-10: The checker proves every rule can fail against a committed sample, and CI runs it
-- [ ] AC-11: Ship, wrap and a report-only Gate step run the check script read-only, and the Gate fails only when the script is broken
-- [ ] AC-12: Each always-loaded agent document has a committed byte budget, and the check reports any file over it
+- [ ] AC-11: Ship, wrap and a Gate step run the check script read-only, and the Gate fails only when the script is broken or an agent document is over its size limit
+- [ ] AC-12: Each always-loaded agent document has a fixed, committed size limit, and the Gate fails a pull request that takes one over it
 - [ ] AC-13: The report drafts a Fixed line for each reader-facing correction, and the run never edits CHANGELOG.md
 
 ### Currently In Progress
@@ -132,12 +132,12 @@ AC-9: A fix is applied without asking only when all three hold: a script check f
 
 AC-10: The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, each paired with a valid lookalike that must stay clean (a fenced example, an example sentence and a dated historical count), and removing any one rule makes its canary fail. [S5] [model-inference]
 
-AC-11: `lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken, never on a finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]
+AC-11: `lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken or when an agent document is over its size limit (AC-12), never on any other finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]
 
-AC-12: The check script reports each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, whose size in bytes exceeds the budget recorded for it in a committed configuration file. Each file's first budget is its size when the check lands, rounded up to the next 1,024 bytes, and raising a budget is a reviewed change to that file. [S5] [model-inference]
-  Given: a fixture `AGENTS.md` one byte over its recorded budget
+AC-12: Each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, has a fixed size limit in a committed configuration file, and the check script reports any document over its limit. Size is the file's bytes with LF line endings plus one byte per line, which is its size in a Windows checkout. The limit for `AGENTS.md` is 24,576 bytes, below the 32,768 bytes at which Codex stops reading project instructions by default [S6]. New text fits under the limit by shortening or moving other text; a limit is raised only by the maintainer's decision, and never to 32,768 or above. [S5] [S6] [model-inference]
+  Given: a fixture `AGENTS.md` one byte over its recorded limit
   When: the check runs
-  Then: it reports the file, its size and its budget, and the same file at its budget is clean
+  Then: it reports the file, its size and its limit, the Gate's form of the run exits non-zero, and the same file at its limit is clean
 
 AC-13: When a run applies or proposes a fix that corrects a false statement in a page outside `docs/internal/`, its report drafts one `CHANGELOG.md` line under Fixed. The run does not edit `CHANGELOG.md`. [S4] [model-inference]
 
@@ -167,6 +167,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 | 2026-12-12 | claude (Sonnet 5.5) | revised | Four acceptance criteria tightened after the maintainer approved decision card CODEX-FIXES, option A, on 2026-12-12, from Codex review finding F7 (the finding ids are in `docs/internal/ideas/2026-11-25_docs-skills-codex-review.md`). Source citations are unchanged, and `[model-inference]` is added where the rule is this spec's own reading. **AC-1 old text:** "Given a document that cites `skills/plab-x/missing.md`, which does not exist, the refresh reports that file and line with the finding \"path does not exist\"." **AC-2 old text:** "Given a document that cites `--no-such-flag` for a skill whose scripts and `argument-hint` define no such flag, or names a `plab-` skill with no `skills/<name>/` folder, the refresh reports it." **AC-3 old text:** "Given a document stating \"Fifteen general-purpose agent skills\" in a repository with sixteen `skills/*/SKILL.md` files, the refresh reports the count, the stated number and the real number." Reason for all three: a literal matcher would report this spec's own deliberately missing path, invalid flag and sample count, and would propose replacing a past release's count with today's. **AC-10 old text:** "The checker's self-test runs in CI against a committed sample with one planted finding of each mechanical kind, and removing any one rule makes its canary fail." Reason: a canary with no valid lookalike cannot show that the checker leaves examples and history alone. No criterion was added, so `ac-count` stays 10 |
 | 2026-12-12 | claude (Opus 5.5) | added | D2 gains option D (apply high-confidence fixes by an objective rule, and ask about the rest), and D3 (where else the script checks run) is added, from the maintainer's answers and questions in the walk of 2026-12-12. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D6 and D7, written before the implementation plan as its template requires. **AC-8 old text:** "AC-8: A run without options covers documents changed since the latest version-shaped tag, plus documents that cite a file changed since that tag; `--all` covers every document the documentation map names. [model-inference]" Reason: D1 option D runs the mechanical checks on every mapped document and scopes only the judge. **AC-9 old text:** "AC-9: After a run and before a yes, `git status --porcelain` shows no change except the refresh's own report; after a yes, the accepted fixes are applied on one branch other than the default branch. [S5]" Reason: D2 option D applies script-found, repository-computed fixes without asking. **Requirement 7 old text:** "7. The refresh proposes and the maintainer disposes: nothing changes without a yes, and work lands on a branch through the merge check [S5]." **AC-11 added** for D3 option C's read-only callers, **AC-12** for DS-01 D7's byte budget, whose first value is this spec's own rule, and **AC-13** for DS-01 D6 option E's drafted changelog line. `ac-count` goes from 10 to 13 |
+| 2026-12-15 | claude (Opus 5.5) | revised | The size rule becomes a fixed limit that blocks, after the maintainer answered "enforce best practices... whatever that is" when asked what limit `AGENTS.md` should have. **AC-11 old text:** "`lib/docs-check.py`, when `plab-ship`'s documentation step, `plab-wrap-session`'s hygiene sweep or the Gate's report-only step runs it, changes no file. The Gate step fails a pull request only when the script reports itself broken, never on a finding, and `scripts/run-tests.py --check-gate` passes with the step in place. [S5] [model-inference]" **AC-12 old text:** "The check script reports each always-loaded agent document, starting with `AGENTS.md` and `CLAUDE.md`, whose size in bytes exceeds the budget recorded for it in a committed configuration file. Each file's first budget is its size when the check lands, rounded up to the next 1,024 bytes, and raising a budget is a reviewed change to that file. [S5] [model-inference]" Reason: a first budget equal to the current size rounded up (35,840 bytes) would have approved a file Codex already cut at 32,768 bytes, and raising the budget with each addition limits nothing. The 32,768-byte cut is Codex's; 24,576 is this spec's own choice, made under that delegation. Blocking on size alone is an exception to D3 option C, whose step otherwise still reports without blocking. `AGENTS.md` was cut to 20,373 bytes in the same pull request, and source S6 is added |
 
 ## Sources & Evidence
 
@@ -175,6 +176,7 @@ The refresh finds a version number in a document that disagrees with `library.js
 - **[S3]** The audit's docs lens: staleness of substance, self-promises, citations that do not resolve, and the rule to fix gates rather than widen a lens - `skills/plab-audit/references/lenses/docs.md` - class A
 - **[S4]** The documentation standard: "Update what the change made false" - `skills/plab-ship/references/documentation-standard.md` - class A
 - **[S5]** The repository's engineering discipline, facts-script convention and branch protection - `AGENTS.md` - class A
+- **[S6]** Codex's default `project_doc_max_bytes` of 32,768 and its truncation of a larger `AGENTS.md`, in `openai/codex` at `codex-rs/config/src/config_toml.rs` and `codex-rs/core/src/agents_md.rs`; confirmed on 2026-12-15 with `codex debug prompt-input` (codex-cli 0.169.1) in this repository, which loaded the file only to byte 32,768 on disk - class A
 
 ### Unverified Claims
 
