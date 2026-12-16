@@ -56,6 +56,7 @@ python tally.py notes
 | `ran: exit <N>, matched` | The script | The command ran, and its output held the phrase |
 | `ran: exit <N>, not matched` | The script | It did not, so the page cannot be committed |
 | `not run: <reason>` | Either | The command was not run, and why |
+| `start in: <folder>` | The writer, once for a page | The page's commands start in this folder of the repository, and not at its root |
 
 A block runs when it is marked `bash`, `sh`, `shell`, `zsh`, `powershell`, `pwsh`, `ps1`, `cmd`, `bat` or `batch`. A block that mixes a command with its output, such as `console`, fails the check, and so does a command inside a quote.
 

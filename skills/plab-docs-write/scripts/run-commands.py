@@ -174,6 +174,11 @@ def run_page(repo, page):
         tools.mkdir()
         lib.throwaway_copy(repo, copy)
         env, cwd = environment(tools), copy
+        named = re.search(r"^<!-- start in: (.+?) -->\s*$", text, re.M)  # for a page about a sample project
+        if named:
+            cwd = (copy / named.group(1)).resolve()
+            if not cwd.is_dir() or not cwd.is_relative_to(copy.resolve()):
+                raise lib.Broken("%s says `start in: %s`, which is not a folder of the repository" % (page, named.group(1)))
         for b in blocks:
             row = {"page": page, "line": b.line, "command": b.command, "expect": b.expect}
             reason = lib.refusal(b) or (b.note if b.status == "not run" else "")

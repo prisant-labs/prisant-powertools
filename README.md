@@ -105,6 +105,8 @@ Each skill name links to its usage guide. ✋ marks the eleven skills that run o
 - [**plab-docs-plan**](docs/skills/plab-docs-plan/README.md) ✋ - Find what documentation a repository is missing: one ranked list of pages to write, who needs each one and why. It writes no documentation.
 - [**plab-docs-write**](docs/skills/plab-docs-write/README.md) ✋ - Write the pages for one gap. Every command on a page has run, its output is real, and an agent that has never seen the project has tried the page.
 
+To learn the three docs skills together, follow the tutorial, [Document your first repository](docs/tutorials/document-a-repository.md). It takes about 20 minutes, on a sample project.
+
 ### Shipping and publishing
 
 - [**plab-ship**](docs/skills/plab-ship/README.md) ✋ - Ship finished branches: document them in depth across human, technical and agentic docs, verify and screen them, merge what passes the merge check, and report what changed, with an optional release whose version the model decides.

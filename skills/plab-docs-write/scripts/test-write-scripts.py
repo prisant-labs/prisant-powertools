@@ -412,6 +412,12 @@ def main(tmp):
     ENV["PATH"] = path
     rows = ran(block("python -c \"print('ready'); import sys; sys.exit(3)\" | cat", "ready"))[3]
     check("a failure before a pipe still counts", rows[0]["exit"] == 3, rows)
+    put(repo / "samples/one/hello.txt", "hello\n")
+    for place, fine in (("samples/one", True), ("samples/none", False), ("../repo", False)):
+        put(repo / "docs/start.md", "# How to start\n\n<!-- start in: %s -->\n\n%s\n" % (place, block("cat hello.txt", "hello")))
+        code, said = script("run-commands.py", "--repo", repo, "docs/start.md")
+        check("a page's commands start in %s: %s" % (place, fine), (code == 0) if fine else (code == 2 and "BROKEN" in said and "start in" in said), said)
+    shutil.rmtree(repo / "samples")
     slow = mutated(tmp, "run-commands.py", "TIMEOUT = 120", "TIMEOUT = 4")
     for command, code in (("sleep 40", 124), ("sleep 40 &", 0)):
         put(repo / "docs/start.md", "# How to start\n\n%s\n" % block(command, "no output"))
