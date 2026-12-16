@@ -1,6 +1,6 @@
 ---
 name: plab-docs-refresh
-description: "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest. Use before a release, after adding or renaming a skill, flag or file, or when coming back to a repository. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
+description: "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest. Use when preparing a release, after adding or renaming a skill, flag or file, or when returning to a repository. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
 argument-hint: "[--all]"
 disable-model-invocation: true
 license: MIT

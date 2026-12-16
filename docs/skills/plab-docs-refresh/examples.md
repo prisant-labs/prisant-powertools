@@ -1,6 +1,6 @@
 # plab-docs-refresh examples
 
-Real runs with their real output, from 2026-12-15. Three used a small sample repository with planted mistakes, and one used this repository. Long output is trimmed, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
+Real runs with their real output, from 2026-12-15. One used this repository, and the others a small sample repository with planted mistakes. Long output is trimmed, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
 
 ## How to refresh a small repository
 
@@ -40,6 +40,29 @@ A Sonnet model judged this one (medium confidence).
 Notice why the first two were not asked. The script could count the skills and read the version, so it knew the right words. It cannot know which file `missing.md` was meant to be, so it asks.
 
 The run took 74 seconds and cost $1.13, of which the model that read the pages cost $0.18.
+
+## How to answer the questions
+
+<!-- outcome: ok -->
+
+The same session, with a direction for each question and a no for the fifth:
+
+```text
+1 delete, 2 delete, 3 say the details are kept privately, 4 delete the claim about
+--no-such-flag, 5 n, 6 reword to say the git history holds the changes. Apply your wording
+without showing me first.
+```
+
+```text
+I applied all five corrections you asked for, and they are committed as `21e2b68` on
+`docs/refresh`. A fresh run of the checker confirms that every corrected statement is gone.
+I did not push.
+[...]
+- `skills/plab-a/SKILL.md`, line 13: It still points at the missing `references/gone.md`.
+  You chose to leave it, so the report lists it under Declined, with no changelog line.
+```
+
+Without the last sentence of the answer, you see each new line before it is applied. A no is recorded in this run's report only, so the next run finds the same statement again.
 
 ## How to refresh after adding a skill
 
@@ -92,14 +115,19 @@ Choose one of these:
 
 Nothing was judged, applied or committed. Choose 1 for a repository you will check again. Choose 2 for a single look, and expect some findings to be wrong.
 
-## How to read a refusal on the default branch
+## How to read a run on the default branch
 
 <!-- outcome: refused -->
 
-The step that applies corrections, run on `main` in a copy of this repository:
+The sample repository, with `main` checked out:
 
 ```text
-REFUSED: `main` is the default branch, so nothing was applied. Create a branch and run again.
+The documentation check found six statements that need your decision, and it fixed nothing
+yet. None of the six came with a computed correction, and this run is on `main`, where the
+skill refuses to apply anything.
+[...]
+May I create a branch? I suggest `docs/refresh-2026-12-15`. I cannot apply your answers on
+`main`.
 ```
 
-The findings are still reported, and no file was touched. Create a branch with `git switch -c docs/refresh`, then run the skill again.
+The report is written as usual. Say yes to the branch, and give your answers in the same reply.

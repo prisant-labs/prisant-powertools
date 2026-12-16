@@ -69,13 +69,13 @@ The first line reads `source: settings` when the file was found, and each line a
 
 - The reply gives the number of corrections applied and the path of the report.
 - The last step runs the check again, and every corrected finding is gone. One that remains is reported as failed.
-- `git log` shows one commit per round, named `docs: correct N statements found by the docs check`.
+- `git log` shows one commit per round, named `docs: correct N lines found by the docs check`.
 
 ## Troubleshooting
 
 | What you see | Why | What to do |
 |---|---|---|
-| ``REFUSED: `main` is the default branch, so nothing was applied. Create a branch and run again.`` | Corrections are never committed to the default branch | Create a branch and run the skill again. The report is still written |
+| ``REFUSED: `main` is the default branch, so nothing was applied. Create a branch and run again.`` | Corrections are never committed to the default branch | The report is still written. Let the skill create a branch when it offers, or create one yourself |
 | `REFUSED: no branch is checked out, so nothing was applied.` | You are on a detached commit | Run `git switch` to a branch |
 | A finding marked Held, with `the file has uncommitted edits` | The skill does not mix its corrections with your work in progress | Commit or undo your edit, then run again |
 | A finding marked Held, with `the line has changed since the report` | Someone edited the page after the check read it | Run again |
