@@ -2,7 +2,7 @@
 
 # [prisant-powertools](https://github.com/prisant-labs/prisant-powertools)
 
-**Fifteen agent skills for the work around the work.**
+**Sixteen agent skills for the work around the work.**
 
 They scaffold a repository for agent-assisted development, close and resume coding sessions, turn raw thinking into a decision-ready brief, produce guide bundles, and get a second model to review a document. They also audit a repository, carry a feature from written specification to a taggable release plan, walk you through the decisions a session leaves open, snapshot a repository's status, audit a week of your own Claude Code usage, roll every repository you keep into one weekly pulse, ship finished branches, and keep a GitHub organization's profile README to a standard.
 
@@ -77,7 +77,7 @@ Both harnesses read the same marketplace, `prisant-labs`, which pins a released 
 
 ## 📚 The skills
 
-Each skill name links to its usage guide. ✋ marks the eight skills that run only when you type their name, for example `/plab-audit`; the rest also fire when a request matches their description. The current version of every skill is listed in [`docs/status-skills.md`](docs/status-skills.md).
+Each skill name links to its usage guide. ✋ marks the nine skills that run only when you type their name, for example `/plab-audit`; the rest also fire when a request matches their description. The current version of every skill is listed in [`docs/status-skills.md`](docs/status-skills.md).
 
 ### Sessions
 
@@ -113,9 +113,9 @@ Each skill name links to its usage guide. ✋ marks the eight skills that run on
 - [**plab-project-pulse**](docs/skills/plab-project-pulse/README.md) ✋ - Roll every repository you keep into one weekly pulse: what shipped, what is next, and what waits on you with its age, reusing fresh status snapshots, with a self-contained dashboard.
 
 <details>
-<summary><strong>Why the eight ✋ skills are manual-only</strong></summary>
+<summary><strong>Why the nine ✋ skills are manual-only</strong></summary>
 
-Each of the eight ships with `disable-model-invocation: true` for Claude Code, and with `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex, so it never fires on its own in either harness.
+Each of the nine ships with `disable-model-invocation: true` for Claude Code, and with `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex, so it never fires on its own in either harness.
 
 - **`plab-init-project`** writes files into your repository root, and its trigger phrases ("init", "initialize", "set up") are too common in ordinary conversation to be safe auto-matches.
 - **`plab-audit`** is occasional, explicit, and expensive to start by accident, and "audit" collides with dependency scanning and with audit logs as a runtime feature.
@@ -160,7 +160,7 @@ Active, and released in small versions as each skill changes. User-facing change
 |  |  |
 |---|---|
 | **Latest release** | [GitHub Releases](https://github.com/prisant-labs/prisant-powertools/releases) |
-| **Skills** | 15: seven auto-discoverable, eight manual-only |
+| **Skills** | 16: seven auto-discoverable, nine manual-only |
 | **Skill versions** | [`docs/status-skills.md`](docs/status-skills.md), checked against each `SKILL.md` in CI |
 | **Harnesses** | Claude Code and Codex, from the same skill files |
 | **Conformance** | Graded in CI by [`.github/workflows/gate.yml`](.github/workflows/gate.yml) against the Advanced Skill Library Standard; the declared Standard and tier are in [`library.json`](library.json) |
@@ -171,7 +171,7 @@ Active, and released in small versions as each skill changes. User-facing change
 
 ```
 prisant-powertools/
-├── skills/                  # the fifteen skills, one folder each
+├── skills/                  # the sixteen skills, one folder each
 │   └── plab-<name>/         #   SKILL.md, HISTORY.md, references/, scripts/, examples/
 ├── docs/
 │   ├── skills/              # one usage guide per skill
