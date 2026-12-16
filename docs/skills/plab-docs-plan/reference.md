@@ -72,7 +72,7 @@ Depth comes first: discover, use, understand, then trust. Within a depth, the hi
 
 ## Output
 
-One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the project you are in. A second plan on one day ends in `-2`. The name comes from the git remote, or from the folder when there is none.
+One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the project you are in. A second plan on one day ends in `-2`. The name comes from the git remote, or from the folder when the remote gives none.
 
 | Section | Holds |
 |---|---|
@@ -93,8 +93,8 @@ One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the projec
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `.claude/plab-ship.local.md` | The documentation map: which files are documentation, and for which reader. The [refresh reference](../plab-docs-refresh/reference.md#the-documentation-map) describes it | The layers are detected, the plan proposes a map, and the missing map is a gap |
-| `AGENTS.md` | The cold reader's only source | It is a gap, and no question is asked |
+| `.claude/plab-ship.local.md` | The documentation map: which files are documentation, and for which reader. The [refresh reference](../plab-docs-refresh/reference.md#the-documentation-map) describes it | The layers are detected, the plan proposes a map, and the missing map is a gap. A map that git ignores still counts |
+| `AGENTS.md` | The cold reader's only source | It is a gap, and no question is asked. The same holds for one that cannot be read |
 | Earlier plans in `_output/plab-docs-plan/` | The gap ids | Gaps are numbered from `gap-01` |
 
 ### Routing questions
@@ -116,9 +116,11 @@ One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the projec
 |---|---|
 | `id` | `rq-NN`, named in the gap when the question fails |
 | `question` | What the agent is asked |
-| `expect` | Groups of words. The answer needs one entry from every group, in any letter case |
-| `cell` | The cell that a failure belongs to |
+| `expect` | A list of groups, and each group is a list of words. The answer needs one entry from every group, in any letter case. `[["make"], ["test", "check"]]` needs "make", and either "test" or "check" |
+| `cell` | The cell that a failure belongs to, as a reader and a depth. The reader is `human`, `technical` or `agentic`, and the depth is `discover`, `use`, `understand` or `trust` |
 | `applies_to` | Optional. The file and the text that mark the repository the questions are for. It is ignored with `--questions` |
+
+A file that breaks one of these rules is refused, and the message names the question.
 
 | Result | When |
 |---|---|
@@ -127,21 +129,23 @@ One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the projec
 | fail, `answered wrongly` | The answer does not hold them |
 | fail, `not answered` | There is no answer, or the answer is `NOT FOUND` |
 
+When no agent was asked, the plan still lists each question that `AGENTS.md` cannot answer, and says how many were not asked.
+
 ## Scripts
 
 The skill runs these for you, and each can be run alone. The last is in the plugin's `lib/` folder, and the others are in the skill's `scripts/` folder.
 
 | Script | Does | Exit 0 | Exit 1 | Exit 2 |
 |---|---|---|---|---|
-| `derive-docs-facts.py` | Reads the repository and reports what is there and what is missing | The facts were gathered | Not used | Not the root of a git repository, or a needed file is missing |
+| `derive-docs-facts.py` | Reads the repository and reports what is there and what is missing | The facts were gathered | Not used | Not the root of a git repository, no commit yet, or one of the plugin's own files is missing |
 | `build-plan.py prompts` | Writes the prompts for the helpers that are needed | Written | Not used | An input could not be read |
-| `build-plan.py build` | Ranks the gaps and writes the plan | Written | Not used | An input could not be read, or the plan exists already |
+| `build-plan.py build` | Ranks the gaps and writes the plan | Written | Not used | An input could not be read or has the wrong shape, or the plan exists already |
 | `plan-check.py` | Checks a plan with thirteen rules | The plan satisfies every rule | A rule failed | The checker could not prove itself |
 | `docs-kinds.py classify` | Says what kind of page a file is | No page mixes kinds | A page mixes kinds | A rule could not be proved, or a file could not be read |
 
 Exit 2 never means clean.
 
-To get a plan without a model, run the first, the third and the fourth. The plan then says that the kinds and the questions were not settled:
+To get a plan without a model, run the first, the third and the fourth. The plan then says which kinds were not settled and how many questions were not asked:
 
 ```bash
 python <skill>/scripts/derive-docs-facts.py --repo . --plans _output/plab-docs-plan --out facts.json

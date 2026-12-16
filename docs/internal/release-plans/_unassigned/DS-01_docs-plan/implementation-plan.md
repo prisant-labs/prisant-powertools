@@ -361,7 +361,7 @@ AC-6, live: the call log has one line for each run, and `git status --porcelain`
 The run's own reply questioned two results. Both were decided, and no probe changed:
 
 - **gap-04, what remains unproved, stays a gap.** The reply pointed to "What is not covered" in `evals/README.md`. That page is for maintainers and covers the evals only. The cell asks whether an agent working in the repository is told what nothing proves, and an agent loads `AGENTS.md` and not that page.
-- **"When NOT to Use" counts in two places, and both are right.** For the kind of a page, it is a normal part of a how-to page, as the documentation guide says. For the cell `human/understand`, it shows that the limits are written down somewhere. The first question is what a page mainly does, and the second is whether a reader can find the answer.
+- **"When NOT to Use" counts in two places, and both are right.** For the kind of a page, the documentation guide lets an entrance page, such as a `README.md`, say when to use something else, so it does not make that page a mixture. For the cell `human/understand`, it shows that the limits are written down somewhere. The first question is what a page mainly does, and the second is whether a reader can find the answer.
 
 Three more live runs used a sample repository with no skills, the same repository after two of its gaps were closed, and a folder that is not a repository. They are the examples in `docs/skills/plab-docs-plan/examples.md`. The first attempt at them found two defects that no fixture had, and each was fixed after a check that failed first:
 
@@ -369,6 +369,18 @@ Three more live runs used a sample repository with no skills, the same repositor
 - **The model named the plan after the folder,** and not after the repository, so a later run could not have found its gap ids. `build-plan.py build --out-dir` now names the file.
 
 The second run on the sample repository kept the ids of all fifteen gaps that were still open, and dropped the two that were closed.
+
+An independent reviewer then compared each documented claim with what the scripts do, and tried odd inputs. It found ten faults. Each was reproduced by a check that failed first, and then fixed:
+
+- A question that `AGENTS.md` cannot answer was lost when no agent was asked. It is now a gap either way.
+- A gap whose evidence held a `|` lost its id on the next run.
+- A reply or a questions file of the wrong shape ended in a Python error, or passed whatever the answer was. Each is now refused by name with exit 2.
+- An `AGENTS.md` or a `SKILL.md` that git tracks but that is gone from the folder stopped the run. It is now listed as unreadable.
+- A map that git ignores was read as the map and also reported as missing. The probe `map_found` now asks what the map reader found.
+- An example `SKILL.md` inside a skill was held to the rule for real skills.
+- Files that are not prose, such as a JSON schema, were left out of the inventory, which AC-1 does not allow. `mapped_files` is now called with every ending, and the reason reads `file is not a prose document`.
+- The one-line summary counted a page twice when two needs named it.
+- A remote name with no plain letters gave the name `repository`, and not the folder's name.
 
 ---
 

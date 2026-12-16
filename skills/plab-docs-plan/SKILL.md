@@ -51,7 +51,7 @@ Add `--questions <file>` here and in step 3 when the maintainer gave one. The sc
 | `confirm-kinds.txt` | One agent with `model: sonnet` | "Read this file and do exactly what it says: `<path>`. Change nothing. Reply with the JSON object it asks for and nothing else." | `<temp>/confirmations.json` |
 | `cold-reader.txt` | One agent with `model: haiku` | "Read this one file whole and do exactly what it says: `<path>`. Open no other file. Reply with the JSON object it asks for and nothing else." | `<temp>/answers.json` |
 
-Save each reply as it came, and never correct an answer: a wrong one is the result. Where the harness has no agents, or a reply is not JSON after one more try, skip that helper. The plan then says it was not run. Never answer the cold reader's questions yourself, because you have read more than `AGENTS.md`.
+Save each reply as it came, and never correct an answer: a wrong one is the result. Where the harness has no agents, or a reply is not JSON after one more try, skip that helper. The plan then says what was not asked. Never answer the cold reader's questions yourself, because you have read more than `AGENTS.md`.
 
 ### 3. Build and check the plan
 
@@ -60,7 +60,7 @@ python <skill>/scripts/build-plan.py build --facts <temp>/facts.json --repo <rep
 python <skill>/scripts/plan-check.py <plan> --facts <temp>/facts.json
 ```
 
-Leave out the option of a helper that did not run. `<plan>` is the path that the first command prints. Never choose the name yourself, because the next run finds this plan by it. Exit 1 from the checker names what is wrong: report it, and never edit the plan by hand. Exit 2 means that the checker could not prove itself, so call the plan unchecked.
+Leave out the option of a helper that did not run. When the build exits 2 and names a reply, run it again without that reply's option, and say so in the report. When it names the maintainer's questions file, stop and say what it needs. `<plan>` is the path that the first command prints. Never choose the name yourself, because the next run finds this plan by it. Exit 1 from the checker names what is wrong: report it, and never edit the plan by hand. Exit 2 means that the checker could not prove itself, so call the plan unchecked.
 
 ### 4. Report
 

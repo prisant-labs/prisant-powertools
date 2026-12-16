@@ -183,8 +183,27 @@ def main(tmp):
     check("one run is one line in the call log", len(log_file.read_text(encoding="utf-8").splitlines()) == 1)
     odd = facts(make(tmp, "odd", {"docs/p.png": b"\x89PNG\r\n", "docs/bad.md": b"# A\n\n\xff\xfe\xfa words", "docs/big.md": "# Big\n\n" + "word " * 90_000}))
     reasons = {r["path"]: r["unclassified_reason"] for r in odd["inventory"]}
-    check("a picture, a huge page and an unreadable page are listed with a reason", reasons == {"docs/p.png": "file is not a text document", "docs/bad.md": "file could not be read", "docs/big.md": "file is larger than the read cap"}, reasons)
+    check("a picture, a huge page and an unreadable page are listed with a reason", reasons == {"docs/p.png": "file is not a prose document", "docs/bad.md": "file could not be read", "docs/big.md": "file is larger than the read cap"}, reasons)
     check("an unreadable page is named", [u["source"] for u in odd["unreadable"]] == ["docs/bad.md"], odd["unreadable"])
+
+    # Every file the map matches is listed, whatever its ending, and one missing file does not stop the run.
+    kinds_of_file = facts(make(tmp, "endings", dict(skill, **{"a.schema.json": "{}\n", "agents/x.yaml": "a: 1\n", "docs/READ.MD": "# A\n\n" + W,
+                                                            "skills/a/examples/x/SKILL.md": "# no description\n"})))
+    listed = {r["path"]: r["unclassified_reason"] for r in kinds_of_file["inventory"]}
+    check("a mapped file that is not prose is listed with a reason", listed.get("a.schema.json") == listed.get("agents/x.yaml") == "file is not a prose document" and "docs/READ.MD" in listed, listed)
+    check("an example inside a skill is not a skill without a description", passed(kinds_of_file, "agentic/discover", "descriptions"), cell(kinds_of_file, "agentic/discover"))
+    (Path(tmp) / "endings" / "skills" / "a" / "SKILL.md").unlink()
+    code, said = run(Path(tmp) / "endings", "--json")
+    check("a tracked skill file that is gone is named, and does not stop the run", code == 0 and "skills/a/SKILL.md" in [u["source"] for u in json.loads(said)["unreadable"]], said[-300:])
+    private = make(tmp, "private", {"README.md": "# A\n\n" + W, ".gitignore": ".claude/\n"})
+    (private / ".claude").mkdir()
+    (private / ".claude" / "plab-ship.local.md").write_text("---\nhuman: README.md\n---\n", encoding="utf-8")
+    f = facts(private)
+    check("a map that git ignores is still a map", f["map"]["source"] == "settings" and passed(f, "technical/discover", "map"), cell(f, "technical/discover"))
+    code, said = run(private)
+    check("the summary counts each page to write once", "%d gaps" % len({g["key"] for g in f["gap_candidates"]}) in said and len({g["key"] for g in f["gap_candidates"]}) < len(f["gap_candidates"]), said)
+    git(private, "remote", "add", "origin", "https://example.invalid/o/\u65e5\u672c.git")
+    check("a remote name with no plain letters gives way to the folder's", facts(private)["repo"] == "private", facts(private)["repo"])
 
     # Earlier ids, and the ways to stop.
     plan = full / "_output" / "plab-docs-plan" / "2026-01-02_full_docs-plan.md"
@@ -195,6 +214,8 @@ def main(tmp):
     check("without a folder of plans there is no earlier one", facts(full)["previous"] is None)
     f = facts(full, "--plans", plan.parent)
     check("the newest earlier plan for this repository gives its gap ids", f["previous"] == plan.name and f["previous_gaps"] == {"human/discover|CHANGELOG.md": "gap-07"}, f["previous_gaps"])
+    plan.write_text("| gap-08 | agentic/use | agent-instructions | `AGENTS.md` | agentic | question `a \\| b` failed | 4 |\n", encoding="utf-8")
+    check("a gap whose evidence holds a bar keeps its id", facts(full, "--plans", plan.parent)["previous_gaps"] == {"agentic/use|AGENTS.md": "gap-08"})
     loose = Path(tmp) / "loose"
     loose.mkdir()
     code, said = run(loose, env=dict(ENV, GIT_CEILING_DIRECTORIES=str(tmp)))

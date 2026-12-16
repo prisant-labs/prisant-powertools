@@ -66,9 +66,37 @@ def sort_key(gap):
     return DEPTHS.index(gap["cell"].split("/")[1]), -gap["evidence_rank"], gap["proposed_path"], gap["cell"]
 
 
+def check_questions(data):
+    """Refuse a question that could not fail, or that has no cell, before anyone answers it."""
+    if not isinstance(data, dict) or not isinstance(data.get("questions"), list):
+        raise Broken("the routing questions need an object with a list named `questions`")
+    cells, seen = ["%s/%s" % (layer, depth) for layer in ("human", "technical", "agentic") for depth in DEPTHS], set()
+    for n, q in enumerate(data["questions"], 1):
+        if not isinstance(q, dict) or not all(isinstance(q.get(k), str) and q[k].strip() for k in ("id", "question", "cell")):
+            raise Broken("routing question %d needs `id`, `question` and `cell`, each with text" % n)
+        groups = q.get("expect")
+        if not isinstance(groups, list) or not groups or not all(isinstance(g, list) and g and all(isinstance(s, str) and s.strip() for s in g) for g in groups):
+            raise Broken('`expect` of %s must be a list of lists of words, such as [["make test"], ["tests/", "test folder"]]' % q["id"])
+        if q["cell"] not in cells:
+            raise Broken("the cell of %s must be a reader and a depth, such as `agentic/use`, not `%s`" % (q["id"], q["cell"]))
+        if q["id"] in seen:
+            raise Broken("the id %s is used twice in the routing questions" % q["id"])
+        seen.add(q["id"])
+
+
+def check_answers(answers):
+    if not isinstance(answers, dict):
+        raise Broken("the answers must be one object, with a question's id and its answer on each line")
+    for key, said in answers.items():
+        if said is not None and not isinstance(said, str):
+            raise Broken("the answer to %s must be text" % key)
+    return answers
+
+
 def load_questions(repo, path=None):
     """The questions for this repository, or None when the committed ones are another's."""
     data = read_json(path or DATA / "routing-questions.json", "routing questions")
+    check_questions(data)
     rule = data.get("applies_to")
     if rule and not path:
         try:
@@ -84,10 +112,13 @@ def holds(text, question):
 
 
 def score(questions, agents_md, answers):
-    """One row for each question: its result, and the reason when it fails."""
+    """One row for each question: its result, and the reason when it fails. With no answers, because no agent was
+    asked, only the questions that AGENTS.md cannot answer have a result."""
     rows = []
     for q in questions:
-        said = (answers.get(q["id"]) or "").strip()
+        if answers is None and holds(agents_md, q):
+            continue
+        said = ((answers or {}).get(q["id"]) or "").strip()
         reason = ("the expected answer is not in AGENTS.md" if not holds(agents_md, q)
                   else "not answered" if not said or said.upper().startswith("NOT FOUND")
                   else "" if holds(said, q) else "answered wrongly")
@@ -139,7 +170,7 @@ def plural(n, word):
     return "%d %s%s" % (n, word, "" if n == 1 else "s")
 
 
-def build(facts, confirmations, scored, day):
+def build(facts, confirmations, scored, unasked, day):
     unknown, kinds_unsettled = [], []
     inventory = []
     for r in facts["inventory"]:
@@ -183,12 +214,16 @@ def build(facts, confirmations, scored, day):
     lines += ["", "## Surfaces", "", "%s, %s with a page." % (plural(s["count"], "surface"), s["pages"]), ""]
     lines += ["- `%s` has no page. Proposed: `%s`" % (m["name"], m["proposed_path"]) for m in s["missing"]] or ["None is missing a page."]
     lines += ["", "## Agent Cold Reader", ""]
-    if scored:
+    if scored and unasked:
+        lines += ["No agent was asked. These questions fail without one, because `AGENTS.md` does not hold the answer.", ""]
+    elif scored:
         lines += ["An agent read `AGENTS.md` and nothing else, and then answered these questions.", ""]
+    if scored:
         lines += table(["Question", "Asked", "Result", "Reason"], [[q["id"], q["question"].replace("`", ""), q["result"], q["reason"]] for q in scored])
     else:
         lines.append("Not run.")
-        unknown.append("Whether an agent finds what it needs in `AGENTS.md`: no routing question was asked.")
+    if unasked or not scored:
+        unknown.append("Whether an agent finds what it needs in `AGENTS.md`: %s." % ("%s %s not asked" % (plural(unasked, "question"), "was" if unasked == 1 else "were") if unasked else "no routing question was asked"))
     lines += ["", "## Mixed-Kind Pages", ""]
     lines += ["- `%s`: %s" % (p["path"], "; ".join("%s in %s" % (k["kind"], ", ".join('"%s"' % h for h in k["headings"])) for k in p["kinds_found"])) for p in facts["mixed"]["pages"]] or [NO_MIXED % facts["mixed"]["clean"]]
     lines += ["", "## Inventory", ""] + table(["Path", "Layer", "Kind", "Source", "Notes"], inventory)
@@ -206,7 +241,11 @@ def build(facts, confirmations, scored, day):
 
 
 def agents_text(repo, facts):
-    return (Path(repo) / "AGENTS.md").read_text(encoding="utf-8") if facts["agent_doc"]["tracked"] else None
+    """AGENTS.md, or None when git does not track it or it cannot be read. The facts name an unreadable page."""
+    try:
+        return (Path(repo) / "AGENTS.md").read_text(encoding="utf-8") if facts["agent_doc"]["tracked"] else None
+    except (OSError, UnicodeDecodeError):
+        return None
 
 
 def prompts(facts, repo, questions, out_dir):
@@ -227,7 +266,7 @@ def prompts(facts, repo, questions, out_dir):
         wrote.append("No page needs a helper to settle its kind.")
     agents = agents_text(repo, facts)
     if agents is None:
-        wrote.append("No cold reader: AGENTS.md is not tracked.")
+        wrote.append("No cold reader: AGENTS.md %s." % ("could not be read" if facts["agent_doc"]["tracked"] else "is not tracked"))
     elif questions is None:
         wrote.append("No cold reader: the committed questions are for another repository. Pass --questions to ask your own.")
     else:
@@ -242,6 +281,8 @@ def prompts(facts, repo, questions, out_dir):
 
 
 def check_confirmations(confirmations):
+    if not isinstance(confirmations, dict):
+        raise Broken("the confirmations must be one object, with a page's path and its kind on each line")
     kinds = read_json(next(p for p in HERE.parents if (p / "lib" / "docs-kinds.py").is_file()) / "lib" / "docs-kinds-signals.json", "page kinds")["kinds"]
     for path, c in confirmations.items():
         if not isinstance(c, dict) or c.get("kind") not in kinds + ["unclassified"] or len(str(c.get("reason", "")).split()) < 3:
@@ -281,10 +322,11 @@ def main(argv=None):
             raise Broken("%s exists already, and a plan is never overwritten" % out)
         confirmations = read_json(args.confirmations, "confirmations") if args.confirmations else {}
         check_confirmations(confirmations)
-        agents, scored = agents_text(args.repo, facts), None
-        if args.answers and agents is not None and questions:
-            scored = score(questions, agents, read_json(args.answers, "answers"))
-        text = build(facts, confirmations, scored, args.date)
+        answers = check_answers(read_json(args.answers, "answers")) if args.answers else None
+        agents = agents_text(args.repo, facts)
+        scored = score(questions, agents, answers) if questions and agents is not None else []
+        unasked = len(questions) - len(scored) if questions and agents is not None else 0
+        text = build(facts, confirmations, scored, unasked, args.date)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8", newline="\n")
     except (Broken, OSError, KeyError, ValueError, UnicodeDecodeError) as exc:

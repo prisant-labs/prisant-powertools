@@ -98,7 +98,7 @@ An agent read `AGENTS.md` and nothing else, and then answered these questions.
 | `AGENTS.md` | agentic | agent-instructions | script | - |
 | `CHANGELOG.md` | human | changelog | script | - |
 | `README.md` | human | how-to | script | - |
-| `docs/logo.png` | human | unclassified | script | file is not a text document |
+| `docs/logo.png` | human | unclassified | script | file is not a prose document |
 | `docs/notes.md` | human | unclassified | sonnet | Loose notes that do no page's job. |
 | `docs/skills/one/README.md` | human | how-to | script | - |
 | `skills/one/SKILL.md` | agentic | skill-reference | script | - |

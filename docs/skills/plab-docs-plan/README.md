@@ -65,7 +65,7 @@ You do not have to fill every gap. A small script may never need a decision reco
 The plan can test whether an agent finds its way in your repository after reading `AGENTS.md` alone. The committed questions are about this plugin, so in your repository they are not asked until you write your own:
 
 1. Copy [`routing-questions.json`](../../../skills/plab-docs-plan/references/routing-questions.json) into your repository, and delete the `applies_to` line.
-2. Replace the questions. Ask what an agent gets wrong when it guesses, such as "What command runs the tests?". In `expect`, put the words that a right answer must hold.
+2. Replace the questions. Ask what an agent gets wrong when it guesses, such as "What command runs the tests?". In `expect`, put the words that a right answer must hold, as a list of lists: `[["make test"]]`. The [reference](reference.md#routing-questions) explains each field.
 3. Run `/plab-docs-plan --questions <your file>`.
 
 Each question that is answered wrongly becomes part of a gap for `AGENTS.md`.

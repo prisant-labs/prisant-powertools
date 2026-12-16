@@ -178,6 +178,32 @@ def main(tmp):
     text = ask("silent", full, dict(good, **{"rq-03": "NOT FOUND"}))
     check("no answer is a gap", "| fail | not answered |" in text)
 
+    write(repo / "AGENTS.md", cut)
+    code, said, text = build("nohelper", None, "--questions", QUESTIONS)
+    check("a question that AGENTS.md cannot answer fails even when no agent was asked", re.findall(r"rq-\d\d", reasons(text)) == ["rq-01"] and "7 questions were not asked" in text
+          and not pc.check(text, "%s_nohelper_docs-plan.md" % DAY, json.loads((Path(tmp) / "nohelper.json").read_text(encoding="utf-8"))), (said, text[-900:]))
+    write(repo / "AGENTS.md", full)
+    code, said, text = build("notasked", None, "--questions", QUESTIONS)
+    check("when every question needs an agent and none ran, the plan says so", "Not run." in text and "rq-" not in text, text[-900:])
+
+    # A reply or a question file of the wrong shape is named, and never a crash.
+    one = {"id": "rq-01", "question": "What runs the tests?", "expect": [["make"]], "cell": "agentic/use"}
+    for n, (option, value, word) in enumerate([
+            ("--answers", ["a"], "answers"), ("--answers", {"rq-01": 5}, "rq-01"), ("--answers", {"rq-01": ["make"]}, "rq-01"),
+            ("--confirmations", ["x"], "confirmations"),
+            ("--questions", {"questions": [dict(one, cell="agentic")]}, "cell"), ("--questions", {"questions": [dict(one, expect=["make"])]}, "expect"),
+            ("--questions", {"questions": [dict(one, expect=[])]}, "expect"), ("--questions", {"questions": [dict(one, expect=[[""]])]}, "expect"),
+            ("--questions", {"questions": [{"id": "rq-01"}]}, "question"), ("--questions", {"questions": [one, one]}, "twice"), ("--questions", ["x"], "questions")]):
+        more = ["--questions", QUESTIONS] if option == "--answers" else []
+        code, said, text = build("shape%d" % n, None, *more, option, write(Path(tmp) / "shape.json", value))
+        check("%s %s is refused by name" % (option, json.dumps(value)[:60]), code == 2 and said.startswith("BROKEN: ") and word in said and "Traceback" not in said and not text, said[-300:])
+
+    (repo / "AGENTS.md").unlink()
+    code, said, text = build("gone", None, "--questions", QUESTIONS)
+    check("an AGENTS.md that is gone stops no plan", code == 0 and "Not run." in text, said)
+    code, said = run("prompts", "--facts", base, "--repo", repo, "--questions", QUESTIONS, "--out-dir", Path(tmp) / "gone")
+    check("and no cold reader is asked about it", code == 0 and "could not be read" in said, said)
+
     # The prompts.
     folder = Path(tmp) / "prompts"
     write(repo / "AGENTS.md", cut)

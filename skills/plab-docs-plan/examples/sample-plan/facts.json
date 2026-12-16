@@ -114,7 +114,7 @@
       "layer": "human",
       "kind": "unclassified",
       "confidence": "high",
-      "unclassified_reason": "file is not a text document",
+      "unclassified_reason": "file is not a prose document",
       "bytes": 6,
       "real_content": false,
       "headings": [],
@@ -284,7 +284,7 @@
         {
           "probe": "map",
           "needs": "a documentation map, which tells tools which files are documentation",
-          "reason": "no tracked file with real content matched `tracked_glob`"
+          "reason": "no tracked file with real content matched `map_found`"
         }
       ]
     },

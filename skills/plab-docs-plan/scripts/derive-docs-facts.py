@@ -49,7 +49,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "references"
-SUFFIXES = (".md", ".markdown", ".txt", ".rst", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".pdf")
 TEXT = (".md", ".markdown", ".txt", ".rst")
 MIN_WORDS = 8
 SIZE_CAP = 400_000
@@ -82,8 +81,9 @@ def git(repo, *args):
 def repo_name(repo):
     """The name on the remote, because a worktree's folder can be called anything."""
     r = subprocess.run(["git", "-C", str(repo), "config", "--get", "remote.origin.url"], capture_output=True, text=True, encoding="utf-8", timeout=60)
-    name = re.split(r"[/\\:]", r.stdout.strip().rstrip("/"))[-1].removesuffix(".git") or repo.name
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "repository"
+    remote = re.split(r"[/\\:]", r.stdout.strip().rstrip("/"))[-1].removesuffix(".git")
+    plain = [re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") for name in (remote, repo.name)]
+    return plain[0] or plain[1] or "repository"
 
 
 def match(path, globs):
@@ -100,7 +100,7 @@ class Page:
         try:
             self.bytes = (Path(repo) / path).stat().st_size
             if not path.lower().endswith(TEXT):
-                reason = "file is not a text document"
+                reason = "file is not a prose document"
             elif self.bytes > SIZE_CAP:
                 reason = "file is larger than the read cap"
             else:
@@ -130,16 +130,24 @@ def description_words(text):
     return len(m.group(1).split()) if m else 0
 
 
-def run_probe(p, repo, pages, tracked):
+def glob_files(tracked, glob):
+    """The tracked files a glob means when `*` stays inside one folder, so a skill's own example is not a skill."""
+    return [t for t in tracked if fnmatch.fnmatchcase(t, glob) and t.count("/") == glob.count("/")]
+
+
+def run_probe(p, pages, tracked, has_map):
     """(passed, the files it relied on, a note when the probe does not apply)."""
     if "only_with" in p and not any(match(t, p["only_with"]) for t in tracked):
         return False, [], "not-applicable: %s" % p["otherwise"]
     test = p["test"]
     if test == "tracked_glob":
         hit = [(t, "tracked file") for t in tracked if match(t, p["globs"])]
+    elif test == "map_found":  # the map is a setting, and a repository may keep it out of git
+        hit = [(t, "documentation map") for t in p["globs"] if has_map]
     elif test == "skills_described":
-        skills = [t for t in tracked if fnmatch.fnmatchcase(t, "skills/*/SKILL.md")]
-        words = {t: description_words((Path(repo) / t).read_text(encoding="utf-8")) for t in skills}
+        skills = glob_files(tracked, "skills/*/SKILL.md")
+        text = {x.path: x.text for x in pages}
+        words = {t: description_words(text.get(t, "")) for t in skills}
         if min(words.values()) < p["min_words"]:
             return False, [], ""
         hit = [(t, "description of %d words" % words[t]) for t in skills]
@@ -166,12 +174,12 @@ def gap(cell, kind, path, reader, evidence, rank):
     return {"cell": cell, "kind_needed": kind, "proposed_path": path, "reader": reader, "evidence": evidence, "evidence_rank": rank, "key": "%s|%s" % (cell, path)}
 
 
-def grade(cells, repo, pages, tracked):
+def grade(cells, pages, tracked, has_map):
     rows, gaps = [], []
     for name, cell in cells.items():
         files, missing, notes, passed, needed = [], [], [], 0, 0
         for p in cell["probes"]:
-            ok, found, note = run_probe(p, repo, pages, tracked)
+            ok, found, note = run_probe(p, pages, tracked, has_map)
             files += found
             if note:
                 notes.append({"probe": p["id"], "note": note})
@@ -186,7 +194,7 @@ def grade(cells, repo, pages, tracked):
         state = "present" if passed == needed else "partial" if passed else "absent"
         rows.append({"cell": name, "question": cell["question"], "state": state, "files": files, "notes": notes,
                      "missing": [{"probe": p["id"], "needs": p["needs"], "reason": "no tracked file with real content matched `%s`" % p["test"]} for p in missing]})
-        gaps += [gap(name, p["kind_needed"], p["proposed_path"], p["reader"], "no page gives %s" % p["needs"] if p["test"] != "tracked_glob" else "the repository does not have %s" % p["needs"], 2 if state == "absent" else 1) for p in missing]
+        gaps += [gap(name, p["kind_needed"], p["proposed_path"], p["reader"], "no page gives %s" % p["needs"] if p["test"] not in ("tracked_glob", "map_found") else "the repository does not have %s" % p["needs"], 2 if state == "absent" else 1) for p in missing]
     return rows, gaps
 
 
@@ -194,9 +202,7 @@ def surfaces(sources, pages, tracked):
     real = {x.path for x in pages if x.real and x.path.endswith(".md")}
     count, documented, missing, gaps = 0, 0, [], []
     for s in sources:
-        for t in tracked:
-            if not fnmatch.fnmatchcase(t, s["glob"]) or t.count("/") != s["glob"].count("/"):
-                continue
+        for t in glob_files(tracked, s["glob"]):
             name = t.split("/")[1] if s["glob"].endswith("/SKILL.md") else Path(t).stem
             count += 1
             folder = s["folder"].format(name=name) + "/" if s["folder"] else None
@@ -213,7 +219,7 @@ def previous_gaps(path):
     """The ids of an earlier plan's gap table, by cell and proposed path, and the highest number it knows was ever given."""
     out, text = {}, Path(path).read_text(encoding="utf-8")
     for line in text.splitlines():
-        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        cells = [c.strip().replace("\\|", "|").strip("`") for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
         if len(cells) == 7 and re.fullmatch(r"gap-\d{2,}", cells[0]):
             out["%s|%s" % (cells[1], cells[3])] = cells[0]
     last = re.search(r"^last-gap: (\d+)$", text, re.M)
@@ -237,14 +243,14 @@ def derive(repo, previous=None, plans=None):
     try:
         signals = kinds.load_signals()
         found_map = docs_map.doc_map(repo)
-        mapped = docs_map.mapped_files(repo, suffixes=SUFFIXES)
+        mapped = docs_map.mapped_files(repo, suffixes=("",))
         cells = json.loads((DATA / "cell-probes.json").read_text(encoding="utf-8"))["cells"]
         sources = json.loads((DATA / "surface-sources.json").read_text(encoding="utf-8"))["sources"]
     except (kinds.Broken, docs_map.Broken, OSError, ValueError, KeyError) as exc:
         raise Broken("%s: %s" % (type(exc).__name__, exc))
     unreadable = []
     pages = [Page(repo, m["path"], m["layer"], kinds, signals, unreadable) for m in mapped]
-    rows, gaps = grade(cells, repo, pages, tracked)
+    rows, gaps = grade(cells, pages, tracked, found_map["source"] == "settings")
     surface, more = surfaces(sources, pages, tracked)
     gaps += more
 
@@ -279,7 +285,7 @@ def summary(f):
     states = [c["state"] for c in f["cells"]]
     return ("%d pages. Cells: %d present, %d partial, %d absent. %d surfaces, %d with a page. %d pages mix kinds. %d gaps. %d pages for a reader to classify. Map: %s."
             % (len(f["inventory"]), states.count("present"), states.count("partial"), states.count("absent"), f["surfaces"]["count"], f["surfaces"]["pages"],
-               len(f["mixed"]["pages"]), len(f["gap_candidates"]), sum(1 for r in f["inventory"] if r["confidence"] == "uncertain"), f["map"]["source"]))
+               len(f["mixed"]["pages"]), len({g["key"] for g in f["gap_candidates"]}), sum(1 for r in f["inventory"] if r["confidence"] == "uncertain"), f["map"]["source"]))
 
 
 def main(argv=None):
