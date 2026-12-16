@@ -104,6 +104,8 @@ COMMANDS = [
     "python3 skills/plab-org-profile-readme/scripts/test-profile-scripts.py",
     "python3 skills/plab-docs-refresh/scripts/report-check.py --self-test",
     "python3 skills/plab-docs-refresh/scripts/test-refresh-scripts.py",
+    "python3 lib/docs-kinds.py --self-test",
+    "python3 lib/test-docs-kinds.py",
     "python3 scripts/skill-docs-check.py",
     "python3 skills/plab-wrap-session/scripts/test-check-log.py",
     "python3 skills/plab-wrap-session/scripts/test-derive-log-facts.py",

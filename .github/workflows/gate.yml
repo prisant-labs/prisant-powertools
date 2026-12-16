@@ -323,6 +323,17 @@ jobs:
         if: always()
         run: python3 skills/plab-docs-refresh/scripts/test-refresh-scripts.py
 
+      # The page-kind classifier (DS-01). Exit 2 means a rule has gone blind, and
+      # is never read as clean. The second step also compares its kinds with the
+      # eight that references/documentation-guide.md defines.
+      - name: The page-kind classifier proves itself
+        if: always()
+        run: python3 lib/docs-kinds.py --self-test
+
+      - name: The page-kind classifier, against fixture pages
+        if: always()
+        run: python3 lib/test-docs-kinds.py
+
       # Three documentation pages for each skill (DS-03 AC-14). The skills that
       # predate the rule are listed in the script, and the list only shrinks.
       - name: Every skill has its three documentation pages

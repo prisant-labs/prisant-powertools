@@ -1,0 +1,26 @@
+{
+  "about": "Every signal lib/docs-kinds.py uses to say which kind of page a document is. The kinds are defined in references/documentation-guide.md, and a test fails when the two lists differ. Every entry needs an example in lib/test-docs-kinds.py that fails without it.",
+  "kinds": ["tutorial", "how-to", "reference", "explanation", "changelog", "decision-record", "agent-instructions", "skill-reference"],
+  "diataxis": ["tutorial", "how-to", "reference", "explanation"],
+  "path_rules": [
+    {"rule": "p-changelog", "kind": "changelog", "globs": ["CHANGELOG*", "RELEASES*", "docs/releases/*", "skills/*/HISTORY.md"]},
+    {"rule": "p-agent", "kind": "agent-instructions", "globs": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".claude/rules/*"]},
+    {"rule": "p-skill", "kind": "skill-reference", "globs": ["skills/*/SKILL.md", "skills/*/references/*"]},
+    {"rule": "p-decision", "kind": "decision-record", "globs": ["docs/adr/*", "docs/decisions/*", "docs/internal/decisions/*"], "except": ["README.md"]},
+    {"rule": "p-entrance", "kind": "how-to", "globs": ["README.md", "docs/skills/*/README.md", "docs/commands/*/README.md"], "read_sections": true, "allow": ["when not to use"]}
+  ],
+  "heading_rules": [
+    {"rule": "h-tutorial", "kind": "tutorial", "at": "anywhere", "words": ["tutorial", "walkthrough", "your first", "what you built"]},
+    {"rule": "h-howto", "kind": "how-to", "at": "start", "words": ["how to", "quick ?start", "getting started", "install(?:ing|ation)?", "set ?up", "usage", "steps", "before you start", "when to use", "troubleshooting", "when it does not work"]},
+    {"rule": "h-reference", "kind": "reference", "at": "start", "words": ["synopsis", "flags", "options", "arguments", "parameters", "commands", "configuration", "settings", "reference", "api", "fields", "schema", "exit codes"]},
+    {"rule": "h-explanation", "kind": "explanation", "at": "start", "words": ["why", "background", "design", "rationale", "how it works", "how the .* fit", "when not to use", "concepts?", "overview"]}
+  ],
+  "body_rules": [
+    {"rule": "b-steps", "kind": "how-to", "min_items": 3},
+    {"rule": "b-table", "kind": "reference", "min_rows": 3, "columns": ["flag", "option", "field", "argument", "default", "name", "type", "value", "code"]},
+    {"rule": "b-you-will", "kind": "tutorial", "min_hits": 2, "phrases": ["you will", "we will", "let's", "by the end"]}
+  ],
+  "prose_rule": {"rule": "b-prose", "kind": "explanation", "min_words": 80},
+  "imperative_verbs": ["run", "open", "create", "add", "install", "copy", "save", "click", "set", "type", "select", "choose", "start", "stop", "edit", "check", "press", "enter", "use", "switch", "review", "answer", "wait", "write", "read", "delete", "commit", "merge"],
+  "thresholds": {"ignore_under_words": 20, "page_high_share": 0.6, "recognised_share": 0.5, "mixed_min_words": 40, "mixed_min_share": 0.25}
+}
