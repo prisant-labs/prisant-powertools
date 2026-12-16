@@ -259,6 +259,21 @@ def test_screen():
         check("a sensitive file name is found", rc == 1 and "sensitive-name: .env " in out, out)
         check("an example env file is not", ".env.example" not in out, out)
 
+        write(repo, "header.md", "++ a line that looks like a diff header\n%s\n" % fake_github)
+        write(repo, "café.md", "%s\n" % fake_github)
+        header = commit(repo, "header")
+        rc, out = screen(repo, "%s..%s" % (env, header))
+        check("a line that starts with `++ ` hides nothing after it", rc == 1 and "header.md matched github-token" in out, out)
+        check("a file with an accent in its name is read too", "café.md matched github-token" in out, out)
+        for name, text in {"gitlab-token": "glpat-" + "a" * 20, "stripe-live-key": "sk_live_" + "a" * 24, "npm-token": "npm_" + "a" * 36,
+                           "aws-secret-key": "AWS_SECRET_ACCESS_KEY=" + "a" * 40, "bearer-token": "Authorization: Bearer " + "a" * 30}.items():
+            write(repo, "more.md", text + "\n")
+            rc, out = screen(repo, "%s..%s" % (header, commit(repo, name)))
+            check("a %s is found" % name, rc == 1 and "more.md matched %s" % name in out, out)
+        write(repo, "more.md", "Authorization: Bearer <token>\n")
+        rc, out = screen(repo, "%s..%s" % (header, commit(repo, "placeholder")))
+        check("a placeholder for a token is not", rc == 0, out)
+
         write(repo, "_local/notes.md", "private\n")
         git(repo, "add", "-A", "-f")
         git(repo, "commit", "-q", "-m", "local")

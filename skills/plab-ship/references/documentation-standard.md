@@ -53,7 +53,7 @@ This proves presence and not quality. It catches the common failure, a flag that
 
 ## The cold reader
 
-The cold reader tests what the gate cannot: whether someone new can use the documents. Run it for a feature or a behaviour change, as a Sonnet subagent with an explicit model, in a fresh context. Where the harness has no subagent, record that it did not run and why.
+The cold reader tests what the gate cannot: whether someone new can use the documents. Its [explanation page](../../../docs/skills/plab-docs-write/cold-reader.md) says why it works this way, which pages get one, and how to read its report. Run it for a feature or a behaviour change, as a Sonnet subagent with an explicit model, in a fresh context. Where the harness has no subagent, record that it did not run and why.
 
 Give it only the human-layer documents the branch changed, and these instructions:
 

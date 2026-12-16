@@ -21,7 +21,7 @@
   "codex": {
     "interface": {
       "shortDescription": "Agent skills for the work around the work",
-      "longDescription": "Seventeen skills for the work around coding: closing and resuming sessions, decision briefs, guide bundles, second-model reviews, repository audits, specs and release plans, status snapshots, usage audits, a weekly project pulse, shipping finished branches, finding documentation that is no longer true, and planning what documentation a repository lacks. Ten of them run only when you call them by name. Released 2026-12-12.",
+      "longDescription": "Eighteen skills for the work around coding: closing and resuming sessions, decision briefs, guide bundles, second-model reviews, repository audits, specs and release plans, status snapshots, usage audits, a weekly project pulse, shipping finished branches, and documentation: planning it, writing it and keeping it true. Eleven of them run only when you call them by name. Released 2026-12-12.",
       "developerName": "Prisant Labs",
       "capabilities": [
         "Interactive",
@@ -162,6 +162,13 @@
       {
         "name": "plab-docs-plan",
         "path": "skills/plab-docs-plan/SKILL.md",
+        "version": "1.0.0",
+        "tier": "universal",
+        "status": "active"
+      },
+      {
+        "name": "plab-docs-write",
+        "path": "skills/plab-docs-write/SKILL.md",
         "version": "1.0.0",
         "tier": "universal",
         "status": "active"

@@ -2,7 +2,7 @@
 
 The current configuration of every skill in `prisant-powertools`, as declared in the repository. One row per skill, plus the setup each one needs and where its output lands.
 
-**Plugin version:** 0.17.0 **Skills:** 17 (7 auto-discoverable, 10 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-15
+**Plugin version:** 0.17.0 **Skills:** 18 (7 auto-discoverable, 11 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-15
 
 > This file describes what the repository declares, not what is installed on any given machine. To check a local install, read `~/.claude/plugins/installed_plugins.json`.
 
@@ -29,6 +29,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-org-profile-readme` | 1.1.0 | **Explicit only** | `<org> [--setup] ["<instructions>"]` | A branch and one pull request in `<org>/.github`; nothing local |
 | `plab-docs-refresh` | 1.0.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
 | `plab-docs-plan` | 1.0.0 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
+| `plab-docs-write` | 1.0.0 | **Explicit only** | `--plan <plan.md> --gap gap-NN`, or `--cell <cell> --kind <kind> --path <path>` | Commits on the current branch, and `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` (gitignored) |
 
 **Explicit only** means the skill carries `disable-model-invocation: true` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. It never fires on its own and is absent from the auto-loaded skill listing. It runs when you type its name and only then. **`plab-init-project`, `plab-audit`, `plab-release-plan`, `plab-current-status`, `plab-usage-audit`, `plab-project-pulse`, `plab-ship` and `plab-org-profile-readme` carry it now.** `plab-release-plan` carried it through 1.3.0, was auto-discoverable from 1.4.0 to 1.5.1, and carries it again from 1.6.0, provisionally. `plab-spec` carried it through 1.2.1 and is now auto-discoverable, using an explicit do-NOT-fire clause in its description instead of the binary flag.
 
@@ -319,6 +320,23 @@ Finds what documentation a repository is missing, and ranks it.
 
 **A model never words or ranks a gap.** Every gap comes from a script, so two runs on one commit give the same list. A complete cell means that a page with real content exists, and never that the page is good.
 
+---
+
+### `plab-docs-write` 1.0.0, explicit only
+
+Writes or expands the pages for one target, and commits only what it has proved.
+
+| Property | Value |
+|---|---|
+| Invocation | `disable-model-invocation: true`, from 1.0.0 |
+| Output | One commit for each page on the current branch, and a run record at `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` |
+| Scripts | `write-run.py` (target, page list, sweep, cold reader prompt, record); `run-commands.py` (every command, in a throwaway copy); `page-check.py`, nine rules proved against the committed sample on every run; `commit-pages.py`, four screen rules proved on every run; `test-write-scripts.py`. It reads plans with `plab-docs-plan`'s scripts and credentials with `plab-ship`'s screen |
+| Agents | One Sonnet cold reader, for pages that people discover or use |
+| Setup required | Python 3, git and bash. Git for Windows includes bash |
+| References | 1 file, and the documentation guide and templates at the plugin's root |
+
+**The model writes prose and nothing else that counts.** A script decides what may be written, writes each command's output, and makes each commit. Nothing proves that the prose is right, and the record says so.
+
 **Nothing is applied on the default branch, and a changelog is never edited.** `apply-fixes.py` enforces both, so neither depends on the model following the text.
 
 ---
@@ -346,6 +364,8 @@ Moved here from `AGENTS.md` on 2026-12-15, so that an always-loaded file stays s
 `plab-docs-refresh` ships gated from its first version, 1.0.0, under DS-03 (docs refresh). It commits to documents on a branch, so an accidental run changes files, and "docs" and "refresh" are ordinary words in a conversation about work. Its no-fire eval asks whether the docs are still up to date, which is the closest thing to a request that is not an invocation.
 
 `plab-docs-plan` ships gated from its first version, 1.0.0, under DS-01 (docs plan). It reads a whole repository and starts up to two helpers, and "what documentation is missing" is an ordinary question in any session, which a skill that fired on it would hijack. Its no-fire eval uses that question.
+
+`plab-docs-write` ships gated from its first version, 1.0.0, under DS-02 (docs write). It runs commands, starts an agent and commits to the branch, and "write some documentation for this" usually asks for one quick page. Its no-fire eval uses that request.
 
 `plab-spec` carried the same flag through v0.4.3 and no longer does. Its description now carries an explicit do-NOT-fire clause instead, which is the mechanism that took `plab-continue-session` from over-triggering to correct: a narrowed description is a better instrument than a binary gate, because it can distinguish a request from a mention.
 
@@ -376,7 +396,7 @@ Used by skills rather than duplicated inside them:
 | License | MIT, on the plugin and every skill |
 | Dash rule | No em-dashes or en-dashes anywhere. Enforced in CI and by a local PreToolUse hook |
 
-Every skill carries a `HISTORY.md` and a usage README at `docs/skills/<name>/README.md`. All ten usage READMEs currently state the same version as their skill.
+Every skill carries a `HISTORY.md` and a usage README at `docs/skills/<name>/README.md`. Every usage README states the same version as its skill, and `scripts/version-parity-check.py` fails when one does not.
 
 ---
 

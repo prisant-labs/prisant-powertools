@@ -11,9 +11,15 @@ The skill runs only when you type its name.
 
 1. Switch to a branch other than your default one, because corrections are committed to the branch you are on:
 
+   <!-- expect: Switched to a new branch -->
    ```bash
    git switch -c docs/refresh
    ```
+
+   ```text
+   Switched to a new branch 'docs/refresh'
+   ```
+   <!-- ran: exit 0, matched -->
 
 2. In Claude Code, type:
 
@@ -62,6 +68,7 @@ To see which files it selects, run the plugin's map script in that repository:
 ```bash
 python <plugin folder>/lib/docs-map.py --repo .
 ```
+<!-- not run: it holds a placeholder that the reader replaces -->
 
 The first line reads `source: settings` when the file was found, and each line after it names a reader and a page.
 

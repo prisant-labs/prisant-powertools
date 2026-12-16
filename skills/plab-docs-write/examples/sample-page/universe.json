@@ -1,0 +1,11 @@
+{
+  "files": {
+    "skills/plab-demo/SKILL.md": "---\nname: plab-demo\ndescription: Starts the demo tool for a person who asks for it by name.\nargument-hint: \"--go\"\n---\n\n# Demo\n\nStarts the demo tool.\n",
+    "skills/plab-demo/scripts/tool.py": "import sys\nprint('ready to go' if '--go' in sys.argv else 'waiting')\n",
+    "docs/other.md": "# Settings\n\n## Options\n\n| Option | Meaning |\n|---|---|\n| `--go` | Starts the tool |\n\nThe tool has one option today, and this page lists it for the people who look it up.\n"
+  },
+  "record": [
+    {"page": "docs/page.md", "command": "python skills/plab-demo/scripts/tool.py --go", "status": "ran", "exit": 0, "output": "ready to go"},
+    {"page": "docs/page.md", "command": "git push origin my-branch", "status": "not run", "reason": "it publishes to a remote"}
+  ]
+}
