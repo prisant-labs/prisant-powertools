@@ -98,9 +98,11 @@ def r1(p, facts):
     for key, allowed in {"type": ["docs-plan"], "map-source": ["settings", "detected"], "ranking": ["depth-then-evidence"], "cell-count": ["12"]}.items():
         if p.front.get(key) not in allowed:
             yield "the field `%s` is not %s" % (key, " or ".join(allowed))
-    for key in ("gap-count", "inventory-count"):
+    for key in ("gap-count", "last-gap", "inventory-count"):
         if p.number(key) is None:
             yield "the field `%s` is not a number" % key
+    if max([int(r[0][4:]) for r in p.rows("Gaps") if re.fullmatch(r"gap-\d+", r[0])] + [0]) > (p.number("last-gap") or 0):
+        yield "a gap has a higher number than `last-gap`"
     if not re.fullmatch(r"\d{4}-\d\d-\d\d_[a-z0-9][a-z0-9-]*_docs-plan(-\d+)?\.md", p.name):
         yield "the file name `%s` is not YYYY-MM-DD_<repo>_docs-plan.md" % p.name
 

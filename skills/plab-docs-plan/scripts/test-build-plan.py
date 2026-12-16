@@ -113,7 +113,7 @@ def main(tmp):
     earlier = {"%s|%s" % (r[1], r[3].strip("`")): r[0] for r in pc.Plan(first, "x").rows("Gaps")}
     keep = facts["gap_candidates"][:-1]
     new = dict(facts["gap_candidates"][0], cell="human/discover", proposed_path="docs/aaa.md", key="human/discover|docs/aaa.md", evidence_rank=3)
-    code, said, second = build("second", {"gap_candidates": keep + [new], "previous_gaps": earlier})
+    code, said, second = build("second", {"gap_candidates": keep + [new], "previous_gaps": earlier, "last_gap": len(ids)})
     one, two = gaps(first), gaps(second)
     check("a gap that stays keeps its id", all(one[p][0] == two[p][0] for p in two if p in one), (one, two))
     check("a new gap takes a number that nothing has had", two["human/discover|docs/aaa.md"][0] == "gap-%02d" % (len(ids) + 1), two["human/discover|docs/aaa.md"])
@@ -123,6 +123,20 @@ def main(tmp):
     check("two needs for one page are one gap that names both", len(gaps(text2)) == 1 and gaps(text2)["human/discover|docs/aaa.md"][5] == "one need; another need", gaps(text2))
     code, said, none = build("none", {"gap_candidates": []})
     check("no gaps is a stated answer", "No gap was found" in none and not [f for f in pc.check(none, "x", None) if f[:3] in ("R5-", "R6-", "R7-")], none[:700])
+    # A closed gap's number is gone for good. The gap with the highest number closes in the second plan, and a new one opens in the third.
+    three = Path(tmp) / "three"
+    made = []
+    for n in range(3):
+        now = facts_test.facts(repo, "--plans", three)
+        highest = max(made[0].values(), key=lambda r: r[0]) if made else None
+        left = [g for g in now["gap_candidates"] if not highest or g["key"] != "%s|%s" % (highest[1], highest[3].strip("`"))]
+        now["gap_candidates"] = left + ([new] if n == 2 else [])
+        code, said = run("build", "--facts", write(Path(tmp) / "three.json", now), "--repo", repo, "--date", "2026-12-%02d" % (n + 1), "--out-dir", three)
+        made.append(gaps((three / ("2026-12-%02d_sample-repo_docs-plan.md" % (n + 1))).read_text(encoding="utf-8")))
+    closed = {r[0] for r in made[0].values()} - {r[0] for r in made[1].values()}
+    fresh = made[2]["human/discover|docs/aaa.md"][0]
+    check("a closed gap's number is never given again", closed == {highest[0]} and fresh not in {r[0] for r in made[0].values()}, (closed, fresh))
+
     odd = json.loads(json.dumps(facts["cells"]))
     for n, c in enumerate(odd):
         c["state"] = "present" if n == 0 else "absent"

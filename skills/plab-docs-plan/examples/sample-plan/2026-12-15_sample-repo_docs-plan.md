@@ -8,6 +8,7 @@ ranking: depth-then-evidence
 previous: none
 cell-count: 12
 gap-count: 16
+last-gap: 16
 inventory-count: 8
 ---
 

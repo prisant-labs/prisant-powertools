@@ -181,6 +181,8 @@ def grade(cells, repo, pages, tracked):
                 passed += ok
                 if not ok:
                     missing.append(p)
+        if not needed:
+            raise Broken("cell-probes.json leaves the cell %s with no need that applies" % name)
         state = "present" if passed == needed else "partial" if passed else "absent"
         rows.append({"cell": name, "question": cell["question"], "state": state, "files": files, "notes": notes,
                      "missing": [{"probe": p["id"], "needs": p["needs"], "reason": "no tracked file with real content matched `%s`" % p["test"]} for p in missing]})
@@ -208,13 +210,14 @@ def surfaces(sources, pages, tracked):
 
 
 def previous_gaps(path):
-    """The ids of an earlier plan's gap table, by cell and proposed path."""
-    out = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    """The ids of an earlier plan's gap table, by cell and proposed path, and the highest number it knows was ever given."""
+    out, text = {}, Path(path).read_text(encoding="utf-8")
+    for line in text.splitlines():
         cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
         if len(cells) == 7 and re.fullmatch(r"gap-\d{2,}", cells[0]):
             out["%s|%s" % (cells[1], cells[3])] = cells[0]
-    return out
+    last = re.search(r"^last-gap: (\d+)$", text, re.M)
+    return out, max([int(last.group(1)) if last else 0] + [int(i[4:]) for i in out.values()])
 
 
 def newest_plan(folder, name):
@@ -257,6 +260,7 @@ def derive(repo, previous=None, plans=None):
         proposed = "---\n" + "".join("%s: %s\n" % (k, ", ".join(globs[k])) for k in ("human", "technical", "agentic", "not-docs")) + "---\n"
     if previous is None and plans:
         previous = newest_plan(plans, repo_name(repo))
+    earlier, last = previous_gaps(previous) if previous else ({}, 0)
     agents = next((x for x in pages if x.path == "AGENTS.md"), None)
     return {
         "schema": 1, "repo": repo_name(repo), "commit": commit, "branch": git(repo, "branch", "--show-current").strip() or None,
@@ -267,7 +271,7 @@ def derive(repo, previous=None, plans=None):
                   "clean": sum(1 for x in pages if x.kind["kind"] != "unclassified" and not x.kind["mixed"])},
         "reader_needs": [need],
         "agent_doc": {"tracked": "AGENTS.md" in tracked, "path": "AGENTS.md", "real_content": bool(agents and agents.real), "bytes": agents.bytes if agents else 0},
-        "previous": Path(previous).name if previous else None, "previous_gaps": previous_gaps(previous) if previous else {},
+        "previous": Path(previous).name if previous else None, "previous_gaps": earlier, "last_gap": last,
         "gap_candidates": gaps, "unreadable": unreadable}
 
 

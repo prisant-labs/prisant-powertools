@@ -108,18 +108,14 @@ def merge(gaps):
     return sorted(out.values(), key=sort_key)
 
 
-def number(gaps, previous):
-    """A gap keeps its earlier id, and a new one takes the lowest number that no earlier or current gap has."""
-    used = set(previous.values())
+def number(gaps, previous, last):
+    """A gap keeps its earlier id. A new one takes the number after the highest ever given, so a closed gap's number never returns."""
     for g in gaps:
         g["id"] = previous.get(g["key"])
-    n = 0
-    for g in gaps:
-        while not g["id"]:
-            n += 1
-            if "gap-%02d" % n not in used:
-                g["id"] = "gap-%02d" % n
-    return gaps
+        if not g["id"]:
+            last += 1
+            g["id"] = "gap-%02d" % last
+    return gaps, last
 
 
 def cell_text(value):
@@ -160,7 +156,7 @@ def build(facts, confirmations, scored, day):
         if q["result"] == "fail":
             gaps.append({"cell": q["cell"], "kind_needed": "agent-instructions", "proposed_path": "AGENTS.md", "reader": "agentic", "evidence_rank": 4,
                          "evidence": "question %s `%s` failed: %s" % (q["id"], q["question"].replace("`", ""), q["reason"]), "key": "%s|AGENTS.md" % q["cell"]})
-    gaps = number(merge(gaps), facts["previous_gaps"])
+    gaps, last = number(merge(gaps), facts["previous_gaps"], facts["last_gap"])
     present = sum(c["state"] == "present" for c in facts["cells"])
 
     if gaps:
@@ -171,7 +167,7 @@ def build(facts, confirmations, scored, day):
         answer = "No gap was found: all 12 cells are complete, and every surface has a page. That means each kind of page exists. It does not mean that the pages are good or true."
 
     lines = ["---", "type: docs-plan", "repo: %s" % facts["repo"], "commit: %s" % facts["commit"], "generated: %s" % day, "map-source: %s" % facts["map"]["source"],
-             "ranking: depth-then-evidence", "previous: %s" % (facts["previous"] or "none"), "cell-count: %d" % len(facts["cells"]), "gap-count: %d" % len(gaps),
+             "ranking: depth-then-evidence", "previous: %s" % (facts["previous"] or "none"), "cell-count: %d" % len(facts["cells"]), "gap-count: %d" % len(gaps), "last-gap: %d" % last,
              "inventory-count: %d" % len(inventory), "---", "", "# Documentation plan: %s" % facts["repo"], "", "## The Answer", "", answer, "", "## Gaps", ""]
     if gaps:
         lines += table(["ID", "Cell", "Kind needed", "Proposed path", "Reader", "Evidence", "Evidence rank"],

@@ -51,7 +51,7 @@ Only a tracked text file with **real content** counts: at least one heading with
 
 | Column | Holds |
 |---|---|
-| ID | `gap-NN`. It belongs to one page in one cell, and stays the same from one plan to the next. A number is not given again while the plan before holds it |
+| ID | `gap-NN`. It belongs to one page in one cell, and stays the same from one plan to the next. The number of a closed gap is never given again, as long as the plan before is still there to read |
 | Cell | Which of the twelve questions the page answers |
 | Kind needed | One of the eight types in the [documentation guide](../../../references/documentation-guide.md#the-eight-types) |
 | Proposed path | Where to write it. Use another place if your repository has one |
@@ -144,10 +144,12 @@ Exit 2 never means clean.
 To get a plan without a model, run the first, the third and the fourth. The plan then says that the kinds and the questions were not settled:
 
 ```bash
-python <skill>/scripts/derive-docs-facts.py --repo . --out facts.json
-python <skill>/scripts/build-plan.py build --facts facts.json --repo . --out 2026-12-15_my-project_docs-plan.md
-python <skill>/scripts/plan-check.py 2026-12-15_my-project_docs-plan.md --facts facts.json
+python <skill>/scripts/derive-docs-facts.py --repo . --plans _output/plab-docs-plan --out facts.json
+python <skill>/scripts/build-plan.py build --facts facts.json --repo . --out-dir _output/plab-docs-plan
+python <skill>/scripts/plan-check.py <the path it printed> --facts facts.json
 ```
+
+Let `--out-dir` name the plan. `--plans` finds an earlier plan by that name, and a plan saved as anything else with `--out` starts the gap ids again.
 
 ## Agents it starts
 

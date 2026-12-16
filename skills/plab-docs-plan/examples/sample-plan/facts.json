@@ -467,6 +467,7 @@
   },
   "previous": null,
   "previous_gaps": {},
+  "last_gap": 0,
   "gap_candidates": [
     {
       "cell": "human/use",
