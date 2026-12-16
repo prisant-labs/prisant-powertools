@@ -1,0 +1,10 @@
+{
+  "rq-01": "The plab-spec skill writes a feature specification.",
+  "rq-02": "They go to _output/<skill-name>/.",
+  "rq-03": "plab-wrap-session closes a session and writes its log.",
+  "rq-04": "The em-dash and the en-dash.",
+  "rq-05": "Through a pull request, when the checks pass.",
+  "rq-06": "python3 scripts/run-tests.py",
+  "rq-07": "Into _local/_shipped/.",
+  "rq-08": "library.json"
+}

@@ -339,7 +339,15 @@ jobs:
       # something, so exit 2 means the test could not run and is never clean.
       - name: The docs plan facts script, against fixture repositories
         if: always()
-        run: python3 lib/docs-plan/scripts/test-derive-docs-facts.py
+        run: python3 skills/plab-docs-plan/scripts/test-derive-docs-facts.py
+
+      - name: The docs plan checker, against its committed sample
+        if: always()
+        run: python3 skills/plab-docs-plan/scripts/plan-check.py --self-test
+
+      - name: The docs plan builder
+        if: always()
+        run: python3 skills/plab-docs-plan/scripts/test-build-plan.py
 
       # Three documentation pages for each skill (DS-03 AC-14). The skills that
       # predate the rule are listed in the script, and the list only shrinks.

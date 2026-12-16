@@ -20,30 +20,30 @@ priority: P2
 
 ## Task Summary
 
-**Status:** committed. Nothing is built yet; it is built after `plab-docs-refresh`
-**Last updated:** 2026-12-15 by claude (Opus 5.5), committed, with D9 (how a skill's documentation is divided) and AC-12 added
+**Status:** committed. Built as `plab-docs-plan` 1.0.0, unreleased; the evidence is under each phase of the plan
+**Last updated:** 2026-12-15 by claude (Opus 5.5), all twelve criteria shown
 **Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
 **Open questions:** 0. D1 to D8 are decided, and D9 is provisional
 **Revisions:** 9
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: Every documentation file in the repository is listed with its reader layer and its page kind, or as unclassified with a reason
-- [ ] AC-2: The plan grades all twelve cells for the whole repository, each as present, partial or absent, naming the files and the evidence that each file does the cell's job, so an empty file or folder never counts as present
-- [ ] AC-3: The plan counts every public surface against its reference pages, counting only a page with real content, and names each surface with no page
-- [ ] AC-4: The plan flags each page that mixes kinds, naming the headings that carry each kind, and reports a clean page as clean rather than staying silent
-- [ ] AC-5: Every gap carries a stable id, its cell, the kind of page it needs, a proposed path, its reader and its evidence, in a stated rank order
-- [ ] AC-6: A run changes no file except its own output, and every repository fact comes from one script call
-- [ ] AC-7: Without a documentation map, the plan proposes one built from the same detection `plab-ship` uses
-- [ ] AC-8: The plan leaves version parity and drift to the deterministic gates and to the refresh mode
-- [ ] AC-9: A checker validates the plan file, proves every rule can fail against a committed sample, and CI runs it
-- [ ] AC-10: A run on this repository at commit 457646d reports the architecture overview and the documentation map as gaps, and the release-history need as met by `CHANGELOG.md`
-- [ ] AC-11: An agent cold reader given only `AGENTS.md` answers committed routing questions, and each wrong answer becomes a gap
-- [ ] AC-12: The skill ships a guide, a reference page and worked examples, and takes its page-kind definitions from the shared documentation guide
+- [x] AC-1: Every documentation file in the repository is listed with its reader layer and its page kind, or as unclassified with a reason
+- [x] AC-2: The plan grades all twelve cells for the whole repository, each as present, partial or absent, naming the files and the evidence that each file does the cell's job, so an empty file or folder never counts as present
+- [x] AC-3: The plan counts every public surface against its reference pages, counting only a page with real content, and names each surface with no page
+- [x] AC-4: The plan flags each page that mixes kinds, naming the headings that carry each kind, and reports a clean page as clean rather than staying silent
+- [x] AC-5: Every gap carries a stable id, its cell, the kind of page it needs, a proposed path, its reader and its evidence, in a stated rank order
+- [x] AC-6: A run changes no file except its own output, and every repository fact comes from one script call
+- [x] AC-7: Without a documentation map, the plan proposes one built from the same detection `plab-ship` uses
+- [x] AC-8: The plan leaves version parity and drift to the deterministic gates and to the refresh mode
+- [x] AC-9: A checker validates the plan file, proves every rule can fail against a committed sample, and CI runs it
+- [x] AC-10: A run on this repository at commit 457646d reports the architecture overview and the documentation map as gaps, and the release-history need as met by `CHANGELOG.md`
+- [x] AC-11: An agent cold reader given only `AGENTS.md` answers committed routing questions, and each wrong answer becomes a gap
+- [x] AC-12: The skill ships a guide, a reference page and worked examples, and takes its page-kind definitions from the shared documentation guide
 
 ### Currently In Progress
 
-None. Every decision is made, D9 provisionally. The skill is `plab-docs-plan`, one of three docs skills, and is built after `plab-docs-refresh` (DS-03), whose scripts it uses.
+None. Every decision is made, D9 provisionally. The skill is `plab-docs-plan`, the second of three docs skills, and all six phases are done.
 
 ---
 

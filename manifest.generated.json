@@ -25,9 +25,14 @@
       "description": "Write a dated status snapshot of the current repository to _local/_status/YYYY-MM-DD_<model>_<byline>.md: the answer first, what changed since the last snapshot, what waits on the maintainer, what is next, pending and recent decisions ranked with reasons, what was accomplished, and what is unknown. Use when the maintainer wants a project status report, a status snapshot, or a prioritized next-steps and decisions document. Facts come from one script call; works in any git repository. Explicit invocation only: run /plab-current-status; it does not fire on its own."
     },
     {
+      "name": "plab-docs-plan",
+      "path": "skills/plab-docs-plan/SKILL.md",
+      "description": "Find what documentation a repository is missing, and rank it. Grades the repository against twelve questions, three kinds of reader by four depths, checks that every skill and command has a page, names pages that mix kinds, and tests whether an agent finds its way from AGENTS.md alone. Writes one ranked list of gaps with stable ids, and no documentation. Use when starting or taking over a repository, or when deciding what to write next. Explicit invocation only: run /plab-docs-plan; it does not fire on its own."
+    },
+    {
       "name": "plab-docs-refresh",
       "path": "skills/plab-docs-refresh/SKILL.md",
-      "description": "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest with a patch and a confidence. Drafts a changelog line for each reader-facing correction. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
+      "description": "Find documentation that is no longer true, and fix what a script can prove. Checks every page in the repository's documentation map for dead paths, unknown flags and skill names, stale counts and oversized agent files, has a Sonnet judge read the pages changed since the last release, applies only computed fixes, on a branch, and asks about the rest. Use when preparing a release, after adding or renaming a skill, flag or file, or when returning to a repository. Explicit invocation only: run /plab-docs-refresh; it does not fire on its own."
     },
     {
       "name": "plab-guide",

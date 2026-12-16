@@ -2,7 +2,7 @@
 
 # [prisant-powertools](https://github.com/prisant-labs/prisant-powertools)
 
-**Sixteen agent skills for the work around the work.**
+**Seventeen agent skills for the work around the work.**
 
 They scaffold a repository for agent-assisted development, close and resume coding sessions, turn raw thinking into a decision-ready brief, produce guide bundles, and get a second model to review a document. They also audit a repository, carry a feature from written specification to a taggable release plan, walk you through the decisions a session leaves open, snapshot a repository's status, audit a week of your own Claude Code usage, roll every repository you keep into one weekly pulse, ship finished branches, and keep a GitHub organization's profile README to a standard.
 
@@ -77,7 +77,7 @@ Both harnesses read the same marketplace, `prisant-labs`, which pins a released 
 
 ## 📚 The skills
 
-Each skill name links to its usage guide. ✋ marks the nine skills that run only when you type their name, for example `/plab-audit`; the rest also fire when a request matches their description. The current version of every skill is listed in [`docs/status-skills.md`](docs/status-skills.md).
+Each skill name links to its usage guide. ✋ marks the ten skills that run only when you type their name, for example `/plab-audit`; the rest also fire when a request matches their description. The current version of every skill is listed in [`docs/status-skills.md`](docs/status-skills.md).
 
 ### Sessions
 
@@ -102,6 +102,7 @@ Each skill name links to its usage guide. ✋ marks the nine skills that run onl
 - [**plab-audit**](docs/skills/plab-audit/README.md) ✋ - Audit a repository into a five-file bundle: what it is worth, what is wrong with a file path on every finding, and a ranked roadmap that traces to those findings.
 - [**plab-current-status**](docs/skills/plab-current-status/README.md) ✋ - Write a dated status snapshot of a repository: the answer first, what changed, what waits on you, what is next, and pending and recent decisions, ranked with reasons.
 - [**plab-docs-refresh**](docs/skills/plab-docs-refresh/README.md) ✋ - Find documentation that is no longer true: a script checks every page, a model reads the ones changed since the last release, and only a correction the repository proves is made without asking, on a branch.
+- [**plab-docs-plan**](docs/skills/plab-docs-plan/README.md) ✋ - Find what documentation a repository is missing: one ranked list of pages to write, who needs each one and why. It writes no documentation.
 
 ### Shipping and publishing
 
@@ -114,9 +115,9 @@ Each skill name links to its usage guide. ✋ marks the nine skills that run onl
 - [**plab-project-pulse**](docs/skills/plab-project-pulse/README.md) ✋ - Roll every repository you keep into one weekly pulse: what shipped, what is next, and what waits on you with its age, reusing fresh status snapshots, with a self-contained dashboard.
 
 <details>
-<summary><strong>Why the nine ✋ skills are manual-only</strong></summary>
+<summary><strong>Why the ten ✋ skills are manual-only</strong></summary>
 
-Each of the nine ships with `disable-model-invocation: true` for Claude Code, and with `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex, so it never fires on its own in either harness.
+Each of the ten ships with `disable-model-invocation: true` for Claude Code, and with `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex, so it never fires on its own in either harness.
 
 - **`plab-init-project`** writes files into your repository root, and its trigger phrases ("init", "initialize", "set up") are too common in ordinary conversation to be safe auto-matches.
 - **`plab-audit`** is occasional, explicit, and expensive to start by accident, and "audit" collides with dependency scanning and with audit logs as a runtime feature.
@@ -126,6 +127,7 @@ Each of the nine ships with `disable-model-invocation: true` for Claude Code, an
 - **`plab-ship`** merges pull requests and publishes versions, with `--release` or, in a repository that releases on merge, through the version a merged pull request carries, so an accidental run has effects outside the session.
 - **`plab-org-profile-readme`** opens pull requests in a public repository, and "update the README" usually means a repository's own README.
 - **`plab-docs-refresh`** commits to your documents, so an accidental run changes files, and "docs" and "refresh" are ordinary words in a conversation about work.
+- **`plab-docs-plan`** reads a whole repository and starts two helpers, and "what documentation is missing" is an ordinary question that deserves an ordinary answer.
 
 `plab-spec` carried the same flag through v0.4.3. It is now auto-discoverable, with an explicit do-NOT-fire clause in its description in place of the flag.
 
@@ -162,7 +164,7 @@ Active, and released in small versions as each skill changes. User-facing change
 |  |  |
 |---|---|
 | **Latest release** | [GitHub Releases](https://github.com/prisant-labs/prisant-powertools/releases) |
-| **Skills** | 16: seven auto-discoverable, nine manual-only |
+| **Skills** | 17: seven auto-discoverable, ten manual-only |
 | **Skill versions** | [`docs/status-skills.md`](docs/status-skills.md), checked against each `SKILL.md` in CI |
 | **Harnesses** | Claude Code and Codex, from the same skill files |
 | **Conformance** | Graded in CI by [`.github/workflows/gate.yml`](.github/workflows/gate.yml) against the Advanced Skill Library Standard; the declared Standard and tier are in [`library.json`](library.json) |
@@ -173,7 +175,7 @@ Active, and released in small versions as each skill changes. User-facing change
 
 ```
 prisant-powertools/
-├── skills/                  # the sixteen skills, one folder each
+├── skills/                  # the seventeen skills, one folder each
 │   └── plab-<name>/         #   SKILL.md, HISTORY.md, references/, scripts/, examples/
 ├── docs/
 │   ├── skills/              # one usage guide per skill

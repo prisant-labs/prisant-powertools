@@ -23,7 +23,7 @@
     "displayName": "Prisant Power Tools",
     "category": "Developer Tools",
     "shortDescription": "Agent skills for the work around the work",
-    "longDescription": "Sixteen skills for the work around coding: closing and resuming sessions, decision briefs, guide bundles, second-model reviews, repository audits, specs and release plans, status snapshots, usage audits, a weekly project pulse, shipping finished branches, and finding documentation that is no longer true. Nine of them run only when you call them by name. Released 2026-12-12.",
+    "longDescription": "Seventeen skills for the work around coding: closing and resuming sessions, decision briefs, guide bundles, second-model reviews, repository audits, specs and release plans, status snapshots, usage audits, a weekly project pulse, shipping finished branches, finding documentation that is no longer true, and planning what documentation a repository lacks. Ten of them run only when you call them by name. Released 2026-12-12.",
     "developerName": "Prisant Labs",
     "capabilities": [
       "Interactive",

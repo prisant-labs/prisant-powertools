@@ -159,12 +159,17 @@ def main(tmp):
         ("agentic/use", "harnesses"): ("skills/a/references/x.md", "# X\n\nClaude Code and Codex. " + W, "AGENTS.md", "# A\n\nClaude Code and Codex. " + W),
         ("agentic/understand", "rules"): ("skills/a/references/x.md", "# X\n\n## Two rules about a ladder\n\n" + W, "AGENTS.md", "# A\n\n## Conventions\n\n" + W),
     }
+    skill = {"skills/a/SKILL.md": SKILL % ("a", "a")}
     for n, ((name, probe), (bad_path, bad, good_path, good)) in enumerate(fooled.items()):
-        check("%s: %s is not fooled by %s" % (name, probe, bad.splitlines()[2 if "## " in bad else 0][:50]), not passed(facts(make(tmp, "bad%d" % n, {bad_path: bad})), name, probe))
-        check("%s: %s accepts the real page" % (name, probe), passed(facts(make(tmp, "good%d" % n, {good_path: good})), name, probe))
+        check("%s: %s is not fooled by %s" % (name, probe, bad.splitlines()[2 if "## " in bad else 0][:50]), not passed(facts(make(tmp, "bad%d" % n, dict(skill, **{bad_path: bad}))), name, probe))
+        check("%s: %s accepts the real page" % (name, probe), passed(facts(make(tmp, "good%d" % n, dict(skill, **{good_path: good}))), name, probe))
 
     none = facts(make(tmp, "noskills", {"AGENTS.md": "# A\n\n" + W}))
     check("a repository with no skills says the description probe does not apply", passed(none, "agentic/discover", "descriptions") and "not-applicable" in cell(none, "agentic/discover")["notes"][0]["note"], cell(none, "agentic/discover"))
+    check("only a plugin is asked how it works in both harnesses", passed(none, "agentic/use", "harnesses") and not passed(facts(many), "agentic/use", "harnesses"), cell(none, "agentic/use"))
+    plain = facts(make(tmp, "plain", {"README.md": "# A\n\n" + W}))
+    check("a probe that does not apply earns nothing", [cell(plain, "agentic/" + d)["state"] for d in ("discover", "use")] == ["absent", "absent"], cell(plain, "agentic/discover"))
+    check("every cell that is not absent names a file", all(c["files"] for f in (plain, none, facts(many)) for c in f["cells"] if c["state"] != "absent"))
     short = facts(make(tmp, "short", {"skills/a/SKILL.md": "---\nname: a\ndescription: Too short.\n---\n\n# A\n\n" + W}))
     check("a skill with a two-word description fails it", not passed(short, "agentic/discover", "descriptions"))
 
@@ -185,8 +190,11 @@ def main(tmp):
     plan = full / "_output" / "plab-docs-plan" / "2026-01-02_full_docs-plan.md"
     plan.parent.mkdir(parents=True)
     plan.write_text("| ID | Cell | Kind needed | Proposed path | Reader | Evidence | Evidence rank |\n|---|---|---|---|---|---|---|\n| gap-07 | human/discover | changelog | `CHANGELOG.md` | human | none | 2 |\n", encoding="utf-8")
-    f = facts(full)
-    check("the newest earlier plan gives its gap ids", f["previous"] == plan.name and f["previous_gaps"] == {"human/discover|CHANGELOG.md": "gap-07"}, f["previous_gaps"])
+    for other in ("2026-01-01_full_docs-plan-3.md", "2026-01-09_other_docs-plan.md", "notes.md"):
+        (plan.parent / other).write_text("| gap-99 |\n", encoding="utf-8")
+    check("without a folder of plans there is no earlier one", facts(full)["previous"] is None)
+    f = facts(full, "--plans", plan.parent)
+    check("the newest earlier plan for this repository gives its gap ids", f["previous"] == plan.name and f["previous_gaps"] == {"human/discover|CHANGELOG.md": "gap-07"}, f["previous_gaps"])
     loose = Path(tmp) / "loose"
     loose.mkdir()
     code, said = run(loose, env=dict(ENV, GIT_CEILING_DIRECTORIES=str(tmp)))

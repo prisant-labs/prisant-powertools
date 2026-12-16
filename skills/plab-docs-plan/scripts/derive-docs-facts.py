@@ -3,7 +3,7 @@
 
 USAGE
 -----
-  derive-docs-facts.py --repo <root> [--json] [--out <facts.json>] [--previous <plan.md>]
+  derive-docs-facts.py --repo <root> [--json] [--out <facts.json>] [--plans <folder> | --previous <plan.md>]
 
 Reads tracked files only, and writes nothing in the repository unless `--out` points
 there. The facts are: every mapped page with one reader and one kind, a grade for each
@@ -18,8 +18,9 @@ What counts as present is data, in `references/cell-probes.json` and
 `references/surface-sources.json`. The kinds come from `lib/docs-kinds.py`, and the
 readers from the documentation map in `lib/docs-map.py`.
 
-`--previous` names an earlier plan, so that a gap keeps its id. Without it, the newest
-plan in the repository's `_output/plab-docs-plan/` is used when there is one.
+`--plans` names the folder that holds earlier plans, and the newest one for this repository
+gives its gap ids, so that a gap keeps its id from one plan to the next. `--previous` names
+one plan directly.
 
 This script never says that a statement is out of date, or that a version number
 disagrees with a manifest. `lib/docs-check.py` and the repository's own gates do.
@@ -78,6 +79,13 @@ def git(repo, *args):
     return r.stdout.decode("utf-8", "replace")
 
 
+def repo_name(repo):
+    """The name on the remote, because a worktree's folder can be called anything."""
+    r = subprocess.run(["git", "-C", str(repo), "config", "--get", "remote.origin.url"], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    name = re.split(r"[/\\:]", r.stdout.strip().rstrip("/"))[-1].removesuffix(".git") or repo.name
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "repository"
+
+
 def match(path, globs):
     return any(fnmatch.fnmatchcase(path, g) for g in globs)
 
@@ -124,13 +132,13 @@ def description_words(text):
 
 def run_probe(p, repo, pages, tracked):
     """(passed, the files it relied on, a note when the probe does not apply)."""
+    if "only_with" in p and not any(match(t, p["only_with"]) for t in tracked):
+        return False, [], "not-applicable: %s" % p["otherwise"]
     test = p["test"]
     if test == "tracked_glob":
         hit = [(t, "tracked file") for t in tracked if match(t, p["globs"])]
     elif test == "skills_described":
         skills = [t for t in tracked if fnmatch.fnmatchcase(t, "skills/*/SKILL.md")]
-        if not skills:
-            return True, [], "not-applicable: the repository has no skills"
         words = {t: description_words((Path(repo) / t).read_text(encoding="utf-8")) for t in skills}
         if min(words.values()) < p["min_words"]:
             return False, [], ""
@@ -161,20 +169,22 @@ def gap(cell, kind, path, reader, evidence, rank):
 def grade(cells, repo, pages, tracked):
     rows, gaps = [], []
     for name, cell in cells.items():
-        files, missing, notes, passed, needed = [], [], [], 0, [p for p in cell["probes"] if p["required"]]
+        files, missing, notes, passed, needed = [], [], [], 0, 0
         for p in cell["probes"]:
             ok, found, note = run_probe(p, repo, pages, tracked)
             files += found
             if note:
                 notes.append({"probe": p["id"], "note": note})
+                continue
             if p["required"]:
+                needed += 1
                 passed += ok
                 if not ok:
                     missing.append(p)
-        state = "present" if passed == len(needed) else "partial" if passed else "absent"
+        state = "present" if passed == needed else "partial" if passed else "absent"
         rows.append({"cell": name, "question": cell["question"], "state": state, "files": files, "notes": notes,
                      "missing": [{"probe": p["id"], "needs": p["needs"], "reason": "no tracked file with real content matched `%s`" % p["test"]} for p in missing]})
-        gaps += [gap(name, p["kind_needed"], p["proposed_path"], p["reader"], "nothing found that gives %s" % p["needs"], 2 if state == "absent" else 1) for p in missing]
+        gaps += [gap(name, p["kind_needed"], p["proposed_path"], p["reader"], "no page gives %s" % p["needs"] if p["test"] != "tracked_glob" else "the repository does not have %s" % p["needs"], 2 if state == "absent" else 1) for p in missing]
     return rows, gaps
 
 
@@ -207,7 +217,14 @@ def previous_gaps(path):
     return out
 
 
-def derive(repo, previous=None):
+def newest_plan(folder, name):
+    """The latest plan for this repository: by date, and then by the number of a second plan on one day."""
+    found = [(m.group(1), int(m.group(2) or 1), p) for p in Path(folder).glob("*.md")
+             for m in [re.fullmatch(r"(\d{4}-\d\d-\d\d)_%s_docs-plan(?:-(\d+))?\.md" % re.escape(name), p.name)] if m]
+    return max(found)[2] if found else None
+
+
+def derive(repo, previous=None, plans=None):
     docs_map, kinds = library("docs-map.py"), library("docs-kinds.py")
     repo = Path(repo).resolve()
     commit = git(repo, "rev-parse", "HEAD").strip()
@@ -238,15 +255,11 @@ def derive(repo, previous=None):
     proposed = None
     if found_map["source"] == "detected":
         proposed = "---\n" + "".join("%s: %s\n" % (k, ", ".join(globs[k])) for k in ("human", "technical", "agentic", "not-docs")) + "---\n"
-    if previous is None:
-        previous = next(iter(sorted((repo / "_output" / "plab-docs-plan").glob("*_docs-plan.md"), reverse=True)), None)
-    unique = {}
-    for g in gaps:
-        if g["key"] not in unique or g["evidence_rank"] > unique[g["key"]]["evidence_rank"]:
-            unique[g["key"]] = g
+    if previous is None and plans:
+        previous = newest_plan(plans, repo_name(repo))
     agents = next((x for x in pages if x.path == "AGENTS.md"), None)
     return {
-        "schema": 1, "repo": repo.name, "commit": commit, "branch": git(repo, "branch", "--show-current").strip() or None,
+        "schema": 1, "repo": repo_name(repo), "commit": commit, "branch": git(repo, "branch", "--show-current").strip() or None,
         "dirty": bool(git(repo, "status", "--porcelain").strip()),
         "map": {"source": found_map["source"], "globs": globs, "proposed_text": proposed},
         "inventory": [x.row() for x in pages], "cells": rows, "surfaces": surface,
@@ -255,7 +268,7 @@ def derive(repo, previous=None):
         "reader_needs": [need],
         "agent_doc": {"tracked": "AGENTS.md" in tracked, "path": "AGENTS.md", "real_content": bool(agents and agents.real), "bytes": agents.bytes if agents else 0},
         "previous": Path(previous).name if previous else None, "previous_gaps": previous_gaps(previous) if previous else {},
-        "gap_candidates": list(unique.values()), "unreadable": unreadable}
+        "gap_candidates": gaps, "unreadable": unreadable}
 
 
 def summary(f):
@@ -270,13 +283,14 @@ def main(argv=None):
     ap.add_argument("--repo", required=True)
     ap.add_argument("--json", action="store_true", help="print the facts")
     ap.add_argument("--out", help="write the facts to this file")
-    ap.add_argument("--previous", help="an earlier plan, so that a gap keeps its id")
+    ap.add_argument("--plans", help="the folder of earlier plans, so that a gap keeps its id")
+    ap.add_argument("--previous", help="one earlier plan, in place of --plans")
     args = ap.parse_args(argv)
     try:
         if os.environ.get("PLAB_DOCS_FACTS_LOG"):
             with open(os.environ["PLAB_DOCS_FACTS_LOG"], "a", encoding="utf-8") as log:
                 log.write("%s %s\n" % (datetime.now(timezone.utc).isoformat(), args.repo))
-        facts = derive(args.repo, args.previous)
+        facts = derive(args.repo, args.previous, args.plans)
         text = json.dumps(facts, indent=2, ensure_ascii=False) + "\n"
         if args.out:
             Path(args.out).write_text(text, encoding="utf-8", newline="\n")
