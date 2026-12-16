@@ -182,6 +182,13 @@ Fill one gap from a plan, or one named target, with up to five pages. Every comm
 - Every listing description ends with `Released YYYY-MM-DD.`, because neither harness has a date field: `library.json`'s `description` and `codex.interface.longDescription`, the two generated manifests, and the powertools entry's `description` in `prisant-labs/agent-plugins`'s `.claude-plugin/marketplace.json`. A release pull request restamps it with the date of the new CHANGELOG section and regenerates the manifests; `scripts/version-parity-check.py` location L8 fails a pull request whose date disagrees, but it cannot see the marketplace entry, so the repin pull request restamps that entry by hand.
 - Regenerate native manifests: `node <agent-skills-toolkit>/scripts/generators/gen-manifest.mjs . --write --target=all`
 
+### What the checks do not prove
+
+- **That a skill's output is good.** CI checks structure, and the behaviour suite checks only that a skill starts when it should. `evals/README.md`, under "What is not covered", says more. Read the output of a real run before you call a skill change done.
+- **That a slash command on a documentation page still works.** Only shell commands are run, and only when someone writes or updates the page, not in CI.
+- **That a screen found every secret.** `screen-branch.py` and the docs screens match known shapes, so a clean result is not proof.
+- **That your installed copy has the change.** Merged is not installed: a skill loads from the released version in the plugin cache.
+
 ## License
 
 MIT. See `LICENSE`.

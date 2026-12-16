@@ -53,8 +53,8 @@ MAX_PAGES = 5
 # complete, so run-commands.py also gives each command an empty home folder, no remote, no saved sign-in and no caller's variables.
 NEVER_RUN = [
     ("it publishes to a remote", r"\bgit\b[^\n|;&]*\bpush\b|\b(?:npm|yarn|pnpm|cargo|poetry)\s+publish\b|\btwine\s+upload\b|\bdocker\s+push\b"),
-    ("it merges or rewrites branches", r"\bgit\b[^\n|;&]*\b(?:merge|rebase)\b|\bgit\s+reset\s+--hard\b|\bgit\s+clean\b"),
-    ("it creates a tag", r"\bgit\b[^\n|;&]*\btag\s+(?!-l\b|--list\b)\S"),
+    ("it merges or rewrites branches", r"\bgit\b[^\n|;&]*(?<![\w/.-])(?:merge|rebase|pull)(?![\w/.-])|\bgit\s+reset\s+--hard\b|\bgit\s+clean\b"),
+    ("it creates a tag", r"\bgit\b[^\n|;&]*\btag\s+(?!(?:-l|-n\d*|--list|--contains|--no-contains|--points-at|--merged|--no-merged)\b)\S"),
     ("it changes something on GitHub", r"\bgh(?:\s+-{1,2}\S+(?:\s+[^\s-]\S*)?)*\s+(?:pr|issue|release|repo|api|workflow|secret|run)\b(?!\s+(?:view|list|status|checks|diff)\b)"),
     ("it installs software", r"\b(?:pip3?|pipx|conda|npm|yarn|pnpm|brew|apt(?:-get)?|winget|choco|scoop|cargo|uv)\s+(?:\S+\s+)*?(?:install|add|i|ci|upgrade|update)\b|\bnpx\s+(?:-y|--yes)\b|\buvx\b|\bpipx\s+run\b"),
     ("it reads or changes this computer's settings", r"\bgit\b[^\n|;&]*\bconfig\b[^\n|;&]*--(?:global|system)\b|\b(?:npm|yarn|pnpm|pip3?)\s+config\s+set\b|\b(?:setx|schtasks|crontab)\b|\breg\s+(?:add|delete|import)\b"),
@@ -284,6 +284,17 @@ def command_blocks(text):
             b.output = output if output is not None else ""
         out.append(b)
     return out
+
+
+def start_folder(root, page, text):
+    """The folder a page's commands start in: the root, unless the page about a sample project names another."""
+    named = re.search(r"^<!-- start in: (.+?) -->\s*$", text, re.M)
+    if not named:
+        return Path(root)
+    folder = (Path(root) / named.group(1)).resolve()
+    if not folder.is_dir() or not folder.is_relative_to(Path(root).resolve()):
+        raise Broken("%s says `start in: %s`, which is not a folder of the repository" % (page, named.group(1)))
+    return folder
 
 
 def refusal(block):
