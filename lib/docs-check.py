@@ -634,7 +634,9 @@ def rule_version_claim(repo, lines):
             skill = repo.skills.get(m.group(1))
             if not skill or not skill["version"] or m.group(2) == skill["version"]:
                 continue
-            sentence, _, _ = line.sentence(m.start(1))
+            sentence, a, _ = line.sentence(m.start(1))
+            # The claim's own `v1.2.3` is not a cue that the sentence is about an old release.
+            sentence = sentence[:m.end(1) - a] + sentence[m.end(2) - a:]
             if guarded(line, sentence, "fence", "example-sentence", "history") or VERSION_TIED_RE.search(sentence):
                 continue
             gate = {"name": "scripts/version-parity-check.py",
@@ -725,13 +727,20 @@ def judge_scope(repo, parsed, everything):
     tag = latest_version_tag(repo)
     if everything or not tag:
         return {"mode": "all" if everything else "no-tag", "tag": tag, "documents": [{"file": d, "why": "all"} for d in parsed]}
-    changed = set(git(repo.root, "diff", "--name-only", tag).splitlines())
+    # Without rename detection, because a renamed file's old name is the one that documents still cite.
+    changed = set(git(repo.root, "diff", "--no-renames", "--name-only", tag).splitlines())
     rows = []
     for doc, lines in parsed.items():
         if doc in changed:
             rows.append({"file": doc, "why": "changed since the tag"})
             continue
-        cited = {resolve(repo, doc, path, link) for line in lines for _, path, _, _, link in path_claims(line)} - {None}
+        cited = set()
+        for line in lines:
+            for _, path, _, _, link in path_claims(line):
+                here = resolve(repo, doc, path, link)
+                bases = [posixpath.dirname(doc)] if link else [posixpath.dirname(doc), "", "skills/" + page_skill(doc)]
+                # A file deleted since the tag resolves to nothing, and its citation still brings the document in.
+                cited.update([here] if here else [posixpath.normpath(posixpath.join(b, path)) for b in bases])
         hit = sorted(c for c in cited if c in changed or (c in repo.dirs and "/" in c and any(p.startswith(c + "/") for p in changed)))
         if hit:
             rows.append({"file": doc, "why": "cites %s" % hit[0]})

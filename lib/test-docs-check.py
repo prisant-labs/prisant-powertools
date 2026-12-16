@@ -158,6 +158,17 @@ def main():
         check("a skill's own file, gone with its folder, is false and names where it went",
               len(own) == 1 and own[0]["status"] == "false" and "the file was renamed to `skills/plab-a/limits.md`" in own[0]["proposal"].lower()
               and "The rules are in `limits.md`." in own[0]["fix"]["new"], own)
+        write(repo / "docs/version.md", "# Version\n\nUse `plab-a` v1.0.0 for every run.\n\nIn v0.9 the skill `plab-a` v1.0.0 did not exist.\n")
+        write(repo / "docs/reader.md", "# Reader\n\nSee [the guide](guide.md).\n")
+        dc.fixture_git(repo, "add", "-A")
+        dc.fixture_git(repo, "commit", "-q", "-m", "five")
+        claims = [(f["line"], f["status"]) for f in dc.analyse(repo, only=["docs/version.md"])["findings"]]
+        check("a stale version written with a v is false, and one tied to a release is clean", claims == [(3, "false")], claims)
+        dc.fixture_git(repo, "tag", "v2.0.0")
+        dc.fixture_git(repo, "mv", "docs/guide.md", "docs/handbook.md")
+        dc.fixture_git(repo, "commit", "-q", "-m", "six")
+        why = {d["file"]: d["why"] for d in dc.analyse(repo)["judge_scope"]["documents"]}
+        check("the judge reads a document that cites a file renamed or deleted since the tag", why.get("docs/reader.md") == "cites docs/guide.md", why)
         want = "| **Skills** | 3: three auto-discoverable, 0 manual-only |"
         check("three wrong counts on one line share one corrected line", {found[s]["fix"]["new"] for s in ("9", "eight", "seven")} == {want},
               [found[s]["fix"] for s in found if found[s]["fix"]])
