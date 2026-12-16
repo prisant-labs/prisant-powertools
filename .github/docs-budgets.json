@@ -1,0 +1,7 @@
+{
+  "rule": "Each limit is fixed: new text fits under it by shortening or moving other text, and only the maintainer raises one, never to 32,768, where Codex stops reading.",
+  "budgets": {
+    "AGENTS.md": 24576,
+    "CLAUDE.md": 1024
+  }
+}
