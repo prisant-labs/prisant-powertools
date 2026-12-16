@@ -85,4 +85,4 @@ All twelve rows are required. `New surface` holds each token in backticks, or th
 | R10 | A recorded version has no tag |
 | R11 | In Plain English lacks either value line, a line is under eight words, or it holds a backtick, reference id, commit hash, flag or file name. This is a proxy for plainness and cannot prove a person understands it |
 
-Rules R8 to R10 need `--repo`. Without it they are skipped, and the result line says so. A document here is a file ending in `.md`, `.mdx`, `.rst`, `.adoc` or `.txt`, outside `evals/`, `tests/`, `test/`, `fixtures/`, and any `examples/` or `fixtures/` folder.
+Rules R8 to R10 need `--repo`. Without it they are skipped, and the result line says so. A document here is a file ending in `.md`, `.mdx`, `.rst`, `.adoc` or `.txt`, outside `_local/` and outside what the repository's documentation map lists as `not-docs`. Without a map file, that is `evals/`, `tests/`, `test/`, `fixtures/`, any `examples/` or `fixtures/` folder, and the specs, plans, release plans and idea notes under `docs/internal/`.

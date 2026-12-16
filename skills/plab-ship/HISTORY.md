@@ -9,7 +9,7 @@
 
 ## 1.3.0 - 2026-12-15
 
-**Changed: the documentation map has one home.** The documentation map moved to `lib/docs-map.py`, shared with the planned documentation check. Without a settings file, specs, plans, release plans and idea notes under `docs/internal/` no longer count as documentation. `derive-ship-facts.py` loads the file by path and exits 2 when it is missing.
+**Changed: the documentation map has one home.** The documentation map moved to `lib/docs-map.py`, shared with the planned documentation check. Without a settings file, specs, plans, release plans and idea notes under `docs/internal/` no longer count as documentation. `derive-ship-facts.py` loads the file by path and exits 2 when it is missing. `ship-check.py` reads the same map for rule R8, in place of its own copy of the exclusions, so a record that leaves out a planning file passes and a repository's own `not-docs` line counts in the final check too.
 
 **Why planning files left the default.** They record what was intended when they were written, so a ship that counted them as documentation counted pages nobody is expected to keep current. The maintainer decided this as DS-01 D8 (whether planning files are documentation).
 
