@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A guide to writing documentation.** [`references/documentation-guide.md`](references/documentation-guide.md) explains the eight types of documentation page, how to choose between them, how to structure each one, and what makes one good. [`references/documentation-templates.md`](references/documentation-templates.md) has a starting outline for each type. The docs skills being built will write and judge pages by them.
 - **A script that finds documentation that is no longer true.** `python lib/docs-check.py` reads every documentation file and reports dead paths, unknown flags and skill names, stale skill counts, citations of ignored files, stale version claims, and agent documents over their size limit. It uses no model and changes nothing. CI runs it on every pull request and blocks only when `AGENTS.md` or `CLAUDE.md` is over the limit in `.github/docs-budgets.json`.
 
 ### Changed

@@ -2,14 +2,14 @@
 id: DS-02
 title: "Docs write: create or expand one documentation page of one kind, with real examples and a cold reader"
 type: spec
-status: draft
+status: committed
 created: 2026-11-24
 updated: 2026-12-15
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
 linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
-ac-count: 13
+ac-count: 16
 source-count: 6
 requires-human-review: true
 spec-dependencies: [DS-01, DS-03]
@@ -21,11 +21,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built; the implementation plan is written and awaits the maintainer's review
-**Last updated:** 2026-12-15 by claude (Opus 5.5), a Non-Goals line added for DS-01 D8 (planning files are not documentation)
-**Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built third, after DS-03 (docs refresh) and DS-01 (docs plan)
+**Status:** committed. Nothing is built yet; it is built third, after `plab-docs-refresh` and `plab-docs-plan`
+**Last updated:** 2026-12-15 by claude (Opus 5.5), committed, and AC-14 to AC-16 (the skill's own pages, a tutorial, and this repository as the example) added
+**Linked plan:** [implementation-plan.md](implementation-plan.md), eleven phases, built third, after DS-03 (docs refresh) and DS-01 (docs plan)
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-write`
-**Revisions:** 6
+**Revisions:** 7
 
 ### Acceptance Criteria Fulfillment
 
@@ -42,10 +42,13 @@ priority: P2
 - [ ] AC-11: A sweep reports only the drift the run introduced, and the run edits no page outside its list
 - [ ] AC-12: The report drafts one CHANGELOG line per reader-facing page change, and the run never edits CHANGELOG.md
 - [ ] AC-13: An explanation page on the cold reader ships with the first release, linked from the documentation standard
+- [ ] AC-14: The skill ships a guide, a reference page and worked examples, and writes pages to the shared documentation guide and templates
+- [ ] AC-15: A tutorial takes a newcomer through all three docs skills on a sample repository, and works as written
+- [ ] AC-16: Every skill in this repository has the three pages, and the documentation guide names this repository's best page of each type
 
 ### Currently In Progress
 
-None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. The implementation plan waits on the maintainer's review.
+None. Every decision is made and the criteria they changed were rewritten on 2026-12-14. It is built last of the three docs skills.
 
 ---
 
@@ -145,6 +148,12 @@ AC-12: When a run adds a page outside `docs/internal/`, rewrites one, or correct
 
 AC-13: The skill's first release includes an explanation page about the cold reader, saying what it is, which pages get it and why, what it costs and how to read its report, and `skills/plab-ship/references/documentation-standard.md` links to it rather than restating it. [S3]
 
+AC-14: `docs/skills/plab-docs-write/` holds `README.md`, `reference.md` and `examples.md`, and passes `scripts/skill-docs-check.py` (DS-03 AC-14, three documentation pages per skill). The skill writes each page from the outline for its kind in `references/documentation-templates.md`, and does not carry a second copy of the outlines. [S3] [model-inference]
+
+AC-15: `docs/tutorials/document-a-repository.md` is a tutorial that takes a reader who has never used the docs skills through `/plab-docs-plan`, `/plab-docs-write` and `/plab-docs-refresh` on a small sample repository committed under `docs/tutorials/`. The page checker classifies it as a tutorial, and a Sonnet cold reader who follows it as written reaches the stated end, or each step that did not work is fixed before it ships. [S3, S4] [model-inference]
+
+AC-16: The list of older skills in `scripts/skill-docs-check.py` is empty, so that every skill in this repository has the three pages, and `references/documentation-guide.md` names one page in this repository for each of the eight types as its example. Each named page passes the page checker's one-kind rule, and a test fails when a named page is missing. [S3] [model-inference]
+
 ## Behavior / Examples
 
 ### Example 1: filling a gap from the plan (AC-1, AC-7)
@@ -172,6 +181,7 @@ The maintainer asks to expand a skill's how-to page with every flag. The mode wr
 | 2026-12-12 | claude (Opus 5.5) | added | D1 gains option D (commit automatically behind a personal-data screen), and D3 gains options E and F (any number of pages of one request, and a sweep after writing), from the maintainer's answers in the walk of 2026-12-12. No criterion changed |
 | 2026-12-14 | claude (Opus 5.5) | revised | Criteria owed by D1, D2 and D3 and by DS-01 D1 and D6, written before the implementation plan as its template requires. **AC-2 old text:** "AC-2: After a run, exactly one documentation file is new or changed, apart from the one link AC-7 allows, and the checker classifies it as a single kind. [S4]" Reason: D3 option F allows up to five pages of one target, listed before the first write. **AC-3 old text:** "AC-3: When a run expands an existing page, the page's kind before and after the run is the same; any content of another kind appears in a separate page that the expanded page links to. [S4] [model-inference]" Reason: the extra pages must come from the one target, never another gap. **AC-9 old text:** "AC-9: A run on the default branch writes nothing and says to create a branch; a run on any other branch never runs `git merge`, `gh pr merge` or `git push` to the default branch. [S5]" Reason: D1 option D commits each page behind a screen. **Requirement 2 old text:** "2. A run writes or expands one page, and that page is of one kind, because a page that does two jobs does neither well [S4]." **AC-11 added** for D3 option F's report-only sweep, **AC-12** for DS-01 D6 option E's drafted changelog line, and **AC-13** for D2's explanation page. `spec-dependencies` gains DS-03, whose check script the sweep runs. `ac-count` goes from 10 to 13 |
 | 2026-12-15 | claude (Opus 5.5) | added | A Non-Goals line for DS-01 D8 (planning files are not documentation). No criterion changed |
+| 2026-12-15 | claude (Opus 5.5) | revised | Committed, with no question open. **AC-14, AC-15 and AC-16 added**, so `ac-count` goes from 13 to 16. Reason: the maintainer asked on 2026-12-15: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example. Also create a reference documentation about the types, structure, best practices, etc". The new reference is `references/documentation-guide.md`, with `references/documentation-templates.md` |
 
 ## Sources & Evidence
 

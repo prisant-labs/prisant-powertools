@@ -144,6 +144,7 @@ Each of the eight ships with `disable-model-invocation: true` for Claude Code, a
 - **Generated artifacts** are written to `_output/<skill-name>/` relative to your working directory. Every producing skill accepts an explicit destination to override that. Add `_output/` to your `.gitignore`.
 - **Planning and decision skills write where their artifacts belong instead.** `plab-spec` and `plab-release-plan` write into per-effort folders under `docs/internal/release-plans/`. `plab-init-project` writes into the repository it is scaffolding, with its dry-run and onboarding reports under `_local/plab-init-project/`. `plab-resolve-open-items` writes each answer into the document its question came from, and keeps its walk record in `_local/decisions/`, which is expected to be gitignored.
 - **Session logs** are written to `_local/_session-logs/`, which is expected to be gitignored. They are local working notes and are not intended to be committed. Once a store has been running a while, `/plab-wrap-session --organize` files logs from closed months into `YYYY-MM/` subfolders. `/plab-continue-session` reads the flat store and those month folders as one set, so resume keeps working either way. From a linked git worktree, both skills use the main checkout's `_local/_session-logs/`, because a worktree has no `_local/` of its own. The time in a log's file name is the time the wrap ran; the log's `session-start` field records when the session began.
+- **Documentation.** New and rewritten pages follow the [documentation guide](references/documentation-guide.md), which covers the types of page, how to structure each one, and what makes one good. Its [templates](references/documentation-templates.md) give a starting outline for each type. The older skill guides predate it and are converted one at a time.
 - **Toolchain.** `plab-guide` shells out to headless Chrome for PDF rendering, and optionally to `pdfinfo` and `mmdc` (Mermaid CLI). It reports what is missing and degrades gracefully rather than failing. Run `skills/plab-guide/scripts/check-toolchain.sh` to see the current state.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -176,7 +177,7 @@ prisant-powertools/
 │   ├── skills/              # one usage guide per skill
 │   ├── status-skills.md     # every skill's current version, invocation and output location
 │   └── internal/            # architecture overview, decision records, specs and plans
-├── references/              # shared authoring guidance the skills load
+├── references/              # shared authoring guidance the skills load, such as the documentation guide
 ├── lib/                     # shared executable helpers
 ├── scripts/                 # CI gates: dashes, version parity, skill drift, doc lifecycle
 ├── evals/                   # trigger and side-effect cases for every skill
