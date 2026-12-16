@@ -137,7 +137,7 @@ def glob_files(tracked, glob):
 
 def run_probe(p, pages, tracked, has_map):
     """(passed, the files it relied on, a note when the probe does not apply)."""
-    if "only_with" in p and not any(match(t, p["only_with"]) for t in tracked):
+    if "only_with" in p and not any(glob_files(tracked, g) for g in p["only_with"]):
         return False, [], "not-applicable: %s" % p["otherwise"]
     test = p["test"]
     if test == "tracked_glob":

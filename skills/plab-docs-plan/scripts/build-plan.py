@@ -225,7 +225,7 @@ def build(facts, confirmations, scored, unasked, day):
     if unasked or not scored:
         unknown.append("Whether an agent finds what it needs in `AGENTS.md`: %s." % ("%s %s not asked" % (plural(unasked, "question"), "was" if unasked == 1 else "were") if unasked else "no routing question was asked"))
     lines += ["", "## Mixed-Kind Pages", ""]
-    lines += ["- `%s`: %s" % (p["path"], "; ".join("%s in %s" % (k["kind"], ", ".join('"%s"' % h for h in k["headings"])) for k in p["kinds_found"])) for p in facts["mixed"]["pages"]] or [NO_MIXED % facts["mixed"]["clean"]]
+    lines += ["- `%s`: %s" % (p["path"], "; ".join("%s in %s" % (k["kind"], ", ".join('"%s"' % h for h in k["headings"])) if k["headings"] else "%s, as an entrance page" % k["kind"] for k in p["kinds_found"])) for p in facts["mixed"]["pages"]] or [NO_MIXED % facts["mixed"]["clean"]]
     lines += ["", "## Inventory", ""] + table(["Path", "Layer", "Kind", "Source", "Notes"], inventory)
     if facts["map"]["proposed_text"]:
         lines += ["", "## Proposed Documentation Map", "", "This repository has no map, so the layers above were detected. To keep them, save this as `.claude/plab-ship.local.md`.", "", "```markdown", facts["map"]["proposed_text"].rstrip(), "```"]

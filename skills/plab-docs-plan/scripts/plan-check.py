@@ -169,7 +169,7 @@ def r9(p, facts):
     body = p.body("Mixed-Kind Pages").strip()
     if body.startswith("- "):
         for line in body.splitlines():
-            if len(set(re.findall(r'([a-z-]+) in "', line))) < 2:
+            if len(set(re.findall(r'([a-z-]+)(?: in "|, as an entrance page)', line))) < 2:
                 yield "a mixed page does not name two kinds with their headings: %s" % line
     elif not re.fullmatch(re.escape(bp.NO_MIXED).replace("%d", r"\d+"), body):
         yield "the section neither names a mixed page nor counts the clean ones"

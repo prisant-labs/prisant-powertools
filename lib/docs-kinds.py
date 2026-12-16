@@ -177,7 +177,7 @@ def classify(path, text, disabled=frozenset(), signals=None):
                 strong[kind] = strong.get(kind, 0) + words
     words = sum(total.values())
     real = {k for k in sig["diataxis"] if strong.get(k, 0) >= limit["mixed_min_words"] and strong[k] / page >= limit["mixed_min_share"]}
-    out["kinds_found"] = [{"kind": k, "headings": [s["heading"] for s in out["sections"] if s["kind"] == k and s["rule"] != weak]} for k in sig["diataxis"] if k in strong]
+    out["kinds_found"] = [{"kind": k, "headings": [s["heading"] for s in out["sections"] if s["kind"] == k and s["rule"] != weak]} for k in sig["diataxis"] if k in strong or role and k == role["kind"]]
     out["mixed"] = "mixed" not in disabled and len(real | ({role["kind"]} if role else set())) > 1
     if role:
         return out
@@ -276,7 +276,7 @@ def main(argv=None):
             print("%-18s %-9s %s%s" % (f["kind"], f["confidence"], f["path"], " (%s)" % f["unclassified_reason"] if f["unclassified_reason"] else ""))
             if f["mixed"]:
                 for k in f["kinds_found"]:
-                    print("    %s: %s" % (k["kind"], ", ".join(k["headings"])))
+                    print("    %s: %s" % (k["kind"], ", ".join(k["headings"]) or "because of its file name"))
     return 1 if any(f["mixed"] for f in found) else 0
 
 

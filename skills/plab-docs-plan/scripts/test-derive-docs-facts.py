@@ -195,6 +195,8 @@ def main(tmp):
     (Path(tmp) / "endings" / "skills" / "a" / "SKILL.md").unlink()
     code, said = run(Path(tmp) / "endings", "--json")
     check("a tracked skill file that is gone is named, and does not stop the run", code == 0 and "skills/a/SKILL.md" in [u["source"] for u in json.loads(said)["unreadable"]], said[-300:])
+    nested = facts(make(tmp, "nested", {"README.md": "# A\n\n" + W, "skills/a/examples/x/SKILL.md": "# only an example\n"}))
+    check("a repository whose only skill file is an example has no skills", "not-applicable" in cell(nested, "agentic/discover")["notes"][0]["note"], cell(nested, "agentic/discover"))
     private = make(tmp, "private", {"README.md": "# A\n\n" + W, ".gitignore": ".claude/\n"})
     (private / ".claude").mkdir()
     (private / ".claude" / "plab-ship.local.md").write_text("---\nhuman: README.md\n---\n", encoding="utf-8")

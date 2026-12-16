@@ -198,6 +198,11 @@ def main(tmp):
         code, said, text = build("shape%d" % n, None, *more, option, write(Path(tmp) / "shape.json", value))
         check("%s %s is refused by name" % (option, json.dumps(value)[:60]), code == 2 and said.startswith("BROKEN: ") and word in said and "Traceback" not in said and not text, said[-300:])
 
+    drifted = facts_test.facts(facts_test.make(tmp, "drifted", {"README.md": "# A tool\n\n## Options\n\n" + W * 2}))
+    code, said, text = build("drifted", {"mixed": drifted["mixed"]})
+    check("a README that is only a reference is named with both kinds", [p["path"] for p in drifted["mixed"]["pages"]] == ["README.md"]
+          and "how-to, as an entrance page; reference in \"Options\"" in text and not [f for f in pc.check(text, "x", None) if f.startswith("R9")], text[text.find("## Mixed"):][:300])
+
     (repo / "AGENTS.md").unlink()
     code, said, text = build("gone", None, "--questions", QUESTIONS)
     check("an AGENTS.md that is gone stops no plan", code == 0 and "Not run." in text, said)
