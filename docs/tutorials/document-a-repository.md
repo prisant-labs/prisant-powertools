@@ -11,7 +11,7 @@ You need four things:
 - Claude Code, with the [prisant-powertools plugin installed](../../README.md#-quick-start) in a version that lists `/plab-docs-plan` when you type `/plab`.
 - Git. Check with `git --version`.
 - Python 3.10 or later. Check with `python --version`.
-- About 20 minutes. Claude works for 8 to 10 of them. In December 2026, three trial runs cost between 2 and 6 US dollars at API prices. On a subscription, it counts towards your usage limits.
+- About 20 minutes. Claude works for 8 to 10 of them. In December 2026, four trial runs cost between 2 and 6 US dollars at API prices. On a subscription, it counts towards your usage limits.
 
 ## 1. Run Tally
 
@@ -44,7 +44,7 @@ Notice that you had to be told that command. Tally's README does not give it. Th
 
 ## 2. Put Tally in Git
 
-The skills read a project's history, and they commit what they write. Make the folder a repository. Git lists the files, and your commit will have a different number:
+The skills read a project's history, and they commit what they write. Make the folder a repository. Git lists the files, and your commit will have a different number. On Windows, Git may also warn about line endings, which does no harm:
 
 <!-- expect: Start with Tally -->
 ```bash
@@ -75,7 +75,7 @@ Start Claude Code in the `tally` folder, and type:
 /plab-docs-plan
 ```
 
-After a minute or two, the reply says that the plan has 18 gaps and where the plan is. It ends with a question:
+After a minute or two, the reply says that the plan has 18 gaps and where the plan is. The reply can be long. Look for a question in words like these:
 
 ```text
 The repository has no documentation map. Do you want me to save the map the plan proposes as `.claude/plab-ship.local.md`?

@@ -2,7 +2,7 @@
 id: DS-02
 title: "Implementation plan: plab-docs-write"
 type: implementation-plan
-status: draft
+status: complete
 created: 2026-12-14
 updated: 2026-12-16
 linked-spec: spec.md
@@ -359,7 +359,7 @@ These are the places where this plan could not be certain, so the executor shoul
 - **The refusals.** A gap that had been filled since the plan was refused live with `evidence-no-longer-holds`. `gap-without-plan` and `gap-not-in-plan` are proved by `test-write-scripts.py`, not live.
 - **The cold reader.** It found two faults in the README: the page said neither who the tool is for nor when not to use it. Both were fixed. It cost 0.20 US dollars, which `cold-reader.md` now states.
 - **The sweep and the CHANGELOG line.** The sweep reported nothing that the run had made untrue. The run drafted one line under `### Changed` and did not edit `CHANGELOG.md`.
-- **The checker.** The plan's `record-check.py` does not exist, because the scripts write the record themselves. `page-check.py` on the finished README printed `CLEAN: 9 rules, 9 planted faults found; 1 page(s), 0 finding(s).`
+- **The checker.** The plan's `record-check.py` does not exist. `write-run.py` writes the report from the run's own data, and `page-check.py --run <folder>` compares the page with the recorded commands, the page list and the base commit. The second live run called it that way, and it printed `CLEAN: 9 rules, 9 planted faults found; 1 page(s), 0 finding(s).`
 - **On this repository.** `/plab-docs-plan` found 3 gaps here, with 9 of 12 cells complete and the cold reader right on 8 of 8 questions, for 1.23 US dollars. One gap was false: the probe did not know the heading "What the checks do not prove" in `AGENTS.md`. The probe now knows it, and a test holds it. Two runs of `/plab-docs-write` on the other two gaps, `docs/internal/build-test-release.md` and `docs/internal/undo-a-change.md`, stopped before they wrote a page, because the permission check of the session gave no answer on the file write. They cost 2.21 and 2.95 US dollars. Both pages are still missing.
 
 The page checker, the runner and the commit step passed their full test on 2026-12-16: 217 checks, 0 failed.
@@ -384,9 +384,11 @@ The page checker, the runner and the commit step passed their full test on 2026-
 
 **Verification:** the page checker's output and the cold reader's second report, both quoted.
 
-**Result.** Done. The sample is `docs/tutorials/examples/tally/`, not `docs/tutorials/sample-repository/`. `page-check.py` on the tutorial printed `CLEAN: 9 rules, 9 planted faults found; 1 page(s), 0 finding(s).`
+**Result.** Done. The sample is `docs/tutorials/examples/tally/`, not `docs/tutorials/sample-repository/`. `page-check.py` on the tutorial printed `CLEAN: 9 rules, 9 planted faults found; 1 page(s), 0 finding(s). C3-record was skipped, because no --record was given.`
 
-A Sonnet agent that had never seen the project followed the tutorial and reached the stated end, with a correct README, in about 8 minutes and for about 1.89 US dollars. It found places where the page did not match what it saw: the plan asked a second question about the map, the branch and the plan file had other names, several questions arrived at once, and the stated time was too short. Each was corrected. The corrections changed sentences and no command, and no reader has followed the corrected page from the start.
+A Sonnet agent that had never seen the project followed the tutorial and reached the stated end, with a correct README, in about 8 minutes and for about 1.89 US dollars. It found places where the page did not match what it saw: the plan asked a second question about the map, the branch and the plan file had other names, several questions arrived at once, and the stated time was too short. Each was corrected.
+
+A second Sonnet agent then followed the corrected page from the start and also reached the stated end. Every command worked as written, and `git grep "ignore.txt" -- README.md` printed nothing. It took about 10 minutes and 5.83 US dollars. It reported that the question about the map came in the middle of a long reply, and that Git warned about line endings on Windows. Two sentences were changed for that. No reader has followed the page since those two changes, which touch no command.
 
 ---
 
