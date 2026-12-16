@@ -446,6 +446,13 @@ def main(tmp):
         put(repo / "docs/start.md", "# How to start\n\n## How to start it\n\n%s\n\n%s\n" % (block("python %s --help" % tool, "x"), W))
         check("`--help` on %s is %s" % (tool, "known, because argparse adds it" if known else "unknown"), ("N2-script-flag" in script("page-check.py", "--repo", repo, "docs/start.md")[1]) != known)
     (repo / "parsed.py").unlink()
+    put(repo / "sub/tool.py", "import sys\nprint('--deep' in sys.argv)\n")
+    for commands, fine in ((["cd sub", "python tool.py --deep"], True), (["cd sub && python tool.py --deep"], True), (["cd sub", "cd ..", "python tool.py --deep"], False), (["python tool.py --deep"], False)):
+        put(repo / "docs/start.md", "# How to start\n\n## How to start it\n\n%s\n\n%s\n" % ("\n\n".join(block(c, "x") for c in commands), W))
+        check("a flag is looked up in the script that would run: %s" % "; ".join(commands), ("N2-script-flag" not in script("page-check.py", "--repo", repo, "docs/start.md")[1]) == fine)
+    shutil.rmtree(repo / "sub")
+    text = ran("```bash\npython tool.py --go\n```\n\n```text\nan old result\n```\n\nMore.")[2]
+    check("an old result without a mark is replaced, and not kept beside the new one", "an old result" not in text and text.count("```text") == 1 and "More." in text, text)
 
     crlf = make(tmp, "crlf")
     git(crlf, "config", "core.autocrlf", "false")
