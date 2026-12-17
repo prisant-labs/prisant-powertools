@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.1.2 | 2026-12-15 | Unreleased | changed | The documentation lens names `lib/docs-check.py` as the owner of each mechanical staleness check, and the audit reads its report instead of finding them by eye. |
+| 1.1.2 | 2026-12-15 | v0.18.0 | changed | The documentation lens names `lib/docs-check.py` as the owner of each mechanical staleness check, and the audit reads its report instead of finding them by eye. |
 | 1.1.1 | 2026-10-30 | v0.11.0 | fixed | Codex now honors manual-only too: `agents/openai.yaml` sets `policy.allow_implicit_invocation: false`, which Codex reads in place of `disable-model-invocation`. |
 | 1.1.0 | 2026-10-06 | v0.7.0 | added | Every appraisal now ends with a big-picture section, "Standing back", by maintainer ruling. `bundle-check.py` gains rule R8 to enforce its structure, and the committed sample is rewritten to the seven sections the skill writes. |
 | 1.0.1 | 2026-10-06 | v0.6.1 | fixed | Its first full run on another repository found three defects in the skill: an output folder that could land inside the audited repository, a vendored-copy comparison that asked the wrong question, and a misattributed tier-ceiling marker. Also adds the first-party plugin validator to the agent-plugin pack. |

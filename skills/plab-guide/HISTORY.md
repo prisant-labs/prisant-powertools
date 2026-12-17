@@ -2,9 +2,19 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 2.3.0 | 2026-12-16 | v0.18.0 | changed | PDF rendering no longer uses installed Microsoft Edge. `render-pdf.sh` and `check-toolchain.sh` look for Google Chrome or Chromium only. |
 | 2.2.3 | 2026-10-30 | v0.11.0 | fix | Five defects from the 2026-08-29 audit. `render-pdf.sh` no longer reports success without a PDF, `regression-test.sh` no longer passes a page count it could not check, and `validate-manifest.py` accepts `low-confidence draft`. `SKILL.md` stops claiming four templates and stops requiring an unshipped `CREATION_NOTES.md`. A `.gitattributes` keeps shell scripts LF, and every script is now executable in git. |
 | 2.2.2 | 2026-08-23 | v0.3.0 | fix | Three internal contradictions with the v2.0.0 one-or-two-page contract, plus vestigial em-dash-sweep wording. |
 | 2.2.1 | 2026-08-14 | v0.1.0 | migrated | First release in prisant-utilities. Migrated from a private upstream at version 2.2.1; prior history remains there. |
+
+## 2.3.0 - 2026-12-16
+
+A minor version, because a browser that used to work is no longer used. On a computer that has only Microsoft Edge, the skill now writes the two guides and the HTML quick reference, and reports that it found no browser for the PDF.
+
+- **`scripts/render-pdf.sh` and `scripts/check-toolchain.sh` no longer look for Edge.** On Windows, installed Edge can sign a fresh headless profile in to the Windows user's Microsoft account and sync their passwords, history and extensions into it. Chrome and Chromium do not do this.
+- **`references/pdf-toolchain.md` and `SKILL.md`** list Chrome and Chromium only, and the first says why Edge is left out.
+
+**Tests:** `scripts/test-guide-scripts.py` fails if an Edge binary reappears in either script's browser list.
 
 ## 2.2.3 - 2026-10-30
 

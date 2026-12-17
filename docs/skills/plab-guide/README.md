@@ -1,6 +1,6 @@
 # plab-guide
 
-**Version:** 2.2.3
+**Version:** 2.3.0
 **Source:** [`skills/plab-guide/`](../../../skills/plab-guide/)
 
 Learn a tool, a repository or an idea from a guide that cites its sources, plus a one-page card you can print. For any topic you name, the skill researches it and writes four files: a guide for reading, the same guide laid out to be easy to skim, a quick-reference card as a web page, and the card as a PDF. Every option, rule and script is in the [reference](reference.md), and real runs are in the [examples](examples.md).

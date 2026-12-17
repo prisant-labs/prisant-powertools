@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.0.0 | 2026-12-15 | Unreleased | added | First version, specified by DS-03 (docs refresh). Finds documentation that is no longer true with a script over every documentation page and a Sonnet judge over the changed ones, applies computed fixes on a branch, and asks about the rest. Manual invocation only. |
+| 1.0.0 | 2026-12-15 | v0.18.0 | added | First version, specified by DS-03 (docs refresh). Finds documentation that is no longer true with a script over every documentation page and a Sonnet judge over the changed ones, applies computed fixes on a branch, and asks about the rest. Manual invocation only. |
 
 ## 1.0.0 - 2026-12-15
 

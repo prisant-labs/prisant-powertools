@@ -2,9 +2,9 @@
 id: DS-03
 title: "Docs refresh: find the documentation that is no longer true, and propose each fix"
 type: spec
-status: committed
+status: fulfilled
 created: 2026-11-24
-updated: 2026-12-15
+updated: 2026-12-16
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -13,7 +13,7 @@ ac-count: 14
 source-count: 6
 requires-human-review: true
 spec-dependencies: [DS-01]
-target-release: null
+target-release: v0.18.0
 priority: P2
 ---
 
@@ -21,7 +21,7 @@ priority: P2
 
 ## Task Summary
 
-**Status:** committed. Built as `plab-docs-refresh` 1.0.0, unreleased; the evidence is under Phase 9 of the plan
+**Status:** fulfilled. Built as `plab-docs-refresh` 1.0.0, released in v0.18.0; the evidence is under Phase 9 of the plan
 **Last updated:** 2026-12-15 by claude (Opus 5.5), all fourteen criteria shown
 **Linked plan:** [implementation-plan.md](implementation-plan.md), nine phases, built first, because the other two docs skills use its scripts
 **Open questions:** 0. DS-01 D1 (packaging), which this spec inherits, was decided on 2026-12-14 as three skills; this one is `plab-docs-refresh`
