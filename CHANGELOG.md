@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Release notes keep their links and their placeholders.** `scripts/release-notes-from-changelog.py` copied relative links as they were, and GitHub does not resolve them on a Release page, so the notes for v0.14.0, v0.15.0, v0.16.0 and v0.17.0 were published with dead links. Each one now points at the file in that version's tag, so this file can use ordinary relative links. The script also removed the backticks around code and left the contents unprotected, so `docs/skills/<name>/` lost its placeholder and `pre-merge/*` lost its asterisk. Both now read as written. The twelve published Releases with either fault have been corrected.
+
 ## [0.18.0] - 2026-12-16
 
 A minor release. Three new skills look after a repository's documentation: `/plab-docs-plan` finds what is missing, `/plab-docs-write` writes a page and tries its commands, and `/plab-docs-refresh` finds and corrects what is no longer true. Every skill now has a guide, a reference and worked examples. `/plab-ship` 1.3.0 also fixes two cases in which its screen missed a credential, so update if you use it. One thing is removed: `/plab-guide` 2.3.0 no longer renders PDFs with Microsoft Edge, and needs Chrome or Chromium.

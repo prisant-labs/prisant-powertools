@@ -27,7 +27,8 @@
 #
 # FIXED-WIDTH CONTENT IS STRIPPED. Release notes are read on a web page and in the GitHub
 # mobile app, where monospace runs wrap badly. The script removes fenced blocks whole and
-# turns inline code spans into plain text.
+# turns inline code spans into plain text. It also pins relative links to the tag, because
+# GitHub does not resolve them on a Release page.
 #
 # IT REFUSES RATHER THAN PUBLISHES EMPTY. A tag with no matching CHANGELOG section exits 1
 # and fails the run, because a Release with no notes reads as a release that had nothing to
