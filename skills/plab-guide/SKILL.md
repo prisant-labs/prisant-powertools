@@ -4,8 +4,8 @@ description: Generate a paired guide bundle (standard MD + ADHD MD + quick-refer
 argument-hint: "<topic-or-repo-url> [--type repo-url|tool|concept] [--out <dir>] [--force]"
 license: MIT
 metadata:
-  version: "2.2.3"
-  updated: 2026-10-30
+  version: "2.3.0"
+  updated: 2026-12-16
 ---
 
 # plab-guide

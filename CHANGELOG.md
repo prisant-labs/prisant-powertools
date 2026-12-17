@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-16
+
+A minor release. Three new skills look after a repository's documentation: `/plab-docs-plan` finds what is missing, `/plab-docs-write` writes a page and tries its commands, and `/plab-docs-refresh` finds and corrects what is no longer true. Every skill now has a guide, a reference and worked examples. `/plab-ship` 1.3.0 also fixes two cases in which its screen missed a credential, so update if you use it. One thing is removed: `/plab-guide` 2.3.0 no longer renders PDFs with Microsoft Edge, and needs Chrome or Chromium.
+
 ### Added
 
 - **`/plab-docs-refresh` finds documentation that is no longer true.** A script checks every documentation page, and a Sonnet model reads the pages changed since the last release. It corrects what the script can prove, in one commit on your branch, and asks you about the rest with a proposed line. It drafts a changelog line for each correction. Run it by name. Its [guide](docs/skills/plab-docs-refresh/README.md) comes with a [reference](docs/skills/plab-docs-refresh/reference.md) and [real runs](docs/skills/plab-docs-refresh/examples.md).
@@ -22,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Every skill has a guide, a reference and worked examples.** `docs/skills/<name>/` now holds three pages for each of the eighteen skills: how to use it, every option and file, and real runs with their real output, including runs that were refused or failed.
 - **`/plab-ship` 1.3.0 and `/plab-wrap-session` 1.13.0 run the documentation check.** In a repository with a documentation map (`.claude/plab-ship.local.md`), each runs `lib/docs-check.py` and acts on findings in the documents you changed. The check only reads. `/plab-audit` 1.1.2 uses the same script for its documentation lens.
 - **`/plab-ship` 1.3.0 no longer counts planning files as documentation.** In a repository with no `.claude/plab-ship.local.md`, specs, plans, release plans and idea notes under `docs/internal/` are left out of its documentation map, because they record what was intended and are supposed to age. The map's rules moved to `lib/docs-map.py`, so the documentation check reads the same ones.
-- **`plab-guide` no longer renders PDFs with installed Microsoft Edge.** `render-pdf.sh` and `check-toolchain.sh` now look for Google Chrome or Chromium only, and the "no browser found" message names only those two. On Windows, installed Edge can sign a fresh headless profile in to the Windows user's Microsoft account and sync their browser data into it, so the scripts avoid it. The fixture test now fails if an Edge binary reappears in either script's browser list, and the skill's docs list Chrome and Chromium only.
+- **`/plab-guide` 2.3.0 no longer renders PDFs with installed Microsoft Edge.** `render-pdf.sh` and `check-toolchain.sh` now look for Google Chrome or Chromium only, and the "no browser found" message names only those two. On Windows, installed Edge can sign a fresh headless profile in to the Windows user's Microsoft account and sync their browser data into it, so the scripts avoid it. The fixture test now fails if an Edge binary reappears in either script's browser list, and the skill's docs list Chrome and Chromium only.
 
 ### Fixed
 

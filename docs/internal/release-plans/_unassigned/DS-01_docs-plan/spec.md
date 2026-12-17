@@ -2,9 +2,9 @@
 id: DS-01
 title: "Docs plan: a read-only map of a repository's documentation gaps against the twelve-cell standard and the Diátaxis kinds"
 type: spec
-status: committed
+status: fulfilled
 created: 2026-11-24
-updated: 2026-12-15
+updated: 2026-12-16
 linked-effort: "the maintainer's request in session on 2026-11-21 for skills that create, expand, curate and update documentation, and his request on 2026-11-24 for their initial specs, approach and questions"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -12,7 +12,7 @@ linked-strategy-brief: docs/internal/ideas/2026-11-24_docs-skills-approach.md
 ac-count: 12
 source-count: 8
 requires-human-review: true
-target-release: null
+target-release: v0.18.0
 priority: P2
 ---
 
@@ -20,7 +20,7 @@ priority: P2
 
 ## Task Summary
 
-**Status:** committed. Built as `plab-docs-plan` 1.0.0, unreleased; the evidence is under each phase of the plan
+**Status:** fulfilled. Built as `plab-docs-plan` 1.0.0, released in v0.18.0; the evidence is under each phase of the plan
 **Last updated:** 2026-12-15 by claude (Opus 5.5), all twelve criteria shown
 **Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
 **Open questions:** 0. D1 to D8 are decided, and D9 is provisional

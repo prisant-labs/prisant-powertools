@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.13.0 | 2026-12-15 | Unreleased | added | The hygiene sweep's documentation-drift check runs `lib/docs-check.py` read-only, in a project with a documentation map, and turns findings in changed documents into numbered proposals. |
+| 1.13.0 | 2026-12-15 | v0.18.0 | added | The hygiene sweep's documentation-drift check runs `lib/docs-check.py` read-only, in a project with a documentation map, and turns findings in changed documents into numbered proposals. |
 | 1.12.0 | 2026-11-17 | v0.16.0 | added | `references/frontmatter-schema.md` is the one list of log fields, and a CI test holds every other copy to it (D-10, log-format contract); the template's frontmatter blocks gain the two Tier 1 fields they lacked. A log that resumed records `resumed-from-outcome`, and `check-log.py` holds it to `resumed-from` (C-04, consumption disposition). |
 | 1.11.1 | 2026-11-12 | v0.14.0 | fixed | `check-log.py` fails a log stamped with its session's start time instead of the wrap's: `date` must be later than `session-start`, and the file name's time no earlier than the `carried-from` log's. |
 | 1.11.0 | 2026-11-12 | v0.14.0 | added | Closing Summary: every wrap tells the maintainer in the conversation what the session accomplished and what comes next in priority order, copied from the log just written, before any hygiene question. |

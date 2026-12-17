@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.0.0 | 2026-12-15 | Unreleased | added | First version, specified by DS-01 (docs plan). Grades a repository's documentation against twelve cells, checks that every skill and command has a page, and writes one ranked list of gaps with stable ids. Manual invocation only. |
+| 1.0.0 | 2026-12-15 | v0.18.0 | added | First version, specified by DS-01 (docs plan). Grades a repository's documentation against twelve cells, checks that every skill and command has a page, and writes one ranked list of gaps with stable ids. Manual invocation only. |
 
 ## 1.0.0 - 2026-12-15
 
