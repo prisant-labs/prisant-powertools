@@ -31,7 +31,7 @@ Do this after you change `library.json`, or the name or description of a skill.
 
 ## Test a change
 
-1. Run every check that this repository owns. It takes several minutes, keeps going after a failure, and ends with `CLEAN` when everything passed:
+1. Run every check that this repository owns. It takes from a few minutes to about 25 on a busy Windows machine, keeps going after a failure, and ends with `CLEAN` when everything passed:
 
    ```bash
    python3 scripts/run-tests.py
