@@ -39,6 +39,28 @@ To plan for a repository that you do not have open, give its folder: `/plab-docs
 | To know what is wrong with a whole repository, and not only its documentation | [`/plab-audit`](../plab-audit/README.md) |
 | To learn what makes a good page of each type | The [documentation guide](../../../references/documentation-guide.md) |
 
+## How to use the three docs skills together
+
+Start with whichever skill matches what you know. This one finds missing pages, [`/plab-docs-write`](../plab-docs-write/README.md) writes them, and [`/plab-docs-refresh`](../plab-docs-refresh/README.md) corrects the ones that are no longer true.
+
+```mermaid
+%% top to bottom: the usual order; the arrows back up are why it is a loop and not a list
+flowchart TD
+    P["/plab-docs-plan<br/>finds missing pages"]
+    Y(["You already know<br/>which page you want"])
+    W["/plab-docs-write<br/>writes the pages"]
+    B["Your branch<br/>you review and merge"]
+    F["/plab-docs-refresh<br/>corrects old pages"]
+    P -->|"a gap id"| W
+    Y -->|"a cell, a kind and a path"| W
+    W -->|"one commit for each page"| B
+    W -.->|"names older pages<br/>it made untrue"| F
+    B -->|"later, the<br/>project changes"| F
+    F -->|"commits<br/>corrections"| B
+```
+
+After you merge, plan again: the gap you filled is gone from the new plan. None of the three pushes, merges or starts another, so you decide when to run the next one.
+
 ## How to read the plan
 
 The plan asks twelve questions: what each of three readers needs at each of four depths.

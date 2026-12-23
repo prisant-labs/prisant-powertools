@@ -23,7 +23,7 @@ priority: P2
 **Status:** fulfilled. Built as `plab-docs-plan` 1.0.0, released in v0.18.0; the evidence is under each phase of the plan
 **Last updated:** 2026-12-15 by claude (Opus 5.5), all twelve criteria shown
 **Linked plan:** [implementation-plan.md](implementation-plan.md), six phases, built second, after DS-03 (docs refresh)
-**Open questions:** 0. D1 to D8 are decided, and D9 is provisional
+**Open questions:** 0. D1 to D9 are decided
 **Revisions:** 9
 
 ### Acceptance Criteria Fulfillment
@@ -43,7 +43,7 @@ priority: P2
 
 ### Currently In Progress
 
-None. Every decision is made, D9 provisionally. The skill is `plab-docs-plan`, the second of three docs skills, and all six phases are done.
+None. Every decision is made. The skill is `plab-docs-plan`, the second of three docs skills, and all six phases are done.
 
 ---
 
@@ -205,7 +205,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 | D6 | Whether documentation changes get their own changelog | Option E | Decided | 2026-12-14 |
 | D7 | How agent-facing documents are tested | Option B | Decided | 2026-12-14 |
 | D8 | Whether planning files are documentation | Option A | Decided | 2026-12-15 |
-| D9 | How a skill's documentation is divided | Option A | Provisional | 2026-12-15 |
+| D9 | How a skill's documentation is divided | Option A | Decided | 2026-12-22 |
 
 ### D1: How the three docs modes are packaged (Decided)
 
@@ -425,7 +425,7 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 > * **Follow-up:** `.claude/plab-ship.local.md` carries the rule for this repository. DS-03 Phase 1 adds the same two globs to the built-in map in `lib/docs-map.py`, so that a repository with no map file follows it too.
 > * **Decided by / date:** jprisant / 2026-12-15
 
-### D9: How a skill's documentation is divided (Provisional)
+### D9: How a skill's documentation is divided (Decided)
 
 **Summary.** Each skill has one usage guide that mixes directions, look-up tables and reasons, which the one-job rule counts as several kinds on one page.
 
@@ -443,10 +443,10 @@ A skill's user guide carries a step-by-step quick start (a how-to guide) and a f
 
 ---
 
-> **Maintainer decision:** Provisional 2026-12-15
+> **Maintainer decision:** Decided 2026-12-22 by jprisant
 >
-> * **Status:** Provisional
+> * **Status:** Decided
 > * **Choice:** Option A
-> * **Reasoning:** In the maintainer's words: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example." The maintainer named the three parts. Making each one a page is the agent's reading, so the decision stays provisional until the maintainer has seen the first set.
-> * **Follow-up:** DS-03 AC-14 builds the check and the first set of pages. DS-01 AC-12 and DS-02 AC-14 apply it to the other two docs skills, and DS-02 AC-16 converts the older skills.
-> * **Decided by / date:** claude (Opus 5.5), from the maintainer's request / 2026-12-15
+> * **Reasoning:** In the maintainer's words: "Create properly robust documentation, references, and examples for each skill... Ideally this repo will also leverage / embody the best in class example." The maintainer named the three parts. Making each one a page is the agent's reading, so the decision was provisional from 2026-12-15 until the maintainer confirmed it with "d1 a" on 2026-12-22, when all eighteen skills had the three pages.
+> * **Follow-up:** None needed. DS-03 AC-14 builds the check and the first set of pages. DS-01 AC-12 and DS-02 AC-14 apply it to the other two docs skills, and DS-02 AC-16 converts the older skills.
+> * **Decided by / date:** jprisant / 2026-12-22
