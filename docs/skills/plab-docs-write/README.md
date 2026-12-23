@@ -5,7 +5,7 @@
 
 Write a documentation page that is true. The skill runs every command the page shows and puts the real output on it, asks an agent that has never seen the project to follow it, and commits it on your branch. Every option, rule and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
-The skill runs only when you type its name. It never pushes, merges or releases. To learn it together with the other two docs skills, on a small sample project, follow the [tutorial](../../tutorials/document-a-repository.md).
+The skill runs only when you type its name. It never pushes, merges or releases. To learn it together with the other two docs skills, on a small sample project, follow the [tutorial](../../tutorials/document-a-repository.md). A [diagram](../plab-docs-plan/README.md#how-to-use-the-three-docs-skills-together) shows how the three fit together.
 
 ## Quick start
 

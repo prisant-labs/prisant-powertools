@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Three diagrams for the docs skills.** The [`/plab-docs-plan` guide](docs/skills/plab-docs-plan/README.md#how-to-use-the-three-docs-skills-together) shows how planning, writing and correcting documentation feed each other. The [`/plab-docs-write` reference](docs/skills/plab-docs-write/reference.md#a-run-from-start-to-finish) shows every way a run can end. The [documentation guide](references/documentation-guide.md#choose-the-type) shows how to choose a type of page.
+- **A guide to building, testing and releasing the plugin.** [`docs/internal/build-test-release.md`](docs/internal/build-test-release.md) gives the steps in order, for someone changing this repository.
+
 ### Fixed
 
+- **The README describes the docs skills throughout.** Its opening paragraph left them out, its folder map said that each skill has one guide when it has three pages, and it said that older guides were still waiting to be converted.
 - **Release notes keep their links and their placeholders.** `scripts/release-notes-from-changelog.py` copied relative links as they were, and GitHub does not resolve them on a Release page, so the notes for v0.14.0, v0.15.0, v0.16.0 and v0.17.0 were published with dead links. Each one now points at the file in that version's tag, so this file can use ordinary relative links. The script also removed the backticks around code and left the contents unprotected, so `docs/skills/<name>/` lost its placeholder and `pre-merge/*` lost its asterisk. Both now read as written. The twelve published Releases with either fault have been corrected.
 
 ## [0.18.0] - 2026-12-16

@@ -33,6 +33,29 @@ Give one of the two forms, whole. The skill never looks for the newest plan and 
 
 The record holds the pages, every command with its result, what the cold reader found, the pages elsewhere that this run made untrue, draft changelog lines, and what nobody has proved.
 
+## A run from start to finish
+
+The boxes with rounded ends are the four ways a run can end. The names of the refusals are under [Rules](#rules).
+
+```mermaid
+%% top to bottom: a run only moves down, except when a page has to be fixed
+flowchart TD
+    T["A target: a gap from a plan,<br/>or a cell, a kind and a path"] --> S{{"Is the target<br/>allowed?"}}
+    S -->|"no"| R(["Refused<br/>before the run starts"])
+    S -->|"yes"| L{{"Is the list of<br/>pages allowed?"}}
+    L -->|"no, such as<br/>more than five"| X(["Refused<br/>no page is written"])
+    L -->|"yes"| W["Write or fix the pages"]
+    W --> C{{"Do the commands, the page rules<br/>and the sweep all pass?"}}
+    C -->|"no"| W
+    C -->|"yes"| N{{"Does the cold reader<br/>find a problem to fix?"}}
+    N -->|"yes"| W
+    N -->|"no, not needed,<br/>or already asked"| M{{"Does the screen find<br/>anything private?"}}
+    M -->|"yes"| H(["Held<br/>the page stays uncommitted"])
+    M -->|"no"| K(["Committed<br/>one commit for each page"])
+```
+
+The screen judges each page by itself, so one run can commit some pages and hold others. Both results go in the record.
+
 ## The evidence on a page
 
 Each command has its own code block, and comments around it that a reader of the rendered page does not see. In the Markdown source it looks like this:

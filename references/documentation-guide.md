@@ -44,6 +44,27 @@ When two of the first four rows seem to fit, ask the two questions of the [Diát
 | **The content guides action** | Tutorial | How-to |
 | **The content gives knowledge** | Explanation | Reference |
 
+The same choice as a series of questions:
+
+```mermaid
+%% agents first, then the past, then the two compass questions: each answer removes types
+flowchart TD
+    A{"Who reads it?"}
+    A -->|"an agent"| B{"When does it<br/>read the page?"}
+    B -->|"at the start<br/>of any task"| AI["Agent instructions"]
+    B -->|"when told to<br/>run one skill"| SR["Skill reference"]
+    A -->|"a person"| P{"Does it record something<br/>that happened?"}
+    P -->|"yes, what changed"| CL["Changelog"]
+    P -->|"yes, a choice<br/>between options"| DR["Decision record"]
+    P -->|"no"| G{"Does it guide action<br/>or give knowledge?"}
+    G -->|"action"| S1{"Is the reader studying<br/>or working?"}
+    G -->|"knowledge"| S2{"Is the reader studying<br/>or working?"}
+    S1 -->|"studying"| TU["Tutorial"]
+    S1 -->|"working"| HO["How-to"]
+    S2 -->|"studying"| EX["Explanation"]
+    S2 -->|"working"| RE["Reference"]
+```
+
 If both types still fit, the content is two pages. Write both and link them.
 
 A decision record and an explanation can both answer "why". Write the record when a choice was made between options, at the time it was made. Write an explanation when the reader needs to understand how something works today, and link it to the records behind it.
