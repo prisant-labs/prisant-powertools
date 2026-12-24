@@ -26,7 +26,7 @@ Notice that you had to be told that command. Tally's README does not give it. Th
 
 - The quick start comes first, and "When to use something else" sends the wrong reader away early.
 - Each problem is named by the exact words on the screen, because that is what a stuck reader searches for.
-- It lists no options. The one line that names them links to the reference page.
+- It explains only the options that a first run needs, and links to the reference page for the rest.
 
 ## Reference
 
@@ -48,7 +48,7 @@ Notice that you had to be told that command. Tally's README does not give it. Th
 A reviewer who knows the project fills each hole without noticing it. They read "run the tool", and they know which folder to be in. A newcomer stops there.
 ```
 
-- It stays with one question, which is why a newcomer tests the page.
+- It starts from one question, whether a newcomer can use the page, and every section serves it.
 - It gives the options that lost, and what each would have cost.
 - It ends with what the idea does not prove.
 
@@ -60,9 +60,9 @@ A reviewer who knows the project fills each hole without noticing it. They read 
 `/plab-docs-plan` finds what is missing, `/plab-docs-write` writes a page and tries its commands, and `/plab-docs-refresh` finds and corrects what is no longer true.
 ```
 
-- Each entry starts with what the reader can now do, in bold, and puts the details after it.
-- A release opens with a paragraph that says whether you need to update.
-- Changes that nobody outside can notice are left out.
+- Look at the newest releases, from 0.18.0 up. Older ones were written before the guide, and follow it less closely.
+- An entry starts with what changed for the reader, in bold, and puts the details after it.
+- The release opens with a paragraph that says who needs to update.
 
 ## Decision record
 
@@ -85,7 +85,7 @@ Measured 2026-08-27: a one-word edit inside a 75-column hard-wrapped paragraph p
 ```
 
 - The rule about line breaks carries its measurement. An agent that is tempted to undo it can see what it would cost.
-- It gives the exact command for each check, and says which checks prove less than they seem to.
+- It gives the exact command that runs the tests, and a section says what the checks do not prove.
 - It points to longer pages and does not copy them, because every session pays for its length.
 
 ## Skill reference
@@ -106,7 +106,7 @@ Silence about an item accepts nothing: an omitted D stays unanswered, an omitted
 |---|---|---|
 | `/plab-docs-plan` | [A plan with 16 gaps](../skills/plab-docs-plan/examples/sample-plan/2026-12-15_sample-repo_docs-plan.md) | [Its examples](skills/plab-docs-plan/examples.md) |
 | `/plab-docs-write` | [How to undo a bad change](internal/undo-a-change.md), a page in this repository | [Its examples](skills/plab-docs-write/examples.md) |
-| `/plab-docs-refresh` | [A report with every kind of finding](../skills/plab-docs-refresh/examples/sample-report/report.md) | [Its examples](skills/plab-docs-refresh/examples.md) |
+| `/plab-docs-refresh` | [A report with corrected, open and declined findings](../skills/plab-docs-refresh/examples/sample-report/report.md) | [Its examples](skills/plab-docs-refresh/examples.md) |
 
 The plan and the report describe a made-up repository with faults planted in it, because the skills' own checkers are tested on them. They show the full layout, and a real one is usually shorter.
 

@@ -9,7 +9,7 @@ A page can let its reader down in five ways, and each one needs a different reme
 | What is wrong | What the reader meets | What answers it |
 |---|---|---|
 | The page does not exist | Silence, and then a guess | `/plab-docs-plan` asks twelve questions of the repository and lists what is missing |
-| The page does several jobs at once | Steps buried in options and history | Every page has one of eight types, and a checker names the headings that belong to another |
+| The page does several jobs at once | Steps buried in options and history | Each page should do one job, and have one of eight types. A checker names the headings that belong to another |
 | The page was never true | A command that fails on the first try | `/plab-docs-write` runs the commands and puts their real output on the page |
 | The page is no longer true | Instructions for last year's version | `/plab-docs-refresh` compares pages with the repository and corrects what it can prove |
 | The page is true, and a newcomer still gets stuck | A word nobody explained | The [cold reader](skills/plab-docs-write/cold-reader.md), an agent that has never seen the project, tries the page |
@@ -38,7 +38,7 @@ So the cells find the gap, Diátaxis gives the page its shape, and scripts test 
 
 ## Why scripts decide and models advise
 
-Anything that a script can settle, a script settles: whether a path exists, whether a command runs, which gap comes first. Two runs on the same commit then give the same list, and the answer does not depend on how a model felt about the page.
+Anything that a script can settle, a script settles: whether a path exists, whether a command runs, which gap comes first. The list of missing pages then does not depend on how a model felt about them. One part can vary: an agent answers questions from `AGENTS.md` alone, and each wrong answer adds to the list.
 
 Models do what scripts cannot. One writes the prose. One sorts pages whose type is unclear. One plays the newcomer. Their work is marked as judgment in every report, and a correction that rests on judgment waits for your yes.
 
@@ -56,7 +56,7 @@ The guide says [where familiar pages fit](../references/documentation-guide.md#w
 
 Some files are not documentation in this sense. A specification, a roadmap or a proposal records what someone intended at the time, and it is supposed to age. Correcting it would falsify the record. The report written after an outage is the same kind of record. The skills leave out the folders where this plugin keeps such files. If yours are elsewhere, name them on the `not-docs` line of the [documentation map](skills/plab-docs-refresh/reference.md#the-documentation-map).
 
-You cannot add a type of your own. More types would make the one-job rule weaker, because almost any mixture could claim a name.
+When a documentation page fits no type, the plan lists it as unclassified and moves on. That is not counted as a gap. You cannot add a type of your own. More types would make the one-job rule weaker, because almost any mixture could claim a name.
 
 ## Folders inside folders
 
