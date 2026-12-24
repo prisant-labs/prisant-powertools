@@ -2,7 +2,7 @@
 id: IN-01
 title: "Implementation plan: plab-init-project 1.4.0"
 type: implementation-plan
-status: draft
+status: in-progress
 created: 2026-12-24
 updated: 2026-12-24
 linked-spec: spec.md
@@ -13,7 +13,7 @@ phase-count: 7
 
 # Implementation plan: plab-init-project 1.4.0
 
-> **For whoever executes this plan:** steps use checkbox syntax, and phases run in order. Nothing is built until the maintainer approves this plan. The criteria live in [`spec.md`](spec.md). When a step seems to need a criterion the spec lacks, stop and amend the spec first.
+> **For whoever executes this plan:** steps use checkbox syntax, and phases run in order. The maintainer approved this plan on 2026-12-24 ("Approved, build"). The criteria live in [`spec.md`](spec.md). When a step seems to need a criterion the spec lacks, stop and amend the spec first.
 
 **Goal:** `/plab-init-project` sets up a new or existing repository with files that are finished when they are written. It asks its questions first, shows every change to an existing file before making it, and reports what it added, what was already fine, what needs a look and what it left out.
 
@@ -54,7 +54,7 @@ P1 to P6 are one pull request. P7 needs a released and installed version, so it 
   | `fixture <name> <folder>` | Builds `empty`, `clone`, `faulty-1` or `faulty-2` from the spec's fixture list, in a new folder. It refuses a folder that exists |
   | `snapshot <folder> <out.json>` | Records the path and SHA-256 of every file, including ignored ones and empty folders. It leaves out `.git/` and `_local/_session-logs/_capture/`. It also records the hash of `~/.claude/plab-init-project.local.md`, or that it is absent |
   | `compare <before> <after>` | Lists what was added, changed and removed |
-  | `result <folder>` | Checks a finished scaffold: no heading with nothing under it, no `{{...}}` left, a bare `@AGENTS.md` line, `.env.example` not ignored, `.env` ignored |
+  | `result <folder>` | Checks a finished scaffold, and only that. It is not for a dry run, a refused argument or a fixture whose faults were left alone on purpose: no heading with nothing under it, no `{{...}}` left, a bare `@AGENTS.md` line, `.env.example` not ignored, `.env` ignored |
   | `--self-test` | Proves that each rule can fail |
 
 - [ ] 2. Give `text` one rule for each of these: every row of the spec's 1.3.1 defect table; every variable that is used is defined, and the reverse; every template closes the fence it opens; the copyright line, `decision-makers` and the contact are variables and not names; the `_local/` ignore line comes before `_local/` in the creation order; the profile and project type tables match the expected rows. Those rows are written into the checker, copied from the spec, because the spec's path changes when a release picks it up.
@@ -80,7 +80,7 @@ P1 to P6 are one pull request. P7 needs a released and installed version, so it 
 **Steps:**
 
 - [ ] 1. Replace the variable table. The variables are `{{PROJECT_NAME}}` (the folder's name), `{{DESCRIPTION}}`, `{{DATE}}`, `{{YEAR}}`, `{{LICENSE}}`, `{{HOLDER}}`, `{{CHECK_COMMAND}}`, `{{DECISION_MAKER}}` and `{{CONDUCT_CONTACT}}`. `{{PROFILE}}` and `{{TYPE}}` go, because no created file needs them.
-- [ ] 2. State the rule once, above the templates: "A line marked `[only if ...]` is written without its mark when the condition holds, and left out when it does not. A heading left with nothing under it is left out too."
+- [ ] 2. State the rule once, above the templates: "A line marked `[only if ...]` is written without its mark when the condition holds, and left out when it does not. A mark on a heading covers its whole section, down to the next heading. A heading left with nothing under it is left out too."
 - [ ] 3. Fence every template with four backticks, so that a code block inside it cannot end it early.
 - [ ] 4. Replace the `CLAUDE.md` template. The whole file becomes:
 
@@ -331,7 +331,7 @@ Say how to reproduce the problem and what someone could do with it. One person m
 - [ ] 9. For each failure, name the sentence that allowed it, fix that sentence, and repeat the run and every other run that the sentence affects.
 - [ ] 10. Restore the stored-holder file, and delete the fixtures.
 
-**Verification:** For each run, `scaffold-check.py compare` shows the expected paths and no others, and `scaffold-check.py result` exits 0. The pull request holds a table of the runs with the outcome of each.
+**Verification:** For each run, `scaffold-check.py compare` shows the expected paths and no others. `scaffold-check.py result` exits 0 for each run that should finish a scaffold, which are R1 to R10 and R13 to R17. The other three are judged by what must not change: R11 (dry run) and R18 (unknown type) change nothing at all, and R12 (no answers) leaves every existing file except `.gitignore` as it was. The pull request holds a table of the runs with the outcome of each.
 
 ---
 

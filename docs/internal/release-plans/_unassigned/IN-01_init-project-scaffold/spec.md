@@ -20,7 +20,7 @@ priority: P2
 
 **Status:** committed. The maintainer accepted this spec on 2026-12-24. Nothing is built yet
 **Last updated:** 2026-12-24 by claude (Opus 5.6)
-**Linked plan:** `implementation-plan.md`, a draft that waits for the maintainer
+**Linked plan:** `implementation-plan.md`, approved by the maintainer on 2026-12-24
 **Open questions:** 0
 **Revisions:** 3
 
