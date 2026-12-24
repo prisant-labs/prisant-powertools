@@ -61,7 +61,7 @@ def mutations(tmp):
         return run("--self-test", script=mutant)
 
     rules = re.findall(r'^    \("([a-z-]+)", rule_[a-z_]+\),$', source, re.M)
-    check("the script has eight rules", len(rules) == 8, rules)
+    check("the script has nine rules", len(rules) == 9, rules)
     for rule in rules:
         code, out = blind('    ("%s", rule_%s),\n' % (rule, rule.replace("-", "_")), "")
         check("without %s the self-test is broken and names it" % rule, code == 2 and "BROKEN" in out and rule in out, (code, out))
@@ -77,7 +77,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
         code, out = run("--self-test")
-        check("the self-test proves every rule", code == 0 and out.startswith("CLEAN: canary proved, 8 rules"), (code, out))
+        check("the self-test proves every rule", code == 0 and out.startswith("CLEAN: canary proved, 9 rules"), (code, out))
         mutations(tmp)
 
         repo = tmp / "repo"
@@ -208,6 +208,45 @@ def main():
         stale = [(f["line"], f["span"]) for f in dc.analyse(repo, only=["docs/counts.md"])["findings"] if f["status"] == "false"]
         check("a count before an example, in a label or in a folder tree is still checked, and an example or a dated one is not",
               sorted(stale) == [(3, "nine"), (5, "8"), (5, "9"), (5, "seven"), (8, "nine")], stale)
+
+        # Code blocks that never close. The first page has the shape of the real fault: every marker pairs up, so
+        # counting markers finds nothing, and the section between the two blocks is hidden.
+        hidden = "# Page\n\n```text\nsome output\n\n## A hidden section\n\n```bash\necho hi\n```\n\nText.\n\n```text\nhi\n```\n"
+        pages = {
+            "docs/hidden.md": hidden,
+            "docs/open.md": "# Page\n\n```bash\necho hi\n```\n\n~~~text\nnever closed\n",
+            "docs/longer.md": "# Page\n\n````markdown\n```bash\necho hi\n```\n````\n",
+            "docs/tilde.md": "# Page\n\n~~~markdown\n```bash\necho hi\n```\n~~~\n",
+            "docs/list.md": "# Page\n\n- ```bash\n  echo hi\n  ```\n\n1. Step.\n\n   ```text\n   hi\n   ```\n",
+            "docs/diff.md": "# Page\n\n```diff\n+ ```bash\n- ```text\n```\n",
+            "docs/inline.md": "# Page\n\n```one line```\n\n```text\n```not a marker``` here\n```\n",
+            "docs/bare.md": "# Page\n\n```\n# a comment, not a heading\n```\n\n```\nmore\n`````\n",
+            "docs/indented.md": "# Page\n\nText.\n\n    ```bash\n    shown as code\n\nMore text.\n",
+            "docs/item-ends.md": "# Page\n\n- ```bash\n  echo hi\n\nText after the list.\n\n```text\nhi\n```\n",
+            "docs/deep.md": "# Page\n\n10. Step.\n\n    ```bash\n    echo hi\n    ```\n\n    - More.\n\n      ```text\n      hi\n      ```\n",
+            "docs/false-close.md": "# Page\n\n```text\nhi\n    ```\n\n## Hidden\n",
+            "docs/in-item.md": "# Page\n\n1. ```text\n   hi\n\n   ```bash\n   echo hi\n   ```\n",
+            "docs/draft.md": "---\nstatus: draft\n---\n\n" + hidden,
+            "skills/plab-a/references/template.md": hidden,
+        }
+        for name, text in pages.items():
+            write(repo / name, text)
+        found = [f for f in dc.analyse(repo, only=list(pages))["findings"] if f["rule"] == "fence-unclosed"]
+        blocks = {name: [(f["line"], f["status"], f["span"]) for f in found if f["file"] == name] for name in pages}
+        check("a block that another block's opening marker lands in is false, at the line that opened it",
+              blocks["docs/hidden.md"] == [(3, "false", "```text")], blocks["docs/hidden.md"])
+        check("a block still open at the end of the page is false", blocks["docs/open.md"] == [(7, "false", "~~~text")], blocks["docs/open.md"])
+        for name in ("docs/longer.md", "docs/tilde.md", "docs/list.md", "docs/diff.md", "docs/inline.md", "docs/bare.md", "docs/indented.md", "docs/item-ends.md", "docs/deep.md"):
+            check("%s closes every block and is clean" % name, blocks[name] == [], blocks[name])
+        check("a marker indented four spaces does not close a block", blocks["docs/false-close.md"] == [(3, "false", "```text")], blocks["docs/false-close.md"])
+        check("a block that never closes inside one list item is false", blocks["docs/in-item.md"] == [(3, "false", "```text")], blocks["docs/in-item.md"])
+        check("in a draft, and in a skill's own files, which agents read as raw text, it is unverified",
+              [s for n in ("docs/draft.md", "skills/plab-a/references/template.md") for _, s, _ in blocks[n]] == ["unverified"] * 2, blocks)
+        code, out = run("--repo", repo, "--json", "--files", "docs/hidden.md")
+        write(tmp / "block.json", out)
+        write(repo / "docs/hidden.md", "# Page\n\nA new line above.\n\n" + hidden)
+        code, out = run("--repo", repo, "--baseline", tmp / "block.json", "--files", "docs/hidden.md", "--json")
+        check("a known open block that moved down is not new", [f for f in json.loads(out)["findings"] if f["rule"] == "fence-unclosed"] == [], out[-600:])
 
         # The three skills that run the script, so that removing a call fails here.
         for caller in ("skills/plab-ship/SKILL.md", "skills/plab-wrap-session/SKILL.md", "skills/plab-audit/references/lenses/docs.md"):

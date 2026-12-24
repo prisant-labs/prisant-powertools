@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An explanation of the docs skills.** [How the docs skills work](docs/how-the-docs-skills-work.md) says what they count as good documentation, why they are built as they are, how they treat unusual pages and nested folders, and what they cannot promise.
 - **Examples of good documentation.** The [examples page](docs/documentation-examples.md) shows one page of each type from this repository, says what to notice in it, and links a full sample of what each docs skill produces.
 - **A guide to undoing a bad change.** [`docs/internal/undo-a-change.md`](docs/internal/undo-a-change.md) shows how to take a merged or released change back out, for someone changing this repository.
+- **The documentation check finds a code block that never closes.** Such a block hides the text after it, and one had hidden the last section of a published page. `lib/docs-check.py` reports it as `fence-unclosed`, so `/plab-docs-refresh` lists it and `/plab-docs-write` refuses to commit a page that has one. A longer fence around a shorter one is still correct. In a skill's own files, which nest blocks on purpose, the finding is only `unverified`.
 
 ### Changed
 

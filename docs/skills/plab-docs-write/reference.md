@@ -140,7 +140,7 @@ This is not a sandbox. A command still runs as you, so a program that is on your
 | `C1-evidence` | A command has no result, failed, did not show what the page expects, or is in a block that cannot be run |
 | `C2-never-run` | A command that must never run claims that it ran |
 | `C3-record` | The result on the page is not the one that the script recorded at that place |
-| `N1-exists` | It names a path, a skill or a skill's flag that does not exist |
+| `N1-exists` | It names a path, a skill or a skill's flag that does not exist, or it has a code block that never closes |
 | `N2-script-flag` | A command uses a flag that its script does not define |
 | `D1-dashes` | It holds an em-dash or an en-dash |
 

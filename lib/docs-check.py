@@ -24,6 +24,7 @@ THE RULES
   version-claim  a skill version in prose, where the version gate does not look
   dash-excluded  a dash in a file the dash gate excludes by name
   budget-over    an always-loaded agent document over its size limit
+  fence-unclosed a code block that never closes, which hides the text after it
 
 FALSE, OR UNVERIFIED
 --------------------
@@ -31,6 +32,8 @@ FALSE, OR UNVERIFIED
 cannot tell: the sentence is conditional or about the future, the document
 declares itself a draft, or a skill's page may mean another project. A wrong
 `false` costs more trust than a missed claim, so doubt lands on `unverified`.
+An unclosed code block in a file under `skills/` is `unverified` too, because its
+templates nest blocks on purpose and an agent reads the raw text.
 
 WHICH PATHS ARE ABOUT THIS REPOSITORY
 -------------------------------------
@@ -76,6 +79,9 @@ KNOWN_EXT = (".md", ".py", ".json", ".yml", ".yaml", ".sh", ".mjs", ".js", ".tom
 SPAN_RE = re.compile(r"(?<!`)`([^`]+)`(?!`)")
 LINK_RE = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 FENCE_RE = re.compile(r"^\s*(```+|~~~+)")
+# A code block's marker as Markdown reads it: the fence and a label. A backtick fence has no backtick in its label.
+FENCE_MARK_RE = re.compile(r"(`{3,}(?=[^`]*$)|~{3,})(.*)$")
+LIST_MARK_RE = re.compile(r"(?:[-*+]|\d{1,9}[.)])(?= |$)")
 # A page named for a date, a version or a decision number records what was true when it was written.
 RECORD_RE = re.compile(r"(?:^|/)(?:\d{4}-|ADR-?\d|v?\d+\.\d+)[^/]*$", re.I)
 RELEASE_HEAD_RE = re.compile(r"^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}")
@@ -685,6 +691,56 @@ def rule_budget_over(repo, lines):
                       "Shorten the file, or move detail to the skill's page in `docs/skills/` or to `docs/status-skills.md`.")
 
 
+def rule_fence_unclosed(repo, lines):
+    """Only a bare marker, at least as long as the opening one, closes a block. A marker with a label inside a block
+    is therefore taken as the sign of a missing closing marker, even when every marker pairs up. A page that shows such
+    a marker on purpose needs a longer outer fence. Only the first fault is reported, because the markers after it can no longer be told apart."""
+    opened = inside = None
+    items = []  # the column where the text of each open list item starts, outermost first
+    for line in lines:
+        text = line.text.expandtabs(4)
+        if line.kind == "frontmatter" or not text.strip():
+            continue
+        at = len(text) - len(text.lstrip(" "))
+        if opened and at < (items[-1] if items else 0):
+            opened = None  # a list item that ends closes the block inside it
+        if not opened:
+            while items and at < items[-1]:
+                items.pop()
+            while at - (items[-1] if items else 0) < 4 and LIST_MARK_RE.match(text, at):
+                end = LIST_MARK_RE.match(text, at).end()
+                rest = len(text) - len(text[end:].lstrip(" "))
+                items.append(rest if 1 <= rest - end <= 4 and rest < len(text) else end + 1)
+                at = rest
+        # Four spaces beyond its container make a line indented code, or text of the open block, and never a marker.
+        m = FENCE_MARK_RE.match(text, at) if at - (items[-1] if items else 0) < 4 else None
+        if not m:
+            continue
+        mark, label = m.groups()
+        if not opened:
+            opened = line, mark, m.group(0).strip()
+        elif mark.startswith(opened[1]):
+            if label.strip():
+                inside = line
+                break
+            opened = None
+    if not opened or not inside and items:
+        return  # the end of the page also ends a list item, and the block inside it
+    line, _, span = opened
+    if inside:
+        why = "another code block opens before this one closes, so the page shows the text between them as code"
+        proposal = "Close the block before line %d. If the inner block is only being shown, give the outer one a longer fence." % inside.number
+    else:
+        why = "no marker closes this code block, so the page shows everything after it as code"
+        proposal = "Close the block. If it looks closed, an earlier block lacks its closing marker."
+    unsure = None
+    if line.unfinished:
+        unsure = "this document declares itself unfinished"
+    elif line.doc.startswith("skills/"):
+        unsure = "a skill's own file may nest blocks on purpose, and an agent reads its raw text"
+    yield finding("fence-unclosed", "unverified" if unsure else "false", line, span, why + ("; " + unsure if unsure else ""), None, proposal)
+
+
 # One rule per line: the tests delete a line to prove the self-test notices.
 RULES = [
     ("path-missing", rule_path_missing),
@@ -695,6 +751,7 @@ RULES = [
     ("version-claim", rule_version_claim),
     ("dash-excluded", rule_dash_excluded),
     ("budget-over", rule_budget_over),
+    ("fence-unclosed", rule_fence_unclosed),
 ]
 
 
@@ -813,7 +870,7 @@ def subtract(result, baseline_path):
 def show(result):
     for f in result["findings"]:
         print("%s:%d  %s  %s  %s" % (f["file"], f["line"], f["rule"], f["status"], f["claim"].strip()[:100]))
-        print("    `%s`: %s" % (f["span"], f["evidence"]))
+        print("    %s: %s" % (f["span"] if "`" in f["span"] else "`%s`" % f["span"], f["evidence"]))
     gaps = [f for f in result["findings"] if f["gate"]]
     if gaps:
         print("GATE GAPS")
@@ -841,6 +898,8 @@ PLANTED = [
     ("version-claim", "docs/notes.md", "false", "plab-a 1.0.0"),
     ("dash-excluded", "docs/dash.md", "unverified", chr(0x2014)),
     ("budget-over", "AGENTS.md", "false", "AGENTS.md"),
+    ("fence-unclosed", "docs/blocks.md", "false", "```text"),
+    ("fence-unclosed", "skills/plab-a/references/template.md", "unverified", "```markdown"),
 ]
 # (file, text on the line that must stay clean, what keeps it clean)
 LOOKALIKES = [
@@ -858,6 +917,7 @@ LOOKALIKES = [
     ("docs/notes.md", "`plab-a`'s `references/rules.md`", "the rule that a named skill owns the file"),
     ("skills/plab-a/SKILL.md", "`docs/decisions.md`", "the rule that a skill's page describes the user's project"),
     ("docs/2026-01-01_record.md", "held the rules", "the rule that a dated page is a record"),
+    ("docs/nested.md", "````markdown", "the rule that a longer fence may hold a shorter one"),
 ]
 REQUIRED = ("id", "rule", "status", "file", "line", "claim", "span", "evidence", "proposal")
 

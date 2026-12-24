@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "sample",
-  "head": "77ad00b2b7d20223481b8db7b952e0165b874d70",
+  "head": "6a95a3927f1b714fc317dbd0a8206867d9946d36",
   "map": {
     "source": "detected"
   },
@@ -72,6 +72,19 @@
       "evidence": "git ignores `private/notes.md`, so nobody who clones the repository can open it",
       "fix": null,
       "proposal": "Cite a tracked file, or say what the file holds instead of pointing at it.",
+      "gate": null
+    },
+    {
+      "id": "fence-unclosed:docs/blocks.md:3:b83e1773",
+      "rule": "fence-unclosed",
+      "status": "false",
+      "file": "docs/blocks.md",
+      "line": 3,
+      "claim": "```text",
+      "span": "```text",
+      "evidence": "another code block opens before this one closes, so the page shows the text between them as code",
+      "fix": null,
+      "proposal": "Close the block before line 8. If the inner block is only being shown, give the outer one a longer fence.",
       "gate": null
     },
     {
@@ -151,6 +164,19 @@
       "gate": null
     },
     {
+      "id": "fence-unclosed:skills/plab-a/references/template.md:3:8ff31ffe",
+      "rule": "fence-unclosed",
+      "status": "unverified",
+      "file": "skills/plab-a/references/template.md",
+      "line": 3,
+      "claim": "```markdown",
+      "span": "```markdown",
+      "evidence": "another code block opens before this one closes, so the page shows the text between them as code; a skill's own file may nest blocks on purpose, and an agent reads its raw text",
+      "fix": null,
+      "proposal": "Close the block before line 6. If the inner block is only being shown, give the outer one a longer fence.",
+      "gate": null
+    },
+    {
       "id": "judged-self-promise:docs/log.md:3:bd06475a",
       "rule": "judged-self-promise",
       "status": "judged",
@@ -197,7 +223,7 @@
     ]
   },
   "checked": {
-    "documents": 13,
+    "documents": 16,
     "rules": [
       "path-missing",
       "name-missing",
@@ -206,7 +232,8 @@
       "ignored-cite",
       "version-claim",
       "dash-excluded",
-      "budget-over"
+      "budget-over",
+      "fence-unclosed"
     ],
     "skills": 3,
     "budgets": "not configured"
@@ -231,10 +258,10 @@
       }
     ],
     "applied": {
-      "count-stale:AGENTS.md:3:16e018ec": "9b96e5cb8e307be8d43b156d67da17802a341747",
-      "version-claim:docs/notes.md:7:c07b8ffc": "9b96e5cb8e307be8d43b156d67da17802a341747",
-      "path-missing:README.md:3:3b2226b2": "ce7f99d31ab2913b3d8e72d4e6b488fe82bb0d8a",
-      "name-missing:README.md:5:ebd1200f": "ce7f99d31ab2913b3d8e72d4e6b488fe82bb0d8a"
+      "count-stale:AGENTS.md:3:16e018ec": "1f4829fb0a44f2c68cb47997cd783d0a668db05f",
+      "version-claim:docs/notes.md:7:c07b8ffc": "1f4829fb0a44f2c68cb47997cd783d0a668db05f",
+      "path-missing:README.md:3:3b2226b2": "77b277bfbac405e8325c74014d907070dea98855",
+      "name-missing:README.md:5:ebd1200f": "77b277bfbac405e8325c74014d907070dea98855"
     },
     "held": {
       "judged-self-promise:docs/log.md:3:bd06475a": "the line has changed since the report"
