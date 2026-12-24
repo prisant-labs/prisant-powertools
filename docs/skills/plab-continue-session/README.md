@@ -46,7 +46,7 @@ To resume from a log you choose, and skip the search, give its path:
 
 - The reply opens with `Resuming from:` and the log's file name.
 - A "What changed since this log" section comes next, with one line for each of nine checks. [An example](examples.md#how-to-resume-from-the-last-session) shows it.
-- Nothing in your repository changed, apart from the remote-tracking branches that a fetch updates. The skill never pulls, merges, checks out, resets or pushes.
+- Nothing in your repository changed, apart from the remote-tracking branches and tags that a fetch updates. The skill never pulls, merges, checks out, resets or pushes.
 - The log is exactly as it was. The skill never edits the log it resumes from.
 - In the Claude desktop app, the session has a short title that names the work, which the skill chose. Elsewhere there is no title step, and nothing is said about it.
 

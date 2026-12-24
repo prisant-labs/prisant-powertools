@@ -3,11 +3,13 @@
 **Version:** 1.1.1
 **Source:** [`skills/plab-usage-audit/`](../../../skills/plab-usage-audit/)
 
-Audit one week of your own Claude Code usage against the week before. It shows what the week cost by lane and by the model that actually ran, whether your routing rules held, whether last week's recommendations happened, what changed in your configuration, and the few changes worth making next. Every number comes from a script, and a verifier checks the bundle before you read it. Every flag, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).
+Audit one week of your own Claude Code usage against the week before. It shows what the week cost by lane, meaning your main session, its subagents, workflows and the advisor, and by the model that actually ran, whether your routing rules held, whether last week's recommendations happened, what changed in your configuration, and the few changes worth making next. Every number comes from a script, and a verifier checks the bundle before you read it. Every flag, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
 The skill runs only when you type its name. It never commits, pushes or publishes. It keeps a ledger of every week it measures, which is what lets the next audit check whether your changes worked.
 
 ## Quick start
+
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
 
 1. Check what you need. You need Python 3.11 or later and no other dependency. You also need your Claude Code transcripts, which live under `~/.claude/projects` by default.
 2. Create the settings file. Copy the example in [`references/settings-example.md`](../../../skills/plab-usage-audit/references/settings-example.md) to `.claude/plab-usage-audit.local.md` in the repository you run the audit from, and keep it out of git. Edit every value. It names your transcript folder, time zone, ledger, decision sources, change register, credential files and private patterns. The [reference](reference.md#the-settings-file) describes each key.
@@ -56,7 +58,7 @@ The three native tools each answer one question about the present, and none keep
 - `data/README.md` ends with a `## Verification` section, and a `## Not measured` section that names every source the run could not read. A gap is written down and never left silent.
 - The ledger has one new `audit_run` row for the week.
 
-To check a bundle yourself, from the plugin's `skills/plab-usage-audit/scripts/` folder:
+To check a bundle yourself, from the plugin's `skills/plab-usage-audit/scripts/` folder. The [README](../../../README.md#-quick-start) says where the plugin's folder is.
 
 ```bash
 python bundle-check.py <bundle folder>
@@ -70,7 +72,7 @@ python bundle-check.py <bundle folder>
 | The skill stops and shows the example settings | The settings file is missing | Create `.claude/plab-usage-audit.local.md` from the example, then run again |
 | The skill asks you for `--out` | The output folder is inside a git repository that does not ignore it, and a bundle holds private data | Pass `--out` with a folder outside every repository, or one that the repository ignores. Set `allow_tracked_output: true` only for a private repository |
 | `broken: the transcript root is not a folder` | `transcript_root` in your settings is wrong | Fix it, using a full path, and run again |
-| The collector exits 1 and names `unpriced_models` | A model that ran is not in the price file, so it adds $0 to every dollar figure | Add its price to the price file. The bundle reports it until then |
+| The collector exits 1 and names `unpriced_models` | A model that ran is not in the price file, so it adds $0 to every dollar figure | Add its price to `references/pricing.json` in the skill's folder. The bundle reports it until then |
 | The collector exits 1 and names `model_drift` | A model family's newest model never ran, while an older one did | Look for a setting that pins an old model. The bundle's usage file explains the effect |
 | The checker prints a rule such as `R8` and exit 1 | The bundle holds a private pattern, the home path or a drive-letter path | Run `scrub.py` on the bundle with your private patterns, then run the checker again |
 | The checker exits 2 | It could not prove its rules, or the folder is missing or has no `data/` | Treat the bundle as unverified, never as clean |

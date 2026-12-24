@@ -156,14 +156,6 @@ Every project is built for daily use. Version badges update themselves, and ever
 ```
 <!-- ran: exit 0, matched -->
 
-```text
-wrote scaffold.md with 17 prose markers to replace
-# Example Org
-
-<!-- describe: what Example Org makes, in one sentence -->
-
-Every project is built for daily use. Version badges update themselves, and everything else is written by hand.
-
 ## How to read a refusal for a user account
 
 <!-- outcome: refused -->

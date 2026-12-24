@@ -106,7 +106,7 @@ grep -n "^| [0-9] | " skills/plab-ai-review/examples/v1.1.0-sample_reviewed-by-c
 ```
 <!-- ran: exit 0, matched -->
 
-Rows 1, 4, 5, 6 and 7 say `Update`, so `--close` would apply those five changes to the source document. Only D3 has the status Deferred, so it is the one decision that `--close` would append to the backlog file. D1 and D4 are Accepted and D2 is Rejected, so they are closed and stay in the archive. No decision is Rejected or Deferred while its row still says `Update`, so the confirmation prompt would list no divergence.
+Rows 1, 4, 5, 6 and 7 say `Update`, so `--close` would apply those five changes to the source document. Only D3 has the status Deferred, so it is the one decision that `--close` would append to the backlog file. D1 and D4 are Accepted and D2 is Rejected, so they are closed and stay in the archive. Row 2 says `Defer`, but its decision is Rejected, and only the decision's status sends it to the backlog. No decision is Rejected or Deferred while its row still says `Update`, so the confirmation prompt would list no divergence.
 
 ## How to read a dispatch that cannot reach Codex
 
@@ -128,7 +128,7 @@ exit code: 1
 ```
 <!-- ran: exit 0, matched -->
 
-The `echo` after `||` prints the exit code of the script, because the page runner counts only an exit of 0 as a pass. The code is 1, which every state that is a report and not a success uses. The review file is unchanged, and no job exists. The reply from the skill in this case is to say so, and to tell you that you can paste the file into the reviewer by hand.
+The `echo` after `||` prints the exit code of the script, because the script that runs the commands on this page counts only an exit of 0 as a pass. The code is 1, which every state that is a report and not a success uses. The review file is unchanged, and no job exists. The reply from the skill in this case is to say so, and to tell you that you can paste the file into the reviewer by hand.
 
 ## How to read a collect with nothing to collect
 

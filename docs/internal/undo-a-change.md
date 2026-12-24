@@ -6,7 +6,7 @@ If the change has not merged yet, there is nothing to undo on `main`. Close its 
 
 ## Before you start
 
-1. Find the commit that brought the change in. This lists the latest merges, each with its pull request number:
+1. On an up to date `main`, find the commit that brought the change in. This lists the latest merges, each with its pull request number:
 
    <!-- expect: Merge pull request -->
    ```bash
@@ -109,7 +109,7 @@ If many files conflict, later work was built on the bad change. Stop the revert,
 ## How to tell it worked
 
 - The checks on the revert's pull request pass.
-- After it merges, the first command on this page shows the merge of your `revert/` branch at the top.
+- After it merges and you pull `main`, the first command on this page shows the merge of your `revert/` branch at the top.
 - The thing that was wrong no longer happens when you try it.
 - For a released change, the new version is on the [releases page](https://github.com/prisant-labs/prisant-powertools/releases), and `claude plugin list` shows it after an update.
 

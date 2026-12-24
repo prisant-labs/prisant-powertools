@@ -115,7 +115,7 @@ Notice that a decision comes with its options, a recommendation and an honest co
 
 <!-- outcome: failed -->
 
-This run finished, and it did not end as the skill's own reference says it should. The reference names a question such as "Should I use tabs or spaces?" as a wrong input, and says what to do with it. Its text is below:
+This run finished, and it did not end as the skill's own instructions say it should. The file `references/examples.md`, in the skill's folder, names a question such as "Should I use tabs or spaces?" as a wrong input, and says what to do with it. Its text is below:
 
 <!-- expect: Right: -->
 ```bash
@@ -147,4 +147,4 @@ The brief format is more structure than this question needs, but I kept all seve
 you asked for a brief. The full brief is at `<folder>/_output/plab-strategy-brief/tally-string-quote-style-2026-12-16.md`.
 ```
 
-Notice that the answer was right and short, and that the skill did not decline. The outcome is tagged `failed` for that reason alone: the skill did what its reference calls wrong, and nothing was declined. Typing the name overrides the skill's list of inputs it is not for. If you want only the answer, ask in chat without the name.
+Notice that the answer was right and short, and that the skill did not decline. This counts as a failed run for that reason alone. Typing the name overrides the skill's list of inputs it is not for. If you want only the answer, ask in chat without the name.

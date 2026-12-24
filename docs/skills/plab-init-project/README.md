@@ -39,7 +39,7 @@ To see what would happen first, add `--dry-run`. The skill then creates nothing 
 | `standard` | Real work in a private repository. This is the default | Everything in `minimal`, plus `AGENTS.md`, `DESIGN.md`, decision records, a backlog, a place for release plans and a folder for release notes |
 | `public` | A project that other people will read and contribute to | Everything in `standard`, plus `CONTRIBUTING.md`, a code of conduct, a security policy, and templates for GitHub issues and pull requests |
 
-You can raise the profile later. Run the skill again with `--profile public`, and it adds the new files and leaves the rest. The tree for each profile is in the [reference](reference.md#the-profiles).
+You can raise the profile later. Run the skill again with `--profile public`, and it adds the new files and leaves the rest. What each profile creates is in the [reference](reference.md#the-profiles).
 
 ## When to use it
 

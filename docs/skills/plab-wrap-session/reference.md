@@ -73,7 +73,7 @@ Logs are cited by file name only, never by a path, because filing a log into a m
 | Gitignored Outputs | final, deep | Work products in gitignored places, with a line each. Omitted when there are none |
 | Verification | final, deep | What was tested, assumed and skipped. "Completed" is never written as "verified" |
 | Outstanding Issues | final, deep | Blockers, risks and unfinished work |
-| Hygiene Sweep | final, deep | The state found, one `auto:` line for each auto action, and each numbered proposal with its status |
+| Hygiene Sweep | final, deep, and quick for its one check | The state found, one `auto:` line for each auto action, and each numbered proposal with its status |
 | Waiting on You | all | Only what is blocked on you, each with a `(blocked since YYYY-MM-DD)` marker and links. `Nothing pending.` when empty. Never omitted |
 | What's Next | final, deep | An ordered list, most important first. Names the one decision that unlocks the rest, when there is one |
 | Continuation Prompt | all | In a fenced block |
@@ -147,7 +147,7 @@ Four actions run without asking, in this order. Each changes only this checkout,
 | `worktree-prune` | `git worktree prune` | `git worktree list` marks an entry prunable |
 | `log-store` | `organize-logs.py <store> --apply` | Check 5 reports moves and no collisions |
 
-Everything else asks first: pushes, remote deletes, commits, tags, repins, `git branch -D`, stash drops, file deletions and content edits.
+Everything else asks first: pushes, remote deletes, commits, tags, pointing the plugin marketplace at a new version (a repin), `git branch -D`, stash drops, file deletions and content edits.
 
 ### Surrounding documents
 

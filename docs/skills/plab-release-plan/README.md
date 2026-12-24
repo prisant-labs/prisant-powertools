@@ -9,6 +9,8 @@ The skill runs only when you type its name, because it moves folders and a stray
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Write the specs first. Each spec lives in its own folder in `docs/internal/release-plans/_unassigned/`, which is where [`/plab-spec`](../plab-spec/README.md) writes it. Those folders are named like `S-07_retry-policy`, with an effort id and a short name.
 
 2. Create the release, with its version and a theme. The theme names the folder, and the version is only stored inside the plan:
@@ -63,8 +65,8 @@ Two more subcommands help along the way. `--update vX.Y.Z` refreshes the table o
 | What you see | Why | What to do |
 |---|---|---|
 | The gate says `INCONCLUSIVE` | The release holds no efforts, so gates (a) to (e) have nothing to check | Promote an effort in. [An example](examples.md#how-to-read-a-gate-on-an-empty-release) |
-| Gate (a) fails | An effort's spec is still a `draft` | Review the spec, and commit it so that its status is `committed` |
-| Gate (b) fails | An effort has no `implementation-plan.md` | Write the plan, or add a waiver with a reason to the plan's frontmatter |
+| Gate (a) fails | An effort's spec is still a `draft` | Review the spec, change its `status` field to `committed`, and commit the file |
+| Gate (b) fails | An effort has no `implementation-plan.md` | Write the plan, or add a waiver with a reason to the frontmatter of the release's `plan.md` |
 | Gates (c), (d) and (e) pass, but show "0 of 0 plans" | There are no plans, so they checked nothing | Clear gate (b). They then become real checks |
 | Gate (f) fails | The plugin manifests do not declare this version | Bump both `plugin.json` files and merge to main before tagging |
 | `--create` refuses, naming a plan | Another plan already carries that version | Change that plan's `target-version`, or pick a different version |
@@ -73,7 +75,7 @@ Two more subcommands help along the way. `--update vX.Y.Z` refreshes the table o
 | The checklist row does not fit your project | The eight built-in rows assume a plugin repository | Tick it as `[x] N/A - <reason>`. An N/A note counts as checked |
 | A request to add an acceptance criterion is refused | They belong in the spec | Edit the spec, or run `/plab-spec --revise` |
 
-A gate that fails is working as intended. To ship despite a gate, record a waiver with a reason, so that the decision stays visible.
+A gate that fails is working as intended. To ship despite one of gates (a) to (e), record a waiver with a reason, so that the decision stays visible. Gate (f) cannot be waived.
 
 ## Tips
 

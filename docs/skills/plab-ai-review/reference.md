@@ -12,7 +12,7 @@ Arguments, output, rules, scripts and limits of the skill. To use it, see [the g
 /plab-ai-review <doc>_reviewed-by-<name>.md
 ```
 
-The first form is `--review`, the default for a document that is not a review file. The last form has no flag. It looks at the file you name. If the file holds reviewer findings, the skill asks "This review has findings. Want me to add my response?" and then runs `--respond`. If the file was dispatched and its placeholders are empty, it asks "This review was dispatched to Codex as `<job>`. Want me to check on it?" and then runs `--collect`.
+The first form is called `--review` on this page. You do not type that name, because it is what happens to a document that is not a review file. The last form has no flag. It looks at the file you name. If the file holds reviewer findings, the skill asks "This review has findings. Want me to add my response?" and then runs `--respond`. If the file was dispatched and its placeholders are empty, it asks "This review was dispatched to Codex as `<job>`. Want me to check on it?" and then runs `--collect`.
 
 The skill runs when you type its name, and Claude Code can also choose it when you ask for a second opinion or a peer review.
 
@@ -21,7 +21,7 @@ The skill runs when you type its name, and Claude Code can also choose it when y
 | Argument | Values | Default | Effect |
 |---|---|---|---|
 | `<doc.md>` | A path | None | With `--review`, the document to review. With the other modes, the `_reviewed-by-` file that `--review` wrote |
-| `--reviewer` | `codex`, `gpt`, `gemini`, `claude`, `grok`, `mistral`, `local-<model>` | None | The model that will review. It goes into the file name and into every attribution line. The usage line of the skill gives it as required for `--review`, and its `argument-hint` shows it in brackets |
+| `--reviewer` | `codex`, `gpt`, `gemini`, `claude`, `grok`, `mistral`, `local-<model>` | None | The model that will review. It goes into the file name and into every attribution line. Give it whenever you ask for a new review |
 | `--type` | `plan`, `brief`, `spec` (also `prd`), `rfc`, `doc` | Detected from the document | Skips the proposal step and uses that type's review dimensions |
 | `--dispatch` | Flag | Off | After writing the file, send it to Codex as a background job and write the job number into the file. Only for `--review` |
 | `--collect` | Flag | Off | Fetch the findings of a dispatched job into the reviewer placeholders |
@@ -106,7 +106,7 @@ dispatch-job: <the job number>
 
 | Section | Holds |
 |---|---|
-| Header | The document path, its type, the date, and the requestor, the reviewer and the human |
+| Header | The document path, its type, the date, and three roles: the requestor, which is Claude in your session, the reviewer, and the human |
 | Reviewer Assessment | Two or three sentences from the reviewer, and a count of Blocker, Major, Minor and Note |
 | Requestor Analysis and Proposed Actions | The requestor's reply to the reviewer, three recommendations, and a table of decisions with an id, title, resolution, status and date |
 | One section for each decision | Context, options, the requestor's recommendation, your response with a status and a reason, and an optional clarification request |
@@ -140,7 +140,7 @@ Severity is Blocker (must be resolved before going on), Major (should be, at som
 ## Rules the skill follows
 
 - Three roles do three jobs. The reviewer finds problems, the requestor analyses them and proposes actions, and the human decides. No role does all three, which prevents both agreeing by habit and endless analysis.
-- The review file is self-contained. The reviewer needs nothing beyond it.
+- The review file is self-contained when the document has fewer than 200 lines. For a longer one, the reviewer also needs the document, because the file holds only a summary and the path.
 - Each review section asks a specific question, not "what do you think?"
 - Each finding cites evidence: a section, a quote or a file path.
 - The reviewer is told to find problems and not to validate, that finding nothing is suspicious, and that disagreement is worth more than agreement. These words are in every file, so that no other context is needed.
