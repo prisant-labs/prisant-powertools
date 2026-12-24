@@ -9,6 +9,8 @@ The skill runs only when you type its name. It writes a plan and no documentatio
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. In Claude Code, open the repository and type:
 
    ```text
@@ -37,7 +39,8 @@ To plan for a repository that you do not have open, give its folder: `/plab-docs
 |---|---|
 | To find statements that are no longer true | [`/plab-docs-refresh`](../plab-docs-refresh/README.md) |
 | To know what is wrong with a whole repository, and not only its documentation | [`/plab-audit`](../plab-audit/README.md) |
-| To learn what makes a good page of each type | The [documentation guide](../../../references/documentation-guide.md) |
+| To learn what makes a good page of each type | The [documentation guide](../../../references/documentation-guide.md), and the [examples page](../../documentation-examples.md), which shows one of each |
+| To know why the docs skills work the way they do | [How the docs skills work](../../how-the-docs-skills-work.md) |
 
 ## How to use the three docs skills together
 
@@ -95,8 +98,8 @@ Each question that is answered wrongly becomes part of a gap for `AGENTS.md`.
 ## How to tell it worked
 
 - The reply names a plan file, and the plan begins with an answer of one or two sentences.
-- The skill runs its own checker, which ends with `CLEAN: canary proved, <plan> satisfies every rule`.
-- `git status` shows no change, because git ignores `_output/`.
+- The skill runs its own checker, which ends with `CLEAN: canary proved, <plan> satisfies every rule`. "Canary proved" means that the checker first caught a planted mistake, so its answer can be trusted.
+- `git status` shows no change, unless you let the skill save a documentation map. The skill asks before it writes to an `_output/` folder that git does not ignore.
 
 ## Troubleshooting
 
@@ -107,4 +110,4 @@ Each question that is answered wrongly becomes part of a gap for `AGENTS.md`.
 | A gap for something you have | A script matches headings and file names, so it can miss a page with an unusual heading. It also reads only files that git tracks | Commit the file, or use a common heading such as "Quick start" or "Troubleshooting". If the page is fine as it is, ignore the gap |
 | A cell marked present by a page that does not help | The script checks that a page exists and says something, and not that it is good | Read the files the cell names. The plan lists them for this reason |
 | `The kind of N pages, marked uncertain in the inventory` | The helper that settles page kinds did not run, or there were more than 40 such pages | The gaps are still right. Run again if you need the kinds |
-| The plan lists files that are not documentation, or misses some | The repository has no documentation map, so the layers were detected | Let the skill save the map it proposes, then edit that file |
+| The plan lists files that are not documentation, or misses some | The repository has no [documentation map](../plab-docs-refresh/reference.md#the-documentation-map), the file that says which pages are documentation and for whom, so the skill guessed | Let the skill save the map it proposes, then edit that file |
