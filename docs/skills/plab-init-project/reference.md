@@ -164,6 +164,7 @@ With `--dry-run` the skill reads the repository and prints the report. It asks n
 | **What** | Who holds the copyright, one line for each GitHub owner, such as `example-owner: Example Holder` |
 | **Where** | `~/.claude/plab-init-project.local.md`, for Claude Code and Codex alike |
 | **When it is used** | When `LICENSE` is missing. The skill shows the stored name and asks whether it is still right |
+| **When you are asked to approve it** | Claude Code protects this folder, so it may ask before the skill writes the file. If you refuse, the skill prints the line and goes on |
 | **When nothing is stored** | When the repository has no GitHub owner. The skill then asks each time |
 
 Edit or delete the file whenever you like.
@@ -200,7 +201,8 @@ Edit or delete the file whenever you like.
 ## Limits
 
 - The skill is instructions that an agent follows, not a program. Read the report and the new files before you commit.
-- Tests run against this version used throwaway repositories, so an unusual layout can still surprise it. Start with `--dry-run`.
+- This version was tried in throwaway repositories, so an unusual layout can still surprise it. Start with `--dry-run`.
+- The number of lines it reports for `.gitignore` is the agent's own count, and it can be off.
 - It does not tidy a `_local/` folder that already has files in it.
 - `--license apache` downloads the license text from apache.org. Without a connection, no `LICENSE` is created.
 - The warnings for `cad`, `writing` and `website` come from one or two real projects each.

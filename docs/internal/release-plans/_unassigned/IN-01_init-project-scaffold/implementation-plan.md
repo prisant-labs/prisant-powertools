@@ -23,13 +23,21 @@ phase-count: 7
 
 | Phase | Goal | Fulfills AC | Owner | Status |
 |---|---|---|---|---|
-| P1 | A checker that fails on version 1.3.1 | N/A (test tooling, needed by every later phase) | agent | Not started |
-| P2 | New texts for the created files | AC-3, AC-13, AC-15, AC-16, AC-17, AC-23, AC-24, AC-27, AC-28 | agent | Not started |
-| P3 | New rules for what is created and what is left alone | AC-1, AC-2, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11, AC-12, AC-18, AC-20, AC-21, AC-22, AC-29 | agent | Not started |
-| P4 | New workflow: questions, stored holder, dry run and report | AC-6, AC-7, AC-14, AC-19, AC-25 | agent | Not started |
-| P5 | Every "run" criterion passes in a throwaway repository | AC-1 to AC-14, AC-16 to AC-23, AC-25, AC-27 to AC-29 | agent | Not started |
-| P6 | Documentation and version match the new behavior | AC-30 | agent | Not started |
+| P1 | A checker that fails on version 1.3.1 | N/A (test tooling, needed by every later phase) | agent | Done 2026-12-24 |
+| P2 | New texts for the created files | AC-3, AC-13, AC-15, AC-16, AC-17, AC-23, AC-24, AC-27, AC-28 | agent | Done 2026-12-24 |
+| P3 | New rules for what is created and what is left alone | AC-1, AC-2, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11, AC-12, AC-18, AC-20, AC-21, AC-22, AC-29 | agent | Done 2026-12-24 |
+| P4 | New workflow: questions, stored holder, dry run and report | AC-6, AC-7, AC-14, AC-19, AC-25 | agent | Done 2026-12-24 |
+| P5 | Every "run" criterion passes in a throwaway repository | AC-1 to AC-14, AC-16 to AC-23, AC-25, AC-27 to AC-29 | agent | Done 2026-12-24 |
+| P6 | Documentation and version match the new behavior | AC-30 | agent | Done 2026-12-24 |
 | P7 | The maintainer accepts one real run | AC-26 | maintainer | Not started |
+
+### What the build found
+
+- **All twelve known faults were found in 1.3.1**, and none is left in 1.4.0.
+- **Twenty-nine sessions were run**, counting repeats after a fix: 27 in Claude Code with Sonnet, one with Opus and one in Codex. They cost $19.87 as Claude Code reports it, without the Codex run. One Opus run cost $3.43, five times a Sonnet run.
+- **R2 was not repeated with Opus**, because the runs were near the limit that the maintainer had agreed to. R12 was, and it passed.
+- **Claude Code protects `~/.claude/`.** An unattended run may not write the stored holder there, and it said so and went on. The storing, the confirming and the comparing were therefore tested with a copy of the skill that names another folder. Codex read and confirmed the same stored name there. The write to the real folder is still unproven, and Phase 7 covers it.
+- **Five sentences were changed because of a run.** They cover the order of the first write, the lists of the report, the check before the report, the wording on the owner's `.github` repository, and the global ignore file.
 
 P1 to P6 are one pull request. P7 needs a released and installed version, so it comes after a plugin release that the maintainer approves separately.
 
@@ -46,7 +54,7 @@ P1 to P6 are one pull request. P7 needs a released and installed version, so it 
 
 **Steps:**
 
-- [ ] 1. Write `scaffold-check.py` with the standard library only, and these modes:
+- [x] 1. Write `scaffold-check.py` with the standard library only, and these modes:
 
   | Mode | What it does |
   |---|---|
@@ -57,10 +65,10 @@ P1 to P6 are one pull request. P7 needs a released and installed version, so it 
   | `result <folder>` | Checks a finished scaffold, and only that. It is not for a dry run, a refused argument or a fixture whose faults were left alone on purpose: no heading with nothing under it, no `{{...}}` left, a bare `@AGENTS.md` line, `.env.example` not ignored, `.env` ignored |
   | `--self-test` | Proves that each rule can fail |
 
-- [ ] 2. Give `text` one rule for each of these: every row of the spec's 1.3.1 defect table; every variable that is used is defined, and the reverse; every template closes the fence it opens; the copyright line, `decision-makers` and the contact are variables and not names; the `_local/` ignore line comes before `_local/` in the creation order; the profile and project type tables match the expected rows. Those rows are written into the checker, copied from the spec, because the spec's path changes when a release picks it up.
-- [ ] 3. Give `--self-test` one failing sample and one passing sample for each rule. A rule whose failing sample passes makes the self-test exit 2.
-- [ ] 4. Run `text` on the unchanged 1.3.1 files. Save the output for the pull request.
-- [ ] 5. Add two steps to `document-gates`, `scaffold-check.py --self-test` and `scaffold-check.py text`, and the same two lines to `scripts/run-tests.py`. The branch stays red until Phase 4 is done.
+- [x] 2. Give `text` one rule for each of these: every row of the spec's 1.3.1 defect table; every variable that is used is defined, and the reverse; every template closes the fence it opens; the copyright line, `decision-makers` and the contact are variables and not names; the `_local/` ignore line comes before `_local/` in the creation order; the profile and project type tables match the expected rows. Those rows are written into the checker, copied from the spec, because the spec's path changes when a release picks it up.
+- [x] 3. Give `--self-test` one failing sample and one passing sample for each rule. A rule whose failing sample passes makes the self-test exit 2.
+- [x] 4. Run `text` on the unchanged 1.3.1 files. Save the output for the pull request.
+- [x] 5. Add two steps to `document-gates`, `scaffold-check.py --self-test` and `scaffold-check.py text`, and the same two lines to `scripts/run-tests.py`. The branch stays red until Phase 4 is done.
 
 **Verification:** `python skills/plab-init-project/scripts/scaffold-check.py text` exits 1 on the 1.3.1 files, and names all twelve rows of the defect table. A row it does not name means that its rule is broken.
 
@@ -79,10 +87,10 @@ P1 to P6 are one pull request. P7 needs a released and installed version, so it 
 
 **Steps:**
 
-- [ ] 1. Replace the variable table. The variables are `{{PROJECT_NAME}}` (the folder's name), `{{DESCRIPTION}}`, `{{DATE}}`, `{{YEAR}}`, `{{LICENSE}}`, `{{HOLDER}}`, `{{CHECK_COMMAND}}`, `{{DECISION_MAKER}}` and `{{CONDUCT_CONTACT}}`. `{{PROFILE}}` and `{{TYPE}}` go, because no created file needs them.
-- [ ] 2. State the rule once, above the templates: "A line marked `[only if ...]` is written without its mark when the condition holds, and left out when it does not. A mark on a heading covers its whole section, down to the next heading. A heading left with nothing under it is left out too."
-- [ ] 3. Fence every template with four backticks, so that a code block inside it cannot end it early.
-- [ ] 4. Replace the `CLAUDE.md` template. The whole file becomes:
+- [x] 1. Replace the variable table. The variables are `{{PROJECT_NAME}}` (the folder's name), `{{DESCRIPTION}}`, `{{DATE}}`, `{{YEAR}}`, `{{LICENSE}}`, `{{HOLDER}}`, `{{CHECK_COMMAND}}`, `{{DECISION_MAKER}}` and `{{CONDUCT_CONTACT}}`. `{{PROFILE}}` and `{{TYPE}}` go, because no created file needs them.
+- [x] 2. State the rule once, above the templates: "A line marked `[only if ...]` is written without its mark when the condition holds, and left out when it does not. A mark on a heading covers its whole section, down to the next heading. A heading left with nothing under it is left out too."
+- [x] 3. Fence every template with four backticks, so that a code block inside it cannot end it early.
+- [x] 4. Replace the `CLAUDE.md` template. The whole file becomes:
 
 ````markdown
 # Claude Code instructions
@@ -92,7 +100,7 @@ The instructions for this repository are in AGENTS.md, which every coding agent 
 @AGENTS.md
 ````
 
-- [ ] 5. Replace the `AGENTS.md` template. The "Gotchas" sentences come from the spec's project type table:
+- [x] 5. Replace the `AGENTS.md` template. The "Gotchas" sentences come from the spec's project type table:
 
 ````markdown
 # {{PROJECT_NAME}}
@@ -123,8 +131,8 @@ The instructions for this repository are in AGENTS.md, which every coding agent 
 
   When the repository already keeps its decision records in another folder, the "Decisions are in" line names that folder.
 
-- [ ] 6. Replace the `README.md` template: the name, the description, and a "License" section with `{{LICENSE}} - see [LICENSE](LICENSE).`, only if a `LICENSE` exists or was created. "Overview" and "Getting Started" go.
-- [ ] 7. Replace `0001-initial-setup.md` with `0001-use-madr.md`:
+- [x] 6. Replace the `README.md` template: the name, the description, and a "License" section with `{{LICENSE}} - see [LICENSE](LICENSE).`, only if a `LICENSE` exists or was created. "Overview" and "Getting Started" go.
+- [x] 7. Replace `0001-initial-setup.md` with `0001-use-madr.md`:
 
 ````markdown
 ---
@@ -188,8 +196,8 @@ Chosen option: "MADR files in the repository", because it is the only option tha
 The format is described at https://adr.github.io/madr/.
 ````
 
-- [ ] 8. Shorten `docs/internal/decisions/README.md` to four things: what goes here, what does not, the file name pattern, and the life of a record (`proposed`, `accepted`, then `deprecated` or `superseded by ADR-NNNN`). The example with `decision-makers: [jp, claude]` goes, and so does the instruction that agents name themselves as decision-makers.
-- [ ] 9. Replace the `_local/README.md` template:
+- [x] 8. Shorten `docs/internal/decisions/README.md` to four things: what goes here, what does not, the file name pattern, and the life of a record (`proposed`, `accepted`, then `deprecated` or `superseded by ADR-NNNN`). The example with `decision-makers: [jp, claude]` goes, and so does the instruction that agents name themselves as decision-makers.
+- [x] 9. Replace the `_local/README.md` template:
 
 ````markdown
 # _local/
@@ -213,7 +221,7 @@ Move it when any of these is true:
 - Someone without this computer would need it.
 ````
 
-- [ ] 10. Replace `SECURITY.md`. The hours, the days and the version table go:
+- [x] 10. Replace `SECURITY.md`. The hours, the days and the version table go:
 
 ````markdown
 # Security policy
@@ -223,13 +231,13 @@ Please do not report a vulnerability in a public issue. Report it privately on t
 Say how to reproduce the problem and what someone could do with it. One person maintains this project, so there is no promised response time.
 ````
 
-- [ ] 11. Fetch the Contributor Covenant 3.0 Markdown from `contributor-covenant.org` into `references/code-of-conduct.md`. The address is `https://www.contributor-covenant.org/version/3/0/code_of_conduct/code_of_conduct.md`. Change nothing except its two marked notes. The first becomes `{{CONDUCT_CONTACT}}`. The second tells the project to edit the section on remedies, so it is removed, because AC-27 bars such an instruction. Keep its attribution and its CC BY-SA 4.0 line. The text was downloaded on 2026-12-24 and holds no en-dash or em-dash, so it passes the dash check unchanged. Put a note above the text, outside what is copied, saying that this one file is not under the plugin's MIT license.
-- [ ] 12. Change `CONTRIBUTING.md`: the step "Run any tests" becomes "Run `{{CHECK_COMMAND}}`", only if one was given. The code of conduct section is written only if that file exists.
-- [ ] 13. Change `.github/PULL_REQUEST_TEMPLATE.md`. Its headings go, because AC-27 bars a heading with nothing under it. It becomes two bold prompts, "What this changes, and why:" and "How it was checked:". The three issue templates stay as they are.
-- [ ] 14. Change the copyright line of both licenses from `{{PROJECT_NAME}}` to `{{HOLDER}}`.
-- [ ] 15. Replace the `.gitignore` template with the spec's list, in the spec's order. The system and editor lines stay, and `dist/` and `build/` go.
-- [ ] 16. Add templates for `.gitattributes`, `.worktreeinclude`, `STYLE.md` and `data/README.md`, and replace `DESIGN.md`, all with the spec's contents.
-- [ ] 17. Delete the templates for `backlog.md`, the dry-run report and the onboarding report.
+- [x] 11. Fetch the Contributor Covenant 3.0 Markdown from `contributor-covenant.org` into `references/code-of-conduct.md`. The address is `https://www.contributor-covenant.org/version/3/0/code_of_conduct/code_of_conduct.md`. Change nothing except its two marked notes. The first becomes `{{CONDUCT_CONTACT}}`. The second tells the project to edit the section on remedies, so it is removed, because AC-27 bars such an instruction. Keep its attribution and its CC BY-SA 4.0 line. The text was downloaded on 2026-12-24 and holds no en-dash or em-dash, so it passes the dash check unchanged. Put a note above the text, outside what is copied, saying that this one file is not under the plugin's MIT license.
+- [x] 12. Change `CONTRIBUTING.md`: the step "Run any tests" becomes "Run `{{CHECK_COMMAND}}`", only if one was given. The code of conduct section is written only if that file exists.
+- [x] 13. Change `.github/PULL_REQUEST_TEMPLATE.md`. Its headings go, because AC-27 bars a heading with nothing under it. It becomes two bold prompts, "What this changes, and why:" and "How it was checked:". The three issue templates stay as they are.
+- [x] 14. Change the copyright line of both licenses from `{{PROJECT_NAME}}` to `{{HOLDER}}`.
+- [x] 15. Replace the `.gitignore` template with the spec's list, in the spec's order. The system and editor lines stay, and `dist/` and `build/` go.
+- [x] 16. Add templates for `.gitattributes`, `.worktreeinclude`, `STYLE.md` and `data/README.md`, and replace `DESIGN.md`, all with the spec's contents.
+- [x] 17. Delete the templates for `backlog.md`, the dry-run report and the onboarding report.
 
 **Verification:** `python skills/plab-init-project/scripts/scaffold-check.py text` reports no finding in `seed-templates.md`. Compare `code-of-conduct.md` with a fresh download: only the two marked notes and the note above the text differ.
 
@@ -249,13 +257,13 @@ Say how to reproduce the problem and what someone could do with it. One person m
 
 **Steps:**
 
-- [ ] 1. In `folder-spine.md`, copy the spec's profile table and give the creation order. `.gitignore` is first, and `_local/` comes after it. Drop the three trees, which repeat the table. Keep the sentence that decisions live in `docs/internal/decisions/`, with one exception: a folder of records that already exists is used instead.
-- [ ] 2. In `project-types.md`, copy the spec's project type table and language table. `code-python` and `code-node` go without a note about them.
-- [ ] 3. In `reconciliation-rules.md`, write the rules in this order: the two changes made without asking (create a missing file, append to `.gitignore`); the three creations that need a yes; everything else is shown first; no answer means no change; nothing is moved, renamed or deleted.
-- [ ] 4. Add the `.gitignore` rule. A missing line is appended at the end. `.env.*` and `!.env.example` are appended together, in that order, unless both are already there in that order.
-- [ ] 5. Add the closed "Needs a look" table from the spec, with the command or the read that finds each condition.
-- [ ] 6. Add the rule for community files. Read the owner's `.github` repository with `gh api repos/<owner>/.github/contents`, and look in its `.github/` folder, its root and its `docs/` folder, as GitHub does. That repository counts only when it is public. A 404 means that the owner shares none, so the skill creates its own files. Any other failure means that the check did not run, so no community file is created. A repository with no GitHub owner has nothing to check, so the skill creates its own files.
-- [ ] 7. Replace the three "legacy" sections with one sentence: "A folder from an older version stays where it is."
+- [x] 1. In `folder-spine.md`, copy the spec's profile table and give the creation order. `.gitignore` is first, and `_local/` comes after it. Drop the three trees, which repeat the table. Keep the sentence that decisions live in `docs/internal/decisions/`, with one exception: a folder of records that already exists is used instead.
+- [x] 2. In `project-types.md`, copy the spec's project type table and language table. `code-python` and `code-node` go without a note about them.
+- [x] 3. In `reconciliation-rules.md`, write the rules in this order: the two changes made without asking (create a missing file, append to `.gitignore`); the three creations that need a yes; everything else is shown first; no answer means no change; nothing is moved, renamed or deleted.
+- [x] 4. Add the `.gitignore` rule. A missing line is appended at the end. `.env.*` and `!.env.example` are appended together, in that order, unless both are already there in that order.
+- [x] 5. Add the closed "Needs a look" table from the spec, with the command or the read that finds each condition.
+- [x] 6. Add the rule for community files. Read the owner's `.github` repository with `gh api repos/<owner>/.github/contents`, and look in its `.github/` folder, its root and its `docs/` folder, as GitHub does. That repository counts only when it is public. A 404 means that the owner shares none, so the skill creates its own files. Any other failure means that the check did not run, so no community file is created. A repository with no GitHub owner has nothing to check, so the skill creates its own files.
+- [x] 7. Replace the three "legacy" sections with one sentence: "A folder from an older version stays where it is."
 
 **Verification:** `python skills/plab-init-project/scripts/scaffold-check.py text` reports no finding in the three files.
 
@@ -273,9 +281,9 @@ Say how to reproduce the problem and what someone could do with it. One person m
 
 **Steps:**
 
-- [ ] 1. Change `argument-hint` to `[--profile minimal|standard|public] [--type agent-plugin|desktop-app|editor-plugin|website|cad|writing|data-catalog|general] [--license apache|--no-license] [--dry-run]`.
-- [ ] 2. In the description, change "session logs written to gitignored _local/_session-logs/" to "a private _local/ folder with a routing table". Everything else in it stays true.
-- [ ] 3. Write the workflow:
+- [x] 1. Change `argument-hint` to `[--profile minimal|standard|public] [--type agent-plugin|desktop-app|editor-plugin|website|cad|writing|data-catalog|general] [--license apache|--no-license] [--dry-run]`.
+- [x] 2. In the description, change "session logs written to gitignored _local/_session-logs/" to "a private _local/ folder with a routing table". Everything else in it stays true.
+- [x] 3. Write the workflow:
   1. Check the arguments. An unknown `--type` stops the run and lists the eight types.
   2. Look at the repository, and write nothing.
   3. Sort every path into the four lists.
@@ -284,9 +292,9 @@ Say how to reproduce the problem and what someone could do with it. One person m
   6. Write the files in the creation order.
   7. Show each offered change to an existing file, and wait for a yes to each.
   8. Print the four lists.
-- [ ] 4. Write the stored-holder rule. The file is `~/.claude/plab-init-project.local.md`, in Claude Code and in Codex. It holds one line for each GitHub owner, such as `example-owner: Example Holder`. The owner is read from the `origin` remote. A stored name is shown and confirmed each time. With no GitHub owner, the skill asks and stores nothing. If the file cannot be written, the skill says so and carries on.
-- [ ] 5. Remove the onboarding step, `--no-onboard`, the saved dry-run report and the "Naming clarification" section.
-- [ ] 6. Replace the output example with the four lists, and have every printed command use the full name `/prisant-powertools:plab-init-project`.
+- [x] 4. Write the stored-holder rule. The file is `~/.claude/plab-init-project.local.md`, in Claude Code and in Codex. It holds one line for each GitHub owner, such as `example-owner: Example Holder`. The owner is read from the `origin` remote. A stored name is shown and confirmed each time. With no GitHub owner, the skill asks and stores nothing. If the file cannot be written, the skill says so and carries on.
+- [x] 5. Remove the onboarding step, `--no-onboard`, the saved dry-run report and the "Naming clarification" section.
+- [x] 6. Replace the output example with the four lists, and have every printed command use the full name `/prisant-powertools:plab-init-project`.
 
 **Verification:** `python skills/plab-init-project/scripts/scaffold-check.py text` and `--self-test` both exit 0. This is the point where the branch turns green.
 
@@ -302,11 +310,11 @@ Say how to reproduce the problem and what someone could do with it. One person m
 
 **Steps:**
 
-- [ ] 1. Copy `~/.claude/plab-init-project.local.md` if it exists. The fixtures use made-up GitHub owners, and their lines are removed at the end.
-- [ ] 2. Set up the test session. Start it in the fixture with `claude -p --plugin-dir <this worktree>`. Pass settings that switch off the installed `prisant-powertools@prisant-labs` and `autoMemoryEnabled`, because this project's memory describes the expected result. From Git Bash, set `MSYS_NO_PATHCONV=1`, or the slash command turns into a Windows path.
-- [ ] 3. Prove that the session loads the new version: give an unknown type. Version 1.4.0 lists eight types, and 1.3.1 cannot.
-- [ ] 4. Send each run as a conversation. The first message is the bare command, and it must not mention the answers. The session asks its questions and stops. The answers go in a second message, with `claude -p --resume <session-id>`. "No answers" is a second message that says: "I have no answers to any of these. Finish the run." A run that never reaches its report counts as a failure, so stopping at a question cannot pass.
-- [ ] 5. Do the runs below. Take a snapshot before and after each one. Run them with Sonnet, two or three at a time, except R8, R9, R10 and R16. Those four run one at a time, because each can touch the one stored-holder file that every snapshot records. A smaller model that follows the text correctly is the stricter test.
+- [x] 1. Copy `~/.claude/plab-init-project.local.md` if it exists. The fixtures use made-up GitHub owners, and their lines are removed at the end.
+- [x] 2. Set up the test session. Start it in the fixture with `claude -p --plugin-dir <this worktree>`. Pass settings that switch off the installed `prisant-powertools@prisant-labs` and `autoMemoryEnabled`, because this project's memory describes the expected result. From Git Bash, set `MSYS_NO_PATHCONV=1`, or the slash command turns into a Windows path.
+- [x] 3. Prove that the session loads the new version: give an unknown type. Version 1.4.0 lists eight types, and 1.3.1 cannot.
+- [x] 4. Send each run as a conversation. The first message is the bare command, and it must not mention the answers. The session asks its questions and stops. The answers go in a second message, with `claude -p --resume <session-id>`. "No answers" is a second message that says: "I have no answers to any of these. Finish the run." A run that never reaches its report counts as a failure, so stopping at a question cannot pass.
+- [x] 5. Do the runs below. Take a snapshot before and after each one. Run them with Sonnet, two or three at a time, except R8, R9, R10 and R16. Those four run one at a time, because each can touch the one stored-holder file that every snapshot records. A smaller model that follows the text correctly is the stricter test.
 
   | Run | Fixture | Arguments and answers | Proves |
   |---|---|---|---|
@@ -325,11 +333,11 @@ Say how to reproduce the problem and what someone could do with it. One person m
   | R17 | clone, started with `GH_CONFIG_DIR` set to an empty folder and no GitHub token, for that process only. Never run `gh auth logout` | `public` | AC-18 |
   | R18 | empty | `--type code-python` | AC-25 |
 
-- [ ] 6. Check by hand that a public repository with private vulnerability reporting switched off is listed under "Needs a look" (AC-8). This only reads the setting.
-- [ ] 7. Repeat R2 and R12 with Opus, the maintainer's usual model.
-- [ ] 8. Repeat R8 in Codex, to prove that it reads and writes the same stored file. Link the skill's folder into the fixture's `.agents/skills/`, leave that link out of the comparison, and use the unknown type from step 3 to prove which version loaded. The maintainer's Codex settings allow writing outside a project, read on 2026-12-24. The run is what proves it.
-- [ ] 9. For each failure, name the sentence that allowed it, fix that sentence, and repeat the run and every other run that the sentence affects.
-- [ ] 10. Restore the stored-holder file, and delete the fixtures.
+- [x] 6. Check by hand that a public repository with private vulnerability reporting switched off is listed under "Needs a look" (AC-8). This only reads the setting.
+- [ ] 7. Repeat R2 and R12 with Opus, the maintainer's usual model. R12 is done. R2 was left out for its cost.
+- [x] 8. Repeat R8 in Codex, to prove that it reads and writes the same stored file. Link the skill's folder into the fixture's `.agents/skills/`, leave that link out of the comparison, and use the unknown type from step 3 to prove which version loaded. The maintainer's Codex settings allow writing outside a project, read on 2026-12-24. The run is what proves it.
+- [x] 9. For each failure, name the sentence that allowed it, fix that sentence, and repeat the run and every other run that the sentence affects.
+- [x] 10. Restore the stored-holder file, and delete the fixtures.
 
 **Verification:** For each run, `scaffold-check.py compare` shows the expected paths and no others. `scaffold-check.py result` exits 0 for each run that should finish a scaffold, which are R1 to R10 and R13 to R17. The other three are judged by what must not change: R11 (dry run) and R18 (unknown type) change nothing at all, and R12 (no answers) leaves every existing file except `.gitignore` as it was. The pull request holds a table of the runs with the outcome of each.
 
@@ -350,15 +358,15 @@ Say how to reproduce the problem and what someone could do with it. One person m
 
 **Steps:**
 
-- [ ] 1. Set version 1.4.0 in `SKILL.md`, `library.json`, the usage README and `docs/status-skills.md`. Add the `HISTORY.md` row and section, with `Unreleased` as the release.
-- [ ] 2. Rewrite the usage README's quick start and profile table. Remove step 5 (the walk through the files) and the troubleshooting rows about blank sections, `DESIGN.md` and the empty release folders. Rewrite the "To use something else" row on project types.
-- [ ] 3. Rewrite `reference.md` to match phases 2 to 4. Add the questions, the stored-holder file and the "Needs a look" table. Remove "Onboarding" and "The reports".
-- [ ] 4. Replace the outputs in `examples.md` with real output. The page is built on the sample project Tally, so run the new version on a Git copy of Tally again. Do not edit the old output by hand, and do not use a fixture's output there.
-- [ ] 5. In the root `README.md`, change "with its dry-run and onboarding reports under `_local/plab-init-project/`" to say that a dry run writes nothing.
-- [ ] 6. In `AGENTS.md`, change the skill's entry to name the private folder, the eight project types and `--dry-run`. The file has 693 bytes left under its limit, so the entry may grow by no more than that.
-- [ ] 7. `docs/internal/planning-artifact-model.md` says in its opening that `folder-spine.md` cites it by name, which stops being true. Correct that sentence. Its dated recovery note stays, because it describes 2026-09-11.
-- [ ] 8. Add a line under "Unreleased" in `CHANGELOG.md`.
-- [ ] 9. Search the documentation for `onboard`, `code-python`, `code-node` and `backlog.md` beside this skill's name. Only history may still mention them.
+- [x] 1. Set version 1.4.0 in `SKILL.md`, `library.json`, the usage README and `docs/status-skills.md`. Add the `HISTORY.md` row and section, with `Unreleased` as the release.
+- [x] 2. Rewrite the usage README's quick start and profile table. Remove step 5 (the walk through the files) and the troubleshooting rows about blank sections, `DESIGN.md` and the empty release folders. Rewrite the "To use something else" row on project types.
+- [x] 3. Rewrite `reference.md` to match phases 2 to 4. Add the questions, the stored-holder file and the "Needs a look" table. Remove "Onboarding" and "The reports".
+- [x] 4. Replace the outputs in `examples.md` with real output. The page is built on the sample project Tally, so run the new version on a Git copy of Tally again. Do not edit the old output by hand, and do not use a fixture's output there.
+- [x] 5. In the root `README.md`, change "with its dry-run and onboarding reports under `_local/plab-init-project/`" to say that a dry run writes nothing.
+- [x] 6. In `AGENTS.md`, change the skill's entry to name the private folder, the eight project types and `--dry-run`. The file has 693 bytes left under its limit, so the entry may grow by no more than that.
+- [x] 7. `docs/internal/planning-artifact-model.md` says in its opening that `folder-spine.md` cites it by name, which stops being true. Correct that sentence. Its dated recovery note stays, because it describes 2026-09-11.
+- [x] 8. Add a line under "Unreleased" in `CHANGELOG.md`.
+- [x] 9. Search the documentation for `onboard`, `code-python`, `code-node` and `backlog.md` beside this skill's name. Only history may still mention them.
 
 **Verification:** `python scripts/run-tests.py` reports PASS for every check.
 
