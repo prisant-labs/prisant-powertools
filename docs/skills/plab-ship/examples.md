@@ -1,6 +1,6 @@
 # plab-ship examples
 
-Real output from the three scripts that `/plab-ship` runs, on 2026-12-16, after a look at the record they produce. The skill itself is not run here, because a run merges branches and can publish a version. Every command below runs on a copy of the small sample project [Tally](../../tutorials/examples/tally/README.md), which counts the words in a folder of text files, or on the sample record that ships with the skill. The output is real and is added by a script. The commands are in order, so each section builds on the one before it. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
+The first section shows the record that a finished run leaves. The rest is real output, from 2026-12-16, from the three scripts that `/plab-ship` runs. The skill itself is not run here, because a run merges branches and can publish a version. Every command below runs on a copy of the small sample project [Tally](../../tutorials/examples/tally/README.md), which counts the words in a folder of text files, or on the sample record that ships with the skill. The output is real and is added by a script. The commands are in order, so each section builds on the one before it. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
 
 ## What a finished run looks like
 

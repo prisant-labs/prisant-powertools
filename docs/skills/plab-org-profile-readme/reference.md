@@ -148,7 +148,7 @@ R1 to R7 need no standard. R8 to R13 run only with one, and the checker names th
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `<org>/.github`, `profile/README.md` | The current page | The facts report the page as `missing`, and a scaffold is written |
+| `<org>/.github`, `profile/README.md` | The current page | The facts report the page as `missing`. When there is a standard, a scaffold is written |
 | `<org>/.github`, `profile/standard.json` | The standard | The facts report it as `missing`, and the run checks the page against the seven fact rules only |
 | Every repository of the organization | Descriptions, topics, licenses, releases and tags. Each repository's own README and release notes are the source of the prose | A failed GitHub call, other than "not found", stops the run with exit 2 |
 | Open pull requests of `<org>/.github` | An earlier run's pull request, found by its branch prefix, and any other pull request that edits the page | None are reported |

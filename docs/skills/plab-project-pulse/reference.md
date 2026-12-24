@@ -31,7 +31,7 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 | 7 | `render.py` writes the dashboard, and `pulse-check.py` checks all of it. On exit 1, the skill fixes each named failure and runs the check again. Exit 2 means the output is unverified, and the skill says so |
 | 8 | The skill writes `readout.md`, and replies with the run folder, the three-sentence answer, the three oldest waiting items and the checker's result line. It offers `/plab-resolve-open-items` for the waiting decisions and does not start it |
 
-The meanings follow `plab-current-status`. Waiting on You is what only you can do. What's Next is work an agent can do once it is unblocked.
+The meanings follow `plab-current-status`. Waiting on You is what only you can do. What's Next is the work that comes next, and each item names who acts: you, an agent, or an agent after your yes.
 
 ## Output
 
@@ -102,7 +102,7 @@ A snapshot is fresh when its recorded commit equals the repository's head commit
 
 An alias is a link or Windows junction whose target is another discovered repository. It is reported once as that repository's alias, and its sweep is not counted separately.
 
-The state file is written only after `pulse.json` validates, so a failed run never replaces a good entry with a bad one. A carried entry may describe a state months old, and the dashboard shows its `carried_from` date on each carried card. A repository becomes fresh again the moment it is active.
+The state file is written only after `pulse.json` validates, so a failed run never replaces a good entry with a bad one. A carried entry may describe a state months old, and the dashboard shows its `carried_from` date on each carried card. The next run after a repository becomes active reads it again.
 
 ### Ages of waiting items
 

@@ -9,6 +9,8 @@ The page is `profile/README.md` in `<org>/.github`, which GitHub shows on the or
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Check what you need. You need Python 3, and the GitHub command line `gh`, signed in with an account that can write to the organization's `.github` repository. Run `gh auth status` to see whether you are signed in. The skill reads every repository in the organization, and it writes only to `.github`, on a branch.
 2. In Claude Code, type the command below, with your organization's name in place of `example-org`:
 
@@ -48,11 +50,11 @@ To carry out an instruction on the same run, quote it after the organization, su
 
 The run ends in one of two ways. It prints a pull request link, or it says the page is current and opens nothing. Both are normal.
 
-To check a page yourself, gather the facts and run the checker on the branch's page and standard. Run these from the plugin's `skills/plab-org-profile-readme/scripts/` folder:
+To check a page yourself, clone `<org>/.github` and switch to the branch. Then gather the facts and run the checker, from the plugin's `skills/plab-org-profile-readme/scripts/` folder. The [README](../../../README.md#-quick-start) says where the plugin's folder is.
 
 ```bash
 python derive-profile-facts.py <org> --out facts.json
-python profile-check.py --page README.md --facts facts.json --standard standard.json
+python profile-check.py --page <clone>/profile/README.md --facts facts.json --standard <clone>/profile/standard.json
 ```
 <!-- not run: it holds a placeholder that the reader replaces, and it reads GitHub -->
 

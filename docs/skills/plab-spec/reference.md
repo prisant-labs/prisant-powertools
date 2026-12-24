@@ -132,7 +132,7 @@ Every requirement and criterion either cites a source or carries `[model-inferen
 | `[S1]`, or `[S1, S3]` | The claim comes from those entries in Sources & Evidence. The marker goes at the end of the sentence, before the full stop |
 | `[model-inference]` | There is no source, and the claim is the skill's own judgment. The frontmatter gets `requires-human-review: true`, and the claim is copied word for word under `### Unverified Claims` |
 
-Where a source covers a whole paragraph, cite it once at the start, such as "Per [S1]:". Common knowledge needs no citation, such as the fact that Markdown has tables.
+Where a source covers a whole paragraph, cite it once at the start, such as "Per [S1]:". An acceptance criterion always carries its own marker. Common knowledge needs no citation, such as the fact that Markdown has tables.
 
 The skill looks for sources in this order, and the first four need no further explanation: the linked strategy brief, the effort itself, the linked GitHub issue (through `gh-issue:`), an ADR or decision record, a prior spec, and authoritative external documentation. After them come a named maintainer's or expert's writing, a community reference, and last the model's own knowledge, which is marked `[model-inference]`.
 

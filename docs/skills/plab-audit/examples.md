@@ -41,7 +41,7 @@ Nothing here traces to a finding. These are ideas, recorded so that the next aud
 rediscover them, and explicitly not recommendations.
 ````
 
-Read a finding by its path first, then its reconciliation line. A finding that survived a check against the repository's decisions is stronger than one that never faced it, and the line says which it was. A withdrawn candidate is a result and not waste. Above the break, every roadmap item cites a finding. Below it, nothing does.
+Read a finding by its path first, then its reconciliation line. A finding that survived a check against the repository's decisions is stronger than one that never faced it, and the line says which it was. A withdrawn candidate is a result and not waste. Above the break, every roadmap item cites a finding. Below it, nothing does. This sample names its rung "deterministic enforcement", which is a CI check in the [reference's list of rungs](reference.md).
 
 ## How to read the result of an audit
 

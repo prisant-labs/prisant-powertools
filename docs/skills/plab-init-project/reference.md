@@ -27,7 +27,7 @@ The skill also asks for two things that are not options:
 
 | Question | Used for |
 |---|---|
-| The project name | `{{PROJECT_NAME}}` in the seed files. The folder's name is the other source the skill's templates list for it |
+| The project name | `{{PROJECT_NAME}}` in the seed files. It is the name you give, or the folder's name when you give none |
 | A description | `{{DESCRIPTION}}` in the seed files |
 
 The skill fills each placeholder in a seed file when it creates it. The others are `{{DATE}}` and `{{YEAR}}`, which come from the clock, and `{{PROFILE}}` and `{{LICENSE}}`, which come from your choices.
@@ -119,7 +119,7 @@ Where an old layout exists, the line says so. A project with `docs/decisions/` g
 | The dry-run report | `_local/plab-init-project/plab-init-project_dry-run_YYYY-MM-DD.md` | With `--dry-run` |
 | The onboarding report | `_local/plab-init-project/plab-init-project_onboard_YYYY-MM-DD.md` | After a normal run, unless `--no-onboard` |
 
-`_local/` is ignored, so both reports stay on your computer.
+A real run adds `_local/` to `.gitignore`, so both reports stay on your computer. A dry run changes nothing else, so in a new project git does not ignore its report yet. Do not commit it.
 
 ## The dry run
 

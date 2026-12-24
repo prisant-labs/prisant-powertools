@@ -120,7 +120,7 @@ Part 3 must show any tool that could not run, any command the auditor ran wrongl
 - **The record is kept as the audit runs.** Exit codes are written down at the time, because they cannot be rebuilt afterwards.
 - **Search the ignored folders by name.** A search of the whole repository skips what git ignores, so the audit names such a folder as the search path.
 - **The audit's own mistakes are recorded.** A command run wrongly is kept, marked as the auditor's, with the corrected run beside it.
-- **`path-citation-check.py` is never run.** It reports false positives on every Markdown link.
+- **`path-citation-check.py` is never run.** It is the script with which `/plab-wrap-session` looks for paths that a clone does not hold, and it reports false positives on every Markdown link.
 
 ### Where the bundle may go
 

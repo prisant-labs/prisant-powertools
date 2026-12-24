@@ -26,7 +26,7 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 | `count-stale` | A stated number of skills that is wrong |
 | `ignored-cite` | A cited file that git ignores, so that nobody who clones the repository can open it |
 | `version-claim` | A skill version in prose that differs from the skill |
-| `dash-excluded` | A long dash in a file that the dash check skips by name |
+| `dash-excluded` | A long dash in a file that `scripts/check-dashes.py`, the repository's own check for long dashes, skips by name |
 | `budget-over` | An agent document over its size limit |
 
 Names, flags and paths are read only from code spans and links. Counts are read from prose, in fixed shapes such as "the sixteen skills". Fenced examples, sentences marked as examples, dated statements and released changelog sections are not reported.
@@ -67,7 +67,7 @@ Nothing is applied on the default branch or with no branch checked out.
 | `1 y` | Use the proposed line |
 | `1 n` | Leave the page as it is, and record the finding as declined |
 | `1 delete` | Delete the line |
-| `1 <what you want>` | Write the line your way. You see the new line before it is applied |
+| `1 <what you want>` | Write the line your way. You see the new line before it is applied, unless you say not to show it |
 | `ok` | Accept every finding that has a proposed line |
 | Nothing | The finding stays open |
 

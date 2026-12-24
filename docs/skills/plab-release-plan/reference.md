@@ -109,7 +109,7 @@ It leaves the theme, the context, the decisions, the notes, the text of the chec
 
 `--gate vX.Y.Z` is read-only. It walks these in order:
 
-1. **The emptiness check.** If no effort is in scope, the release is `INCONCLUSIVE`, and gates (a) to (e) are reported as unevaluated, not passing. Gate (f) and the checklist are still evaluated, because they do not depend on efforts. A release tracked on purpose outside the spec chain can gate on (f) and the checklist alone, if the plan's Decisions section records that choice.
+1. **The emptiness check.** If no effort is in scope, the release is `INCONCLUSIVE`, and gates (a) to (e) are reported as unevaluated, not passing. Gate (f) and the checklist are still evaluated, because they do not depend on efforts. A release tracked on purpose outside the spec chain can gate on (f) and the checklist alone, if the plan's Decisions section records that choice. The verdict still reads `INCONCLUSIVE`, and shipping is then your decision.
 2. **The six gates** below, each reported as PASS or FAIL with the cause.
 3. **The checklist**, counted as checked against total.
 4. **The verdict.** `READY` only when at least one effort is in scope, every gate passes, and every checklist item is checked. Otherwise `NOT READY TO SHIP`, or `INCONCLUSIVE` when the release is empty.
@@ -162,7 +162,7 @@ A table in `plan.md` with a box for each row. `--gate` counts the checked boxes 
 | `skills/*/SKILL.md` | Bump the per-skill `version`, for each affected skill |
 | Git tag `vX.Y.Z` | Create the annotated tag, once everything above is done |
 
-These eight rows are built in. `--create` writes them, and `--update` keeps them. Edit `plan.md` by hand to add a one-off row, such as "update the migration guide". `--update` does not overwrite your text, and updates only the box state of the rows whose `doc` matches.
+These eight rows are built in. `--create` writes them, and `--update` keeps them. Edit `plan.md` by hand to add a one-off row, such as "update the migration guide". `--update` does not overwrite your text. All it can change in this table is whether a box is ticked, and only in a row whose `doc` it knows.
 
 ### Project extensions
 

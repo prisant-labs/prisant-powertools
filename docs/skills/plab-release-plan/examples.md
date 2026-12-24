@@ -1,6 +1,6 @@
 # plab-release-plan examples
 
-Real runs with their real output, from 2026-12-16, on copies of the small sample project Tally. [Tally](../../tutorials/examples/tally/README.md) counts the words in a folder of text files. The first section is one run. The other three are a second run, in which one message asked for three steps. The effort that the second run promoted is the spec that [`/plab-spec` wrote](../plab-spec/examples.md#how-to-write-a-spec-for-one-effort). Long output is trimmed, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
+Real runs with their real output, from 2026-12-16, on copies of the small sample project Tally. [Tally](../../tutorials/examples/tally/README.md) counts the words in a folder of text files. The first two sections are one run. The other three are a second run, in which one message asked for three steps. The effort that the second run promoted is the spec that [`/plab-spec` wrote](../plab-spec/examples.md#how-to-write-a-spec-for-one-effort). Long output is trimmed, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
 
 ## What a finished plan looks like
 

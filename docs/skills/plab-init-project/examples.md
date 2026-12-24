@@ -6,7 +6,7 @@ Real runs with their real output, from 2026-12-16, on a Git copy of a small samp
 
 <!-- outcome: ok -->
 
-This is what the standard profile left in the copy of Tally in the next example, drawn from the folder on disk, with the two files Tally already had. The second part is the start of the `AGENTS.md` that the skill wrote, as it stands in that folder.
+This is what the standard profile left in the copy of Tally in the next example, drawn from the folder on disk. Two of the files Tally already had are shown, and its script and notes are left out. The second part is the start of the `AGENTS.md` that the skill wrote, as it stands in that folder.
 
 ````text
 tally/

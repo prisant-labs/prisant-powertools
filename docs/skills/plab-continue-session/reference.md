@@ -90,7 +90,7 @@ If the prompt is lighter than the wrap's rule requires, the display says so. A p
 | Commits since the log | Commits since the log's `commit-sha`, else the end of its `commit-range`, else its date. The `commit-range` end comes before the date because a pull request merged during the wrap would otherwise read as new work |
 | Release cut | A tag created after the log's date |
 | The log's branch, locally and on the remote | Whether the branch still exists. This is separate from the branch warning, which fires when you are on another branch |
-| Continuation-prompt paths | Cited paths that do not exist, with a hint when the history shows a rename. The rule is the same three-way rule as `path-citation-check.py` |
+| Continuation-prompt paths | Cited paths that do not exist, with a hint when the history shows a rename. Only a citation with a slash in it is checked for existence. A bare file name or a plain word is never reported |
 | Next action against recent commits | An advisory that the named action may already be done, when recent commits touch files the prompt cites. It never says the work is done |
 
 The log's branch counts as two of the nine, because the local and the remote copy are checked apart.
@@ -107,7 +107,7 @@ The step is read-only apart from the fetch. No `pull`, `merge`, `checkout`, `res
 | The log is malformed, or has no Continuation Prompt | The skill reports the path and offers to read the file, to pick another log, or to start fresh. It never builds a resumption from broken data |
 | No log is found | The skill names the places it looked and offers two ways on |
 | Several sessions are waiting | The list, and a question |
-| The shared rules are missing | `list-candidates.py` exits 2 and names the path. The skill falls back to the manual search in `log-discovery.md` |
+| The shared rules are missing | `list-candidates.py` exits 2 and names the path. The skill falls back to the manual search described in its [`log-discovery.md`](../../../skills/plab-continue-session/references/log-discovery.md) |
 
 ## The session title
 
@@ -125,7 +125,7 @@ After you answer phase 5, and before the first action, the skill gives the sessi
 | The session log | Everything the display shows | The `none` path |
 | Other logs in the store | The candidate list | Fewer candidates |
 | `lib/session-logs.py` | The shared rules for the store and the candidates | `list-candidates.py` exits 2 |
-| `_local/_session-logs/_capture/*.jsonl` | On the no-log and stale-log paths, one line about records newer than the boundary, when a capture hook wrote any | Nothing is said |
+| `_local/_session-logs/_capture/*.jsonl` | On the no-log and stale-log paths, one line about records newer than the log you resume, or about any record when there is no log, when a capture hook wrote any | Nothing is said |
 | The git repository | Every check of phase 3 | Those checks report `broken` |
 
 The skill writes no file. It never modifies the log it resumes from. The only change it can cause is the fetch, which updates remote-tracking branches and tags.

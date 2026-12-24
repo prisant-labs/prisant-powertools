@@ -9,9 +9,11 @@ The skill can start itself when you ask for a spec, and typing `/plab-spec` alwa
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Write the effort down. An effort is a short note about one piece of work: why it matters, what you want, and what you have already decided. It can be a Markdown file anywhere in the repository. The [examples](examples.md#how-to-write-a-spec-for-one-effort) show one.
 
-2. Type the command, and name the effort by its id or its path:
+2. Type the command, and name the effort by its path. If its file name starts with an id, such as `S-01`, the id is enough:
 
    ```text
    /plab-spec --effort docs/efforts/S-01_min-length.md
