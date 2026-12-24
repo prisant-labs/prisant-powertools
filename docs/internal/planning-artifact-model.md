@@ -15,7 +15,7 @@ related:
 
 # Planning Artifact Model
 
-How three documents - the **spec**, the **implementation plan**, and the **release plan** - divide the work of going from "we decided to build this" to "this shipped." This is the reference that `/plab-spec`, the implementation-plan template, and `/plab-release-plan` are built against, and it is cited by name from both `skills/plab-spec/SKILL.md` and `skills/plab-init-project/references/folder-spine.md`.
+How three documents - the **spec**, the **implementation plan**, and the **release plan** - divide the work of going from "we decided to build this" to "this shipped." This is the reference that `/plab-spec`, the implementation-plan template, and `/plab-release-plan` are built against, and it is cited by name from `skills/plab-spec/SKILL.md`.
 
 > **Provenance.** This document was written in `jp-library` between 2026-05-27 and 2026-06-17 and recovered into this repository on 2026-09-11, because two shipped skills here cite it four times and it had never been migrated. The three decisions in section 9 are the originals and their dates are unchanged; what was amended on recovery is every path, name and layout that described `jp-library` rather than this repository. Those amendments are listed in the recovery note at the end.
 

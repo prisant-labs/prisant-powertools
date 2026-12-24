@@ -556,7 +556,8 @@ def result(folder, before=None):
     if not has_line(text, "@AGENTS.md"):
         out.append("CLAUDE.md does not load AGENTS.md")
     for path, want in ((".env", True), (".env.example", False), ("_local/x", True)):
-        r = subprocess.run(["git", "check-ignore", "-q", path], cwd=folder)
+        # A rule in the user's own global ignore file must not hide a missing line here.
+        r = subprocess.run(["git", "-c", f"core.excludesFile={os.devnull}", "check-ignore", "-q", path], cwd=folder)
         if (r.returncode == 0) != want:
             out.append(f"git {'does not ignore' if want else 'ignores'} {path}")
     return out

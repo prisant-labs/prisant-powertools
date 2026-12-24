@@ -2,8 +2,35 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.4.0 | 2026-12-24 | Unreleased | feature | IN-01 (init-project scaffold). Files are finished when written, `CLAUDE.md` loads `AGENTS.md`, every change to an existing file needs a yes, eight project types, a stored license holder, a four-list report, and a dry run that writes nothing. |
 | 1.3.1 | 2026-10-30 | v0.11.0 | fix | Two contradictions from the 2026-08-29 audit. The inert `--agents claude,codex` argument is removed, and so is the undefined instruction to append to an existing `AGENTS.md`; `.gitignore` is again the only existing file the skill changes. |
 | 1.3.0 | 2026-08-24 | v0.3.0 | migrated | First release in prisant-utilities. Migrated from a private upstream at version 1.3.0; prior history remains there. |
+
+## 1.4.0 - 2026-12-24
+
+Implements IN-01 (init-project scaffold), the spec in `docs/internal/release-plans/_unassigned/IN-01_init-project-scaffold/`. A trial of 1.3.1 on 2026-12-09 showed that an agent follows this skill's text exactly, so the faults were in what the text said.
+
+**Changed**
+
+- `CLAUDE.md` is an import of `AGENTS.md`. The 1.3.1 file only mentioned it, so Claude Code never loaded it. `AGENTS.md` is now in every profile.
+- The questions come before the files, and a line whose answer is missing is left out. No file has an empty section or a note to fill something in.
+- Every change to an existing file, apart from new lines in `.gitignore`, is shown first and needs its own yes.
+- The report has four lists: added, already fine, needs a look, and not added and why. "Needs a look" is a closed list of eleven conditions.
+- `--dry-run` writes nothing. 1.3.1 saved its preview in `_local/` before any rule ignored that folder.
+- There are eight project types, named for what a project is for, and the language is detected.
+- The license holder is asked for, stored for each GitHub owner in `~/.claude/plab-init-project.local.md`, and confirmed each time. 1.3.1 wrote the project's name into the copyright line.
+- `_local/` starts with six folders and a table that says what goes where.
+- The first decision record adopts MADR, and it is created only in a repository that has no records.
+- The code of conduct is the Contributor Covenant 3.0, in `references/code-of-conduct.md` under its own license. The security policy promises no response time. Neither is created when the owner's `.github` repository supplies it.
+- `.gitattributes` is new, and `.worktreeinclude` is offered.
+
+**Removed**
+
+- The onboarding step, `--no-onboard` and both saved reports.
+- `--type code-python` and `--type code-node`. They get the same message as any unknown type, because the maintainer is the only user.
+- `docs/internal/backlog.md`, the empty release folders, and `DESIGN.md` for projects without an interface.
+
+**Checked by** `scripts/scaffold-check.py`, which CI runs. It holds 20 rules, found all twelve known faults in 1.3.1, and proves on each run that every rule can fail.
 
 ## 1.3.1 - 2026-10-30
 

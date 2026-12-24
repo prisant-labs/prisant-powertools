@@ -1,11 +1,11 @@
 # plab-init-project reference
 
-Arguments, output, rules and limits of the skill. To use it, see [the guide](README.md). For real output, see the [examples](examples.md).
+Arguments, questions, files, report, rules and limits of the skill. To use it, see [the guide](README.md). For real output, see the [examples](examples.md).
 
 ## Synopsis
 
 ```text
-/plab-init-project [--profile minimal|standard|public] [--type general|code-python|code-node] [--license apache|--no-license] [--no-onboard] [--dry-run]
+/prisant-powertools:plab-init-project [--profile minimal|standard|public] [--type <type>] [--license apache|--no-license] [--dry-run]
 ```
 
 The skill is manual-only. Claude Code reads that from `disable-model-invocation: true` in `SKILL.md`, and Codex from `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Words such as "init" and "scaffold" are common in any talk about a repository, and the skill writes files into your project, so it never starts from a passing sentence.
@@ -14,164 +14,193 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 
 | Argument | Values | Default | Effect |
 |---|---|---|---|
-| `--profile` | `minimal`, `standard` or `public` | `standard` | How much structure to create. See [the profiles](#the-profiles) |
-| `--type` | `general`, `code-python` or `code-node` | `general` | Adds the files and ignore rules of a language. See [the project types](#the-project-types) |
+| `--profile` | `minimal`, `standard` or `public` | `standard` | How much to create. See [the profiles](#the-profiles) |
+| `--type` | One of the eight types | The skill proposes one and asks | What the project is for. See [the project types](#the-project-types) |
 | `--license apache` | The word `apache` | MIT | Creates an Apache-2.0 `LICENSE` instead of an MIT one |
-| `--no-license` | A flag | Off | Creates no `LICENSE` |
-| `--no-onboard` | A flag | Off | Skips the walk through the new files after they are created |
-| `--dry-run` | A flag | Off | Walks through everything and creates nothing. See [the dry run](#the-dry-run) |
+| `--no-license` | A flag | Off | Creates no `LICENSE`, and does not ask who holds the copyright |
+| `--dry-run` | A flag | Off | Prints the report and writes nothing. See [the dry run](#the-dry-run) |
 
-The skill works in the current folder. The folder must exist and must be writable. If Git is not set up there, the skill warns you and goes on.
+A `--profile` or `--type` that the skill does not know stops the run before anything is written, and the message lists the valid ones. A folder where Git is not set up stops the run too.
 
-The skill also asks for two things that are not options:
+## The questions
 
-| Question | Used for |
-|---|---|
-| The project name | `{{PROJECT_NAME}}` in the seed files. It is the name you give, or the folder's name when you give none |
-| A description | `{{DESCRIPTION}}` in the seed files |
+The skill asks in one message, and only what this run needs. A question you skip is never asked again in that run.
 
-The skill fills each placeholder in a seed file when it creates it. The others are `{{DATE}}` and `{{YEAR}}`, which come from the clock, and `{{PROFILE}}` and `{{LICENSE}}`, which come from your choices.
+| Question | Asked when | If you skip it |
+|---|---|---|
+| Which project type? The skill proposes one | `--type` is not given | `general` |
+| What is this project, in one sentence? | `README.md` or `AGENTS.md` is missing | The sentence is left out |
+| Which one command checks everything? | `AGENTS.md` is missing, or `CONTRIBUTING.md` will be created | No commands section |
+| The facts your project type asks for | `AGENTS.md` is missing and the type has some | Those lines are left out |
+| Who holds the copyright? | `LICENSE` is missing | No `LICENSE` |
+| Who made the decision to keep decision records? | The first record will be created | No `decision-makers` field |
+| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created | No `CODE_OF_CONDUCT.md` |
+| Add `.gitattributes`? | The repository already has work in it | No `.gitattributes` |
+| Add `.worktreeinclude`? | It is missing | No `.worktreeinclude` |
+| Apply this change? One question for each | [Something needs a look](#needs-a-look) and the skill has an offer | The file stays as it is |
 
 ## The profiles
 
-Each profile holds everything in the one before it. These are the items the skill creates, in the order it creates them, with directories before the files in them.
+| Path | minimal | standard | public |
+|---|---|---|---|
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `CHANGELOG.md`, `LICENSE` | yes | yes | yes |
+| `.gitignore`, `.gitattributes` | yes | yes | yes |
+| `.worktreeinclude` | offered | offered | offered |
+| `_local/README.md` and the folders `ideas/`, `research/`, `design/`, `plans/`, `audits/`, `evidence/` | yes | yes | yes |
+| `docs/internal/decisions/README.md`, `docs/internal/decisions/0001-use-madr.md` | no | yes | yes |
+| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` | no | no | yes |
+| `.github/PULL_REQUEST_TEMPLATE.md`, and `bug_report.yml`, `feature_request.yml` and `config.yml` in `.github/ISSUE_TEMPLATE/` | no | no | yes |
 
-| Step | Path | Kind | Profiles | What it is |
-|---|---|---|---|---|
-| 1 | `CLAUDE.md` | file | all | Instructions for Claude Code: project context, rules, conventions, testing, development |
-| 2 | `README.md` | file | all | The project overview |
-| 3 | `CHANGELOG.md` | file | all | A changelog in the Keep a Changelog layout, with an `Unreleased` section |
-| 4 | `LICENSE` | file | all, unless `--no-license` | MIT, or Apache-2.0 with `--license apache` |
-| 5 | `.gitignore` | file | all | Common exclusions, the project type's exclusions, and always a `_local/` line |
-| 6 | `_local/` | directory | all | Scratch space that Git ignores, for notes that stay on one computer |
-| 7 | `_local/README.md` | file | all | A note saying what the folder is for |
-| 8 | `AGENTS.md` | file | standard, public | Instructions for any AI agent. It follows the open format at agents.md |
-| 9 | `DESIGN.md` | file | standard, public | A design system for agents that build interfaces, in the Google Stitch format. Delete it if the project has none |
-| 10 | `docs/internal/decisions/` | directory | standard, public | Where decision records live |
-| 11 | `docs/internal/decisions/README.md` | file | standard, public | What a decision record is, when to write one, and how agents use them. The records follow [MADR](https://adr.github.io/madr/) version 4 |
-| 12 | `docs/internal/decisions/0001-initial-setup.md` | file | standard, public | The first record, which describes this setup |
-| 13 | `docs/internal/backlog.md` | file | standard, public | A table with a header row and no entries |
-| 14 | `docs/internal/release-plans/` | directory | standard, public | Where release plans go |
-| 15 | `docs/internal/release-plans/_unassigned/` | directory | standard, public | The home of specifications and plans that have no release yet |
-| 16 | `docs/releases/` | directory | standard, public | Public notes for each version |
-| 17 | `CONTRIBUTING.md` | file | public | How to contribute |
-| 18 | `CODE_OF_CONDUCT.md` | file | public | The Contributor Covenant, version 2.1 |
-| 19 | `SECURITY.md` | file | public | How to report a vulnerability |
-| 20 | `.github/PULL_REQUEST_TEMPLATE.md` | file | public | A template for pull requests |
-| 21 | `.github/ISSUE_TEMPLATE/` | files | public | `bug_report.yml`, `feature_request.yml` and `config.yml` |
+"Offered" means that the skill asks first. Every path is created only when it is missing.
 
-`docs/internal/` is always tracked by Git, and `_local/` is always ignored. The decision records live in `docs/internal/decisions/`, never in `docs/decisions/` and never in a per-agent `DECISIONS.md`.
+| File | What it is |
+|---|---|
+| `AGENTS.md` | Instructions for any AI agent, in the open format of [agents.md](https://agents.md/). The check command comes first |
+| `CLAUDE.md` | One line that makes Claude Code load `AGENTS.md`, so that the instructions live in one place |
+| `.gitattributes` | A rule that keeps line endings the same on every computer |
+| `.worktreeinclude` | A list of four ignored files, such as `.env`, that Claude Code copies into a new worktree |
+| `docs/internal/decisions/0001-use-madr.md` | The first decision record. It adopts the [MADR](https://adr.github.io/madr/) format, version 4.0.0 |
+| `CODE_OF_CONDUCT.md` | The Contributor Covenant 3.0, with your contact in it. It is under CC BY-SA 4.0, not under your project's license |
+| `SECURITY.md` | How to report a vulnerability in private. It promises no response time |
 
-The `minimal` profile stops at step 7, with `CLAUDE.md` as its only file of instructions. `AGENTS.md` and the files after it need `standard` or `public`. The full text of every seed file is in `references/seed-templates.md`, and the trees are in `references/folder-spine.md`.
+The full text of every file is in [`references/seed-templates.md`](../../../skills/plab-init-project/references/seed-templates.md).
 
-### Three names that are easy to confuse
+### The private folder
 
-| Name | What it is | Read by |
+`_local/` is ignored by Git, so its files stay on one computer. Its `README.md` says what belongs where:
+
+| Folder | What goes here | Created |
 |---|---|---|
-| `AGENTS.md`, a file | The open format for instructions to AI agents. Its rules are agent-neutral | Any agent, such as Claude, Codex, Cursor and Windsurf |
-| `CLAUDE.md`, a file | Claude Code's own instructions for the project. It adds to `AGENTS.md` | Claude Code only |
-| `_local/_session-logs/`, a folder | Where session logs go. The skill does not create it. The first skill that writes a log does | Written by [`/plab-wrap-session`](../plab-wrap-session/README.md), read by [`/plab-continue-session`](../plab-continue-session/README.md) |
+| `ideas/` | Something we might do | at the start |
+| `research/` | Something we are finding out | at the start |
+| `design/` | How it looks and works: `direction/` for the big picture, `screens/` for whole pages, `details/` for one control or state | at the start; the three inner folders on first use |
+| `plans/` | Something we intend to do | at the start |
+| `audits/` | A review of work already done | at the start |
+| `evidence/` | Proof: test runs, screenshots, measurements | at the start |
+| `reference/` | Material someone else made | on first use |
+| `tools/` | Scripts that do not ship | on first use |
+| `archive/` | Finished work, at its old path | on first use |
+| `_tmp/` | Anything here may be deleted | on first use |
+| `_session-logs/` | Written by `plab-wrap-session`. Keep | on first use |
+| `decisions/` | Written by `plab-resolve-open-items`. Keep | on first use |
+| `_status/` | Written by `plab-current-status`. Keep | on first use |
+| `_shipped/` | Written by `plab-ship`. Keep | on first use |
 
-The skill does not touch `.claude/agents/`, which holds subagent definitions. Earlier versions created an `_agent-context/` folder and a per-agent `CONTEXT.md` and `TODO.md`. The skill no longer creates any of them, and it leaves old ones where they are.
+A clone does not carry these folders. Run the skill again to put them back.
 
 ## The project types
 
-A type adds files and ignore rules on top of the profile. The skill does not overwrite anything.
+A type adds a few things on top of the profile. It never adds starter code.
 
-| Type | Adds to the project | Adds to `.gitignore` |
+| Type | Folders in `_local/` | Tracked files, in `standard` and `public` | Ignore lines |
+|---|---|---|---|
+| `agent-plugin` | none | none | `_output/` |
+| `desktop-app` | `_releases/`, `backup/`, `sandbox/` | `DESIGN.md` | `target/`, `node_modules/`, `dist/` |
+| `editor-plugin` | `_test-vaults/`, `marketplace/` | `DESIGN.md`, only if the plugin has an interface | `node_modules/`, `main.js` |
+| `website` | `pages/` | `DESIGN.md` | `node_modules/`, `dist/` |
+| `cad` | `calibration/`, `models/` | none | `*.FCBak`, `*-backups/` |
+| `writing` | `corpus/`, `drafts/` | `STYLE.md` | none |
+| `data-catalog` | none | `data/README.md` | none |
+| `general` | none | none | none |
+
+A type also adds one to four warnings for agents to the "Gotchas" section of a new `AGENTS.md`. For `website`, one of them is "Never edit the built output. Change the source and rebuild." `cad` also marks `*.stl`, `*.3mf` and `*.step` as binary in `.gitattributes`. All of them are in [`references/project-types.md`](../../../skills/plab-init-project/references/project-types.md).
+
+### Languages
+
+The language is detected, and it adds ignore lines only.
+
+| Found | Ignore lines | Offered, never automatic |
 |---|---|---|
-| `general` | Nothing | Nothing |
-| `code-python` | `src/__init__.py`, `tests/__init__.py`, `pyproject.toml`, `.python-version` | `__pycache__/`, `*.py[cod]`, `*.egg-info/`, `.venv/`, `dist/`, `build/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/` and a few more |
-| `code-node` | `src/`, `package.json`, `.nvmrc` | `node_modules/`, `dist/`, `build/`, `*.tsbuildinfo`, the `.env.*.local` files and `coverage/` |
+| `pyproject.toml` | `__pycache__/`, `*.py[cod]`, `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `dist/` | A setting that tells pytest to skip `_local/` |
+| `package.json` | `node_modules/`, `dist/`, `coverage/`, `*.tsbuildinfo` | A setting that tells the linter to skip `_local/` |
 
-To add a type, add a section to `references/project-types.md` with the files it creates and the ignore lines it adds. `SKILL.md` needs no change.
+## The report
 
-## Output
+Every run prints four lists, and each path is in exactly one of them.
 
-The skill prints one line for each item, and then a summary.
-
-```text
-Initializing agentic development infrastructure...
-Profile: standard | Type: general
-
-Created: AGENTS.md
-Exists:  README.md
-Updated: .gitignore (appended 14 entries)
-
-Summary: Created N files/directories, skipped M existing, updated K.
-```
-
-| Line | Means |
+| List | Holds |
 |---|---|
-| `Created:` | The item did not exist, and the skill made it |
-| `Exists:` | The item was there, and the skill left it alone |
-| `Updated:` | The skill added missing lines to `.gitignore`. It is the only existing file the skill ever changes |
-| `would create:` | The same as `Created:`, in a dry run |
+| Added, or "Would add" in a dry run | What the skill created, and each existing file it changed, with what changed |
+| Already fine | What exists and needs nothing. A community file that comes from the owner's `.github` repository is here too, with its source |
+| Needs a look | What exists and has a known problem, with the offer |
+| Not added, and why | What the profile or type would add but this run did not, with the reason |
 
-`, updated K` appears in the summary only when `.gitignore` changed. The skill does not list a parent folder such as `docs/` on a line of its own. It lists only the folders it creates for a purpose, such as `docs/releases/`.
+### Needs a look
 
-Where an old layout exists, the line says so. A project with `docs/decisions/` gets `Exists: docs/decisions/ (legacy location)`. One with `AGENTS/` gets `Exists: AGENTS/ (legacy location)`. One with `_agent-context/` gets `Exists: _agent-context/ (legacy location - no longer scaffolded)`.
+The skill looks for these conditions and no others:
 
-### The reports
-
-| Report | Where | When |
-|---|---|---|
-| The dry-run report | `_local/plab-init-project/plab-init-project_dry-run_YYYY-MM-DD.md` | With `--dry-run` |
-| The onboarding report | `_local/plab-init-project/plab-init-project_onboard_YYYY-MM-DD.md` | After a normal run, unless `--no-onboard` |
-
-A real run adds `_local/` to `.gitignore`, so both reports stay on your computer. A dry run changes nothing else, so in a new project git does not ignore its report yet. Do not commit it.
+| Condition | What the skill offers |
+|---|---|
+| `CLAUDE.md` exists and does not load `AGENTS.md`, or the import sits in a code span or a code block | Add the line `@AGENTS.md` |
+| `AGENTS.md` is larger than 32,768 bytes, where Codex stops reading | Nothing. Report only |
+| Files inside `_local/` are tracked by Git | Nothing. Report only |
+| `_local/README.md` has no routing table, or its table lacks a folder this run creates | Add the table, or the missing rows. When the file is the 1.3.1 template, replace it |
+| `_local/README.md` says the folder is safe to delete wholesale | Remove that sentence |
+| `_local/` holds folders that neither the tables above nor 1.3.1's own `plab-init-project/` account for | Nothing. They stay where they are |
+| `LICENSE` names a holder other than the one stored for this owner | Nothing. Report only |
+| `CODE_OF_CONDUCT.md` or `SECURITY.md` still holds the 1.3.1 template text | Replace it with the new text |
+| The repository is public and GitHub's private vulnerability reporting is off | Nothing. Say where the setting is |
+| A Python or Node project has tests or linting that would scan `_local/` | Add the exclusion |
+| The type is `cad` and `.gitattributes` exists without the model lines | Add the lines |
 
 ## The dry run
 
-With `--dry-run` the skill goes through the whole creation sequence and creates nothing. It prints `would create:` or `Exists:` for each item and saves the same list in the dry-run report.
-
-## Onboarding
-
-Unless you pass `--no-onboard`, the skill walks you through the files it created: the purpose of the project, its conventions, its technology and its design system. It records your answers and what it changed in the onboarding report. It changes only files that it created in this run. A file that already existed is not offered, even when you ask.
+With `--dry-run` the skill reads the repository and prints the report. It asks no questions, and it marks what a real run would ask about. It writes nothing, inside or outside the repository. Version 1.3.1 saved its preview in `_local/`, and this version does not.
 
 ## Rules
 
-### What happens to a file that exists
+- A missing file or folder is created, and missing lines are added to the end of `.gitignore`. Nothing else happens without a yes.
+- Every other change to an existing file is shown first, and each one needs its own yes.
+- Nothing is moved, renamed or deleted. A folder from an older version, such as `AGENTS/` or `_agent-context/`, stays where it is.
+- Nothing is committed or pushed, and no GitHub setting is changed.
+- The first decision record is created only when the repository has none in `docs/internal/decisions/`, `docs/decisions/`, `docs/adr/` or `doc/adr/`.
+- A community file is not created when the owner's public `.github` repository already supplies it.
+- A second run with the same arguments adds nothing.
 
-For every item, the skill does one of two things. It creates an item that is missing and prints `Created:`, or it skips one that exists and prints `Exists:`. It never modifies, merges or overwrites existing content, with one exception.
+## The stored answer
 
-| Item | Rule |
+| | |
 |---|---|
-| `.gitignore` | The skill appends every line of the base template and the type's lines that are missing. It never repeats a line and never removes one. It prints `Updated: .gitignore (appended N entries)`. It always makes sure the file holds `_local/`, and that is not optional |
-| `AGENTS.md` | Not an exception. An existing `AGENTS.md` is skipped. It holds an agent's highest-priority instructions, and no rule says what a merge would add, or how a second run would avoid adding it twice |
-| An old `docs/decisions/` | Left alone. The skill creates `docs/internal/decisions/` beside it when the profile needs it. Move the records yourself, and update their links |
-| An old `AGENTS/` | Left alone. Move `AGENTS/session-log/` into `_local/_session-logs/` yourself, and put the per-agent files away, because they repeat `AGENTS.md` and `CLAUDE.md` |
-| An old `_agent-context/` | Left alone. Move `_agent-context/session-log/` into `_local/_session-logs/`, and remove `_agent-context/` from Git yourself |
+| **What** | Who holds the copyright, one line for each GitHub owner, such as `example-owner: Example Holder` |
+| **Where** | `~/.claude/plab-init-project.local.md`, for Claude Code and Codex alike |
+| **When it is used** | When `LICENSE` is missing. The skill shows the stored name and asks whether it is still right |
+| **When nothing is stored** | When the repository has no GitHub owner. The skill then asks each time |
 
-Running again is safe. A second run reports `Exists:` for everything and a summary of `Created 0`. Raising the profile, for example from `standard` to `public`, adds only the new profile's items.
-
-### What the skill never does
-
-- It never commits the files it creates.
-- It always reports what it created and what it skipped.
-- It uses relative paths in the files it writes.
-- It creates a directory before the files in it.
-- It never writes `docs/decisions/` or a per-agent `DECISIONS.md`.
-- It never writes a session log folder. Logs are local notes and go to `_local/_session-logs/`.
+Edit or delete the file whenever you like.
 
 ## Files it reads
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `references/folder-spine.md`, in the plugin | The trees and the order of creation | The plugin is damaged. Install it again |
-| `references/seed-templates.md`, in the plugin | The text of every seed file | As above |
-| `references/reconciliation-rules.md`, in the plugin | How to treat what already exists | As above |
-| `references/project-types.md`, in the plugin | What each type adds | As above |
-| Your project folder | The skill looks for an existing structure before it creates anything | A folder that does not exist or is not writable stops the run |
+| `references/` in the skill's folder | The file lists, texts and rules | The plugin is damaged. Install it again |
+| Your project folder, ignored files included | To see what exists | A folder that cannot be read stops the run |
+| The owner's `.github` repository on GitHub, through `gh` | To find shared community files, in the `public` profile | No community file is created, and the report says that the check did not run |
+| The repository's private vulnerability reporting setting, through `gh` | One of the "Needs a look" conditions | The condition is not reported |
+| `~/.claude/plab-init-project.local.md` | The stored answer | The skill asks |
 
 ## Scripts
 
-The skill has no script. Its contract is its text, so there is nothing to run and no exit code.
+`scripts/scaffold-check.py` checks this skill for its maintainers. A run of the skill never uses it.
+
+| Mode | What it does |
+|---|---|
+| `text [skill-folder]` | Checks the skill's own files against 20 rules |
+| `--self-test` | Proves that each of those rules can fail |
+| `fixture <name> <folder>` | Builds a test repository: `empty`, `clone`, `faulty-1` or `faulty-2` |
+| `snapshot <folder> <json>` | Records every path and hash, ignored files included |
+| `compare <before> <after>` | Lists what was added, changed and removed between two snapshots |
+| `result <folder> [before]` | Checks a finished scaffold for blanks, a missing import and wrong ignore rules |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Clean |
+| 1 | A finding, or a difference |
+| 2 | The check could not run, or a rule cannot fail |
 
 ## Limits
 
-- The skill gives every project the same layout. A project that keeps its agent instructions in another way should not use it.
-- It adds `DESIGN.md` to every standard and public project, whether or not the project has a screen.
-- It leaves the build, test and run sections of `AGENTS.md` and the testing and development sections of `CLAUDE.md` as placeholders when you skip onboarding. The skill does not read your code to fill them.
-- `--license apache` points at the standard Apache-2.0 text at apache.org, with the year and the project name substituted. The skill does not hold the text itself.
-- The skill does not commit anything. Review the files and commit them yourself.
+- The skill is instructions that an agent follows, not a program. Read the report and the new files before you commit.
+- Tests run against this version used throwaway repositories, so an unusual layout can still surprise it. Start with `--dry-run`.
+- It does not tidy a `_local/` folder that already has files in it.
+- `--license apache` downloads the license text from apache.org. Without a connection, no `LICENSE` is created.
+- The warnings for `cad`, `writing` and `website` come from one or two real projects each.

@@ -36,7 +36,7 @@ Create the paths in this order, and leave out those that the profile does not ha
 | 14 | The community files and the `.github/` files |
 | 15 | `.worktreeinclude` |
 
-`.gitignore` comes first for a reason. Until it holds the `_local/` line, anything written into `_local/` could be committed by mistake. Check with `git check-ignore _local/x` before step 3, and stop if it reports nothing.
+`.gitignore` comes first for a reason. Until it holds the `_local/` line, anything written into `_local/` could be committed by mistake. Before step 3, read `.gitignore` and check that it has the line `_local/`. Do not rely on `git check-ignore`, because a rule in the maintainer's own global ignore file can hide a missing line.
 
 ## Where decisions live
 

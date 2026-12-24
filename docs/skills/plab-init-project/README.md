@@ -1,51 +1,55 @@
 # plab-init-project
 
-**Version:** 1.3.1
+**Version:** 1.4.0
 **Source:** [`skills/plab-init-project/`](../../../skills/plab-init-project/)
 
-Set up a project so that you and your AI agents can work in it from the first day. The skill creates the instruction files that agents read, a folder for decision records, a place for notes that stay on your computer, and the usual project files such as a changelog and a licence. It never overwrites a file you already have, so you can run it on a new folder or on an old project. Every option and file is in the [reference](reference.md), and real runs are in the [examples](examples.md).
+Set up a project so that you and your AI agents can work in it from the first day. The skill creates the instruction files that agents read, a private folder for your notes, decision records, and the usual project files such as a changelog and a license. It asks its questions first, so the files it writes are finished. It never changes a file you already have without showing you the change and getting a yes, apart from adding lines to `.gitignore`. Every option and file is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
 The skill runs only when you type its name. It does not fire when you say "set up my project", because that sentence is common and the skill writes files into your project.
 
 ## Quick start
 
-1. Open Claude Code in the folder of your project. It can be empty, or it can hold work already.
+1. Open Claude Code in the folder of your project. A fresh clone is the usual case, and a folder with work in it is fine too. Git must be set up in the folder, so in a new folder run `git init` first.
 
-2. Type:
+2. To see what would happen, type the command with `--dry-run`. It prints a report and writes nothing:
 
    ```text
-   /plab-init-project
+   /prisant-powertools:plab-init-project --dry-run
    ```
 
-3. Answer the two questions the skill asks: the name of the project, and one sentence about what it does. The skill uses the standard profile, the general project type and the MIT licence unless you say otherwise.
+3. Type it again without `--dry-run`:
 
-4. Read the list the skill prints. Each line starts with `Created:`, `Exists:` or `Updated:`, and the last line counts them. A project that already has a README shows `Exists:  README.md`, and the file is untouched.
+   ```text
+   /prisant-powertools:plab-init-project
+   ```
 
-5. Unless you passed `--no-onboard`, the skill then walks you through the new files and helps you fill in the sections that are still blank.
+4. Answer the questions. They come in one message, and each says what happens if you skip it. A skipped question never leaves a blank behind: the line or the file is left out.
 
-6. Look at what the skill made, and commit it yourself. The skill never commits.
+5. Read the report. It has four lists: what was added, what was already fine, what needs a look, and what was not added and why.
 
-To see what would happen first, add `--dry-run`. The skill then creates nothing and saves a list of what it would have created.
-
-```text
-/plab-init-project --dry-run
-```
+6. Look at the new files, and commit them yourself. The skill never commits.
 
 ## Choose a profile
 
 | Profile | Use it for | What you get |
 |---|---|---|
-| `minimal` | Experiments and throwaway work | `CLAUDE.md`, a README, a changelog, a licence, `.gitignore` and a `_local/` folder |
-| `standard` | Real work in a private repository. This is the default | Everything in `minimal`, plus `AGENTS.md`, `DESIGN.md`, decision records, a backlog, a place for release plans and a folder for release notes |
+| `minimal` | Experiments and throwaway work | `AGENTS.md`, `CLAUDE.md`, a README, a changelog, a license, the Git files and the private `_local/` folder |
+| `standard` | Real work in a private repository. This is the default | Everything in `minimal`, plus a folder of decision records |
 | `public` | A project that other people will read and contribute to | Everything in `standard`, plus `CONTRIBUTING.md`, a code of conduct, a security policy, and templates for GitHub issues and pull requests |
 
 You can raise the profile later. Run the skill again with `--profile public`, and it adds the new files and leaves the rest. What each profile creates is in the [reference](reference.md#the-profiles).
 
+## Choose a project type
+
+The type says what the project is for, such as `website`, `desktop-app` or `writing`. It adds a few folders, ignore rules and warnings for agents. If you leave it out, the skill looks at your files, proposes one and asks. The eight types are in the [reference](reference.md#the-project-types).
+
+You do not choose a language. The skill sees a `pyproject.toml` or a `package.json` and adds the matching ignore rules.
+
 ## When to use it
 
 - You start a project and want agents to find their instructions from the first session.
-- You have an older repository with no agent instructions, no decision records or no place for notes that stay local.
-- You keep several projects and want them to have the same shape.
+- You have an older repository with no agent instructions, no decision records or no place for private notes.
+- You want to know what is missing from a repository. A dry run tells you and changes nothing.
 
 ## When to use something else
 
@@ -55,14 +59,11 @@ You can raise the profile later. Run the skill again with `--profile public`, an
 | To pick up a session again | [`/plab-continue-session`](../plab-continue-session/README.md) |
 | To write down what a feature must do | [`/plab-spec`](../plab-spec/README.md) |
 | To find out what is wrong with a repository that already exists | [`/plab-audit`](../plab-audit/README.md) |
-| A layout of your own, with agent instructions kept somewhere else | Do not run this skill. It gives every project the same layout |
-| A project type that is not `general`, `code-python` or `code-node` | Use `general`, then add your own files. The reference says how to add a type |
-
-Running the skill on a project that already has the structure is safe, and it does nothing new.
+| Starter code or a package file | The tool made for it, such as `uv init`, `npm init` or `create-tauri-app`. Run this skill afterwards |
+| To tidy a `_local/` folder that is already full | Do it by hand. This skill adds what is missing and never moves a file |
 
 ## How to tell it worked
 
-- The last line reads `Summary: Created N files/directories, skipped M existing`, and adds `updated K` when it changed `.gitignore`.
 - `git status` lists the new files as untracked. Nothing is committed.
 - Git ignores `_local/`. This command prints the rule that does it:
 
@@ -72,7 +73,8 @@ Running the skill on a project that already has the structure is safe, and it do
   ```
   <!-- not run: it checks your own project, which is not this repository -->
 
-- The files hold no `{{` placeholders.
+- `CLAUDE.md` holds the line `@AGENTS.md`, which is how Claude Code loads your instructions.
+- Running the skill again adds nothing.
 
 ## Install
 
@@ -83,7 +85,7 @@ The skill comes with the `prisant-powertools` plugin, so there is nothing to ins
 /plugin install prisant-powertools@prisant-labs
 ```
 
-To use only this skill in one project, link its folder into the project instead:
+To use only this skill in one project, link its folder into the project instead. Its name is then `/plab-init-project`, without the plugin's name in front:
 
 ```bash
 ln -s /path/to/prisant-powertools/skills/plab-init-project .claude/skills/plab-init-project
@@ -94,11 +96,12 @@ ln -s /path/to/prisant-powertools/skills/plab-init-project .claude/skills/plab-i
 
 | What you see | Why | What to do |
 |---|---|---|
-| Every line says `Exists:`, and `Created 0` | The project already has everything this profile makes | Nothing is wrong. For more files, raise the profile |
-| `AGENTS.md` was not changed, though it is old | The skill skips every file that exists. It does not merge into `AGENTS.md`, because no rule says what a merge would add | Edit the file yourself |
-| The old `docs/decisions/` folder is still there | The skill leaves old layouts alone, and makes `docs/internal/decisions/` beside it | Move the records yourself, and update their links |
-| The `AGENTS.md` and `CLAUDE.md` sections for build, test and run are still blank | You passed `--no-onboard`, and the skill fills only the files it makes in the same run, so a later run does not offer to | Fill them in by hand, or add the commands now |
-| You do not need `DESIGN.md` | The skill adds it to every standard and public project | Delete it. It is for projects with a screen |
-| `docs/releases/` and `docs/internal/release-plans/_unassigned/` are empty | Git does not track an empty folder | They will appear in Git when they hold a file |
-| `.gitignore` changed | The skill adds the lines it needs, and always a `_local/` line | Run `git diff .gitignore`. It only adds lines |
-| Nothing happens when you say "set up this project" | The skill runs only when you type its name | Type `/plab-init-project` |
+| There is no `LICENSE` | You did not say who holds the copyright, and the skill does not guess | Run the skill again and answer that question |
+| There is no `CODE_OF_CONDUCT.md` | The text needs a way to report a problem, and you gave none | Run the skill again with `--profile public` and give a contact |
+| A community file is "Already fine", but it is not in your repository | The owner's public `.github` repository has it, and GitHub shows that copy everywhere | Nothing is wrong. To have a different text here, add your own file |
+| No community file was added, because "the check did not run" | The skill could not ask GitHub whether the owner shares these files | Sign in with `gh auth login`, and run the skill again |
+| "Needs a look" says that `CLAUDE.md` does not load `AGENTS.md` | Claude Code reads `AGENTS.md` by itself only when there is no `CLAUDE.md` | Say yes to the offer, which adds one line |
+| `AGENTS.md` was not changed, though it is old | The skill never edits an `AGENTS.md` that exists | Edit the file yourself |
+| `.gitignore` changed | The skill adds the lines it needs | Run `git diff .gitignore`. It only adds lines |
+| The skill says that a type is not valid | Only the eight types are accepted. The language is detected | Leave out `--type`, and the skill proposes one |
+| Nothing happens when you say "set up this project" | The skill runs only when you type its name | Type `/prisant-powertools:plab-init-project` |

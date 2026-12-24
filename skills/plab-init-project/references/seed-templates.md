@@ -2,6 +2,17 @@
 
 The text of every file this skill creates. Each file is finished when it is written: a line whose answer is not known is left out, never left blank.
 
+## Contents
+
+- [How to use a template](#how-to-use-a-template)
+- [Files for agents](#files-for-agents): `CLAUDE.md`, `AGENTS.md`
+- [Files for people](#files-for-people): `README.md`, `CHANGELOG.md`, `LICENSE`
+- [The private folder](#the-private-folder): `_local/README.md`
+- [Decision records](#decision-records)
+- [Community files](#community-files)
+- [Files a project type adds](#files-a-project-type-adds): `DESIGN.md`, `STYLE.md`, `data/README.md`
+- [Git files](#git-files): `.gitignore`, `.gitattributes`, `.worktreeinclude`
+
 ## How to use a template
 
 1. Replace each variable with its value.

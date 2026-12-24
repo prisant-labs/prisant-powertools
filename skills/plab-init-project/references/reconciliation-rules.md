@@ -15,7 +15,7 @@ A repository with some files in it is the normal case. These rules keep every on
 
 - Add only the lines that are missing, at the end. Never remove, reorder or repeat a line.
 - Treat `.env.*` and `!.env.example` as a pair. Unless the file already has both in that order, add both at the end in that order. Git lets the last matching line win, so `.env.*` alone at the end would ignore `.env.example` again.
-- Make sure that `_local/` is ignored before you create anything inside it.
+- Make sure that this file has the line `_local/` before you create anything inside that folder. A rule in the maintainer's global ignore file does not count, because nobody else has it.
 
 ## `.gitattributes`
 
