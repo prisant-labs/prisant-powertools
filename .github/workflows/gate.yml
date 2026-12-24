@@ -365,6 +365,18 @@ jobs:
         if: always()
         run: python3 skills/plab-docs-write/scripts/test-write-scripts.py
 
+      # plab-init-project (IN-01). The skill has no scaffold script, so its text is
+      # what can be wrong. The self-test damages that text once per rule, so exit
+      # 2 means a rule has gone blind. The runs themselves are paid sessions and
+      # stay out of CI.
+      - name: The init-project text checker proves itself
+        if: always()
+        run: python3 skills/plab-init-project/scripts/scaffold-check.py --self-test
+
+      - name: The init-project text matches its spec
+        if: always()
+        run: python3 skills/plab-init-project/scripts/scaffold-check.py text
+
       # Three documentation pages for each skill (DS-03 AC-14). The skills that
       # predate the rule are listed in the script, and the list only shrinks.
       - name: Every skill has its three documentation pages

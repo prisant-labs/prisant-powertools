@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Examples of good documentation.** The [examples page](docs/documentation-examples.md) shows one page of each type from this repository, says what to notice in it, and links a full sample of what each docs skill produces.
 - **A guide to undoing a bad change.** [`docs/internal/undo-a-change.md`](docs/internal/undo-a-change.md) shows how to take a merged or released change back out, for someone changing this repository.
 
+### Changed
+
+- **`/plab-init-project` 1.4.0 writes finished files and never surprises the repository.** It asks its questions first, so nothing is left to fill in, and it shows every change to an existing file before making it. `CLAUDE.md` now loads `AGENTS.md`, which it did not do before. The report says what was added, what was already fine, what needs a look and what was left out. There are eight project types, named for what a project is for, and the language is detected. It asks who holds the copyright and remembers the answer on your computer. `--dry-run` writes nothing at all.
+
+### Removed
+
+- **`/plab-init-project` no longer walks you through the new files, and the Python and Node project types are gone.** The questions come first now, and the language is detected. The option that skipped the walk is gone too. For starter code, use `uv init` or `npm init` and then run the skill.
+
 ### Fixed
 
 - **The guides answer more of a newcomer's questions.** Five readers who had never seen the project read the guide, reference and examples of every skill, and their findings are corrected. Every guide now says how to get the plugin. The README says where the plugin's folder is, which the commands you run by hand need. Pages that contradicted each other now agree, and one examples page no longer shows its last section as program output.

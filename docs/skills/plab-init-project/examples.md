@@ -1,224 +1,159 @@
 # plab-init-project examples
 
-Real runs with their real output, from 2026-12-16, on a Git copy of a small sample project called Tally. [Tally](../../tutorials/examples/tally/README.md) counts the words in a folder of text files. Nothing here comes from a committed sample, because the skill has none and runs no script. The runs were not interactive, so each message also gave the project name and a one-sentence description, which the skill would otherwise ask for, and passed `--no-onboard`. The skill's reply is shown as the agent printed it. Long text is trimmed, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
+Real runs of version 1.4.0 with their real output, from 2026-12-24. Three of them used a Git copy of a small sample project called Tally. [Tally](../../tutorials/examples/tally/README.md) counts the words in a folder of text files. The other one looked at a real public repository. The reports are shown as the agent printed them. Long text is trimmed, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
 
-## How to read what the skill creates
+## How to see what would happen first
 
 <!-- outcome: ok -->
 
-This is what the standard profile left in the copy of Tally in the next example, drawn from the folder on disk. Two of the files Tally already had are shown, and its script and notes are left out. The second part is the start of the `AGENTS.md` that the skill wrote, as it stands in that folder.
+The copy of Tally had a README, a `.gitignore` with one line in it, a script and two sample notes. It had one commit. This command asks for a preview:
 
-````text
-tally/
-  CLAUDE.md
-  AGENTS.md
-  DESIGN.md
-  README.md                 (Tally's own, untouched)
-  CHANGELOG.md
-  LICENSE
-  .gitignore                (Tally's own, with 14 lines added)
-  _local/
-    README.md
-  docs/
-    internal/
-      backlog.md
-      decisions/
-        README.md
-        0001-initial-setup.md
-      release-plans/
-        _unassigned/
-    releases/
-````
-
-````markdown
-# tally
-
-> Counts the words in a folder of text files.
-
-## Project Overview
-
-*Brief description of the project, its purpose, and key technologies.*
-
-## Build and Test Commands
-
-*Commands an agent should know to build, run, and test this project.*
-
-```bash
-# Build
-# Test
-# Run
+```text
+/prisant-powertools:plab-init-project --dry-run
 ```
 
-## Code Style
+The skill printed this report, and wrote nothing:
 
-*Coding conventions, formatters, linters.*
+```text
+Would add      .gitignore (14 lines)
+               _local/README.md, _local/ideas/, _local/research/, _local/design/,
+               _local/plans/, _local/audits/, _local/evidence/
+               AGENTS.md, CLAUDE.md, CHANGELOG.md
+               docs/internal/decisions/README.md, docs/internal/decisions/0001-use-madr.md
+               LICENSE (asks first)
+               .gitattributes (asks first)
+               .worktreeinclude (asks first)
+Already fine   README.md
+Needs a look   (none)
+Not added      (none)
+```
 
-## Conventions
+Below the report, it listed the seven questions that a real run would ask: the project type, one sentence about the project, the check command, the copyright holder, who made the decision, `.gitattributes` and `.worktreeinclude`.
 
-- Use conventional commits (`feat:`, `fix:`, `docs:`, `chore:`)
-- See `CLAUDE.md` for Claude Code-specific rules
-````
+Three files are marked "(asks first)". A real run creates them only after your answer. The other answers only add a line to a file. `.gitattributes` is one of them because Tally already has work in it, and the rule in that file can make existing files show as changed.
 
-The name and the description came from your answers. The italic lines are sections that only you can write, because the skill does not read your code. The conventions below them are fixed text.
+A comparison of every file before and after the run found no difference, ignored files included.
+
+The count of lines is the agent's own, and it can be off. The real run below added 18 lines to `.gitignore`. Read `git diff .gitignore` when the number matters.
 
 ## How to set up a project that already has files
 
 <!-- outcome: ok -->
 
-The copy of Tally had a README, a `.gitignore` with one line in it, a script and two sample notes. It had one commit. The message asked for the standard profile, the general type and the MIT licence:
+The same copy of Tally, this time for real:
 
 ```text
-/plab-init-project --no-onboard
+/prisant-powertools:plab-init-project
 ```
 
-The skill printed this list:
+The skill asked seven questions in one message and stopped. These are three of them:
 
 ```text
-Initializing agentic development infrastructure...
-Profile: standard | Type: general | License: MIT
-
-Created: CLAUDE.md
-Exists:  README.md
-Created: CHANGELOG.md
-Created: LICENSE
-Updated: .gitignore (appended 14 entries)
-Created: _local/
-Created: _local/README.md
-Created: AGENTS.md
-Created: DESIGN.md
-Created: docs/internal/decisions/
-Created: docs/internal/decisions/README.md
-Created: docs/internal/decisions/0001-initial-setup.md
-Created: docs/internal/backlog.md
-Created: docs/internal/release-plans/
-Created: docs/internal/release-plans/_unassigned/
-Created: docs/releases/
-
-Summary: Created 14 files/directories, skipped 1 existing, updated 1.
+1. Which project type? I propose `general`. [...] With no answer, I use `general`.
+[...]
+3. Which one command checks everything? The repository has no tests. With no answer, `AGENTS.md`
+   gets no commands section.
+4. Who holds the copyright? `LICENSE` is missing. There is no stored name and no GitHub owner, so
+   I can't offer one to confirm. [...] With no answer, I create no `LICENSE`, and `README.md` stays
+   without a license section.
 ```
 
-After the list, it said what it had checked and what you may want to change:
+One message answered them all, with a no to `.worktreeinclude`. The skill then wrote the files and printed this:
 
 ```text
-What I checked (high confidence, verified):
-- No `{{...}}` placeholders are left anywhere in the project.
-- Git now ignores `_local/` (confirmed with `git check-ignore`).
-- `README.md` is unchanged.
-- `.gitignore` keeps your `_output/` line, only gained lines, and still uses Windows (CRLF) line endings.
-- The history still has one commit, "Add Tally".
-
-Things you may want to change:
-- `DESIGN.md` can go. Tally is a command-line tool with no screens [...]
-- Two folders are empty, so git won't track them yet. They are `docs/internal/release-plans/_unassigned/`
-  and `docs/releases/`. [...]
-- The new files still have placeholder sections. I didn't fill them in because you used `--no-onboard`.
-  The sections still to write are the build, test and run commands in `AGENTS.md` and the testing and
-  development sections in `CLAUDE.md`. [...]
+Added          .gitignore (18 lines), .gitattributes, LICENSE (MIT, Example Holder),
+               AGENTS.md, CLAUDE.md, CHANGELOG.md,
+               _local/README.md, _local/ideas/, _local/research/, _local/design/,
+               _local/plans/, _local/audits/, _local/evidence/,
+               docs/internal/decisions/README.md,
+               docs/internal/decisions/0001-use-madr.md
+Already fine   README.md
+Needs a look   (none)
+Not added      .worktreeinclude: you said no
 ```
 
-Notice three things. The README is `Exists:` and was not touched. `.gitignore` is the one existing file that changed, and it only gained lines, so the `_output/` line you had is still there. The last note matters: with `--no-onboard`, the build and test sections stay blank, and a later run does not offer to fill them, so you write them yourself.
+This is the whole `AGENTS.md` it wrote:
 
-Nothing was committed. The new files are untracked until you commit them.
+```markdown
+# tally
 
-## How to add the public files to a project
+Counts the words in a folder of text files.
 
-<!-- outcome: ok -->
+## Commands
 
-The same folder, now with the standard files, needed what an open-source project has. This run asked for the public profile:
+- Check everything: `python tally.py notes --top 5`
 
-```text
-/plab-init-project --profile public --no-onboard
+## Where things are
+
+- `_local/` is private to this computer. Git ignores it and most searches skip it, so start at `_local/README.md`, which says what each folder holds.
+- A tracked file never cites a file inside `_local/`, because nobody else has that file. Naming the folder is fine.
+- Decisions are in `docs/internal/decisions/`. Read them before you change how the project is built, and add a record when you make such a change.
+- `CHANGELOG.md` lists what a user would notice. Add to its "Unreleased" section.
+
+## Rules
+
+- Run the check command before you say that work is done.
+- Write commit messages in the conventional form: `feat:`, `fix:`, `docs:`, `chore:`.
+- Never commit a password, a key or an `.env` file.
 ```
 
-The skill found everything from the standard profile and added what was missing:
+Notice three things. Nothing in the file is blank or waits for you to fill it in. The first line under "Commands" is the command from the answer. And Tally's own README is untouched, so it has no license section: adding one would be a change to a file that you already had.
 
-```text
-Initializing agentic development infrastructure...
-Profile: public | Type: general
-
-Exists:  CLAUDE.md
-Exists:  README.md
-Exists:  CHANGELOG.md
-Exists:  LICENSE
-Exists:  .gitignore
-Exists:  _local/
-Exists:  _local/README.md
-Exists:  AGENTS.md
-Exists:  DESIGN.md
-Exists:  docs/internal/decisions/
-Exists:  docs/internal/decisions/README.md
-Exists:  docs/internal/decisions/0001-initial-setup.md
-Exists:  docs/internal/backlog.md
-Exists:  docs/internal/release-plans/
-Exists:  docs/internal/release-plans/_unassigned/
-Exists:  docs/releases/
-Created: CONTRIBUTING.md
-Created: CODE_OF_CONDUCT.md
-Created: SECURITY.md
-Created: .github/PULL_REQUEST_TEMPLATE.md
-Created: .github/ISSUE_TEMPLATE/bug_report.yml
-Created: .github/ISSUE_TEMPLATE/feature_request.yml
-Created: .github/ISSUE_TEMPLATE/config.yml
-
-Summary: Created 7 files/directories, skipped 16 existing.
-```
-
-Notice that sixteen items from the standard profile are `Exists:`, and the skill created seven. It lists the issue templates as files, and it does not give `.github/` a line of its own.
-
-One file now says something that is no longer true. `docs/internal/decisions/0001-initial-setup.md` records that the project was set up with the `standard` profile. The skill never edits a file that exists, so it still says that. To record the change, write a new decision record that replaces the first.
+Nothing was committed. `git status` shows one changed file, `.gitignore`, and the new ones.
 
 ## How to run it again
 
 <!-- outcome: empty -->
 
-In the same session, the agent ran the skill a second time with the same arguments:
+The files from the run above were in place, and the skill ran once more in the same folder:
 
 ```text
-/plab-init-project --profile public --no-onboard
+/prisant-powertools:plab-init-project --type general
 ```
 
 ```text
-Initializing agentic development infrastructure...
-Profile: public | Type: general
+I've checked the repository and have one question before I finish.
 
-Exists:  CLAUDE.md
-Exists:  README.md
-[...]
-Exists:  .github/ISSUE_TEMPLATE/feature_request.yml
-Exists:  .github/ISSUE_TEMPLATE/config.yml
+1. Add `.worktreeinclude`? It would hold four lines (`.env`, `.env.local`, `CLAUDE.local.md`,
+   `.claude/settings.local.json`). Claude Code copies those ignored files into each new worktree.
+   If you don't answer, I won't add it.
 
-Summary: Created 0 files/directories, skipped 23 existing.
+Nothing else needs your input, so I haven't written anything yet. [...]
 ```
 
-Nothing was created, and nothing was changed. Seven items created in the second example plus sixteen skipped there make the twenty-three skipped here. The agent also compared a hash of every file before and after the run, and the two matched. `.gitignore` was not marked `Updated:`, because it already held every line of the base template, including `_local/`.
+The only question is about the one file that got a no the first time. The skill does not remember a no, because it stores nothing except the license holder. Everything else was already in place, and a comparison of every file showed no change.
 
-That is the answer to "is it safe to run twice?". Run it again whenever you are unsure, and read the summary line. A run that creates nothing is not a failure.
+So it is safe to run twice. Run it again after a fresh clone too, because a clone does not carry the `_local/` folders.
 
-## How to fill the sections the skill left blank
+## How to check a public repository without changing it
 
 <!-- outcome: ok -->
 
-The first example passed `--no-onboard`, so the build, test and run sections of `AGENTS.md` stayed as the text above shows. A later run will not offer to fill them, because onboarding changes only files that the same run created. Write them yourself. For Tally, the agent that ran the skill said what belongs there:
+A dry run is also a quick inspection. This one looked at a clone of a real public repository, [`agent-resource-monitor`](https://github.com/prisant-labs/agent-resource-monitor):
 
 ```text
-Tally already has useful content for them: `python tally.py notes --top 5`, the Python 3.10
-requirement, and the `ignore.txt` skip list. [...] `tally.py` reads `ignore.txt` from the folder you run
-it in, not from the script's own folder. [...] `AGENTS.md` should mention it when you write the run
-commands.
+/prisant-powertools:plab-init-project --profile public --dry-run
 ```
-
-Take such a note as a starting point and check it against your code. Without onboarding, the skill has said what to write and has not written it.
-
-## How to read the summary line
-
-<!-- outcome: ok -->
-
-Each run above ended in one line. Put side by side, they show how to tell what happened:
 
 ```text
-Summary: Created 14 files/directories, skipped 1 existing, updated 1.
-Summary: Created 7 files/directories, skipped 16 existing.
-Summary: Created 0 files/directories, skipped 23 existing.
+Would add      .gitignore (14 lines: [...])
+               .gitattributes (asks first: the repository already has work in it, so existing files may show as changed)
+               _local/README.md, _local/ideas/, _local/research/, _local/design/, _local/plans/,
+                 _local/audits/, _local/evidence/
+               CLAUDE.md
+               docs/internal/decisions/0001-use-madr.md (asks first: who made the decision)
+               docs/internal/decisions/README.md
+               CONTRIBUTING.md (asks first: the one command that checks everything)
+               CODE_OF_CONDUCT.md (asks first: how to report a conduct problem)
+               SECURITY.md
+               [...]
+               .worktreeinclude (asks first)
+Already fine   README.md, CHANGELOG.md, LICENSE, AGENTS.md
+Needs a look   Private vulnerability reporting is off on this public repository.
+                 Nothing is offered. The setting is under Settings, then "Advanced Security"
+Not added      none
 ```
 
-The first run created fourteen items, skipped Tally's README, and changed `.gitignore`. Only the first line has `updated`, because only that run touched an existing file. The three numbers add up to the item list: fourteen, one and one are the sixteen items of the standard profile, and sixteen and seven are the twenty-three of the public one. When `Created` is not what you expected, read the `Exists:` lines above it. The skill does not say why a file exists, only that it does.
+"Needs a look" is the list to read first. Here it found that GitHub's private reporting was switched off. The `SECURITY.md` that the skill would add sends people to that feature, so switch it on before you publish the file. The skill never changes a GitHub setting itself. The conditions it looks for are in the [reference](reference.md#needs-a-look).
+
+The skill also asked GitHub whether the owner already shares files such as `CONTRIBUTING.md` for all its repositories. This owner shares none, so the skill would create them.

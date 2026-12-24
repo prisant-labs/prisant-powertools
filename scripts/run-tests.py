@@ -112,6 +112,8 @@ COMMANDS = [
     "python3 skills/plab-docs-write/scripts/page-check.py --self-test",
     "python3 skills/plab-docs-write/scripts/commit-pages.py --self-test",
     "python3 skills/plab-docs-write/scripts/test-write-scripts.py",
+    "python3 skills/plab-init-project/scripts/scaffold-check.py --self-test",
+    "python3 skills/plab-init-project/scripts/scaffold-check.py text",
     "python3 scripts/skill-docs-check.py",
     "python3 skills/plab-wrap-session/scripts/test-check-log.py",
     "python3 skills/plab-wrap-session/scripts/test-derive-log-facts.py",

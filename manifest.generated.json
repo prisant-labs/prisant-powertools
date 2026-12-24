@@ -47,7 +47,7 @@
     {
       "name": "plab-init-project",
       "path": "skills/plab-init-project/SKILL.md",
-      "description": "Initialize agentic development infrastructure in a project. Creates standardized folders and seed files: AGENTS.md (open standard agent instructions), CLAUDE.md (Claude-specific overlay), session logs written to gitignored _local/_session-logs/, and MADR v4 decision records. Three profiles: minimal (experiments), standard (working projects), public (open source). Non-destructive and idempotent - safe to run against an existing repository. Use when setting up a new project for AI-assisted development, or when adding agent support to an existing repo. Explicit invocation only: run /plab-init-project; it does not fire on its own. Pairs with /plab-wrap-session and /plab-continue-session, which write and read the session logs it scaffolds."
+      "description": "Initialize agentic development infrastructure in a project. Creates standardized folders and seed files: AGENTS.md (open standard agent instructions), CLAUDE.md (Claude-specific overlay), a private _local/ folder with a routing table, and MADR v4 decision records. Three profiles: minimal (experiments), standard (working projects), public (open source). Non-destructive and idempotent - safe to run against an existing repository. Use when setting up a new project for AI-assisted development, or when adding agent support to an existing repo. Explicit invocation only: run /plab-init-project; it does not fire on its own. Pairs with /plab-wrap-session and /plab-continue-session, which write and read the session logs in _local/."
     },
     {
       "name": "plab-org-profile-readme",

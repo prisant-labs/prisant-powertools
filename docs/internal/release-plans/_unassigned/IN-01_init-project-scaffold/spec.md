@@ -22,7 +22,7 @@ priority: P2
 **Last updated:** 2026-12-24 by claude (Opus 5.6)
 **Linked plan:** `implementation-plan.md`, approved by the maintainer on 2026-12-24
 **Open questions:** 0
-**Revisions:** 3
+**Revisions:** 4
 
 ### Acceptance Criteria Fulfillment
 
@@ -122,7 +122,7 @@ This spec defines the version that closes those gaps. It covers creating files a
 ### How it treats what is already there
 
 14. A fresh clone of a repository that already has a few files is the normal case, not the exception [S1]. The skill needs no separate flag for it [S3].
-15. The skill makes two kinds of change without asking about each one: it creates a missing file, and it adds missing lines to the end of `.gitignore`. Every other change to an existing file is shown first and needs a yes [S1, S6].
+15. The skill makes two kinds of change without asking about each one: it creates a missing file, where a file under another usual name or in another usual place is not missing, and it adds missing lines to the end of `.gitignore`. Every other change to an existing file is shown first and needs a yes [S1, S6].
 16. Three creations also need a yes: `.gitattributes` in a repository that already has work in it [S3], `.worktreeinclude` [S1], and `LICENSE`, whose holder must be confirmed [S1].
 17. A question that gets no answer means the change is not made. [model-inference]
 18. `--dry-run` prints the report and writes nothing at all, inside or outside the repository [S1, S3]. Version 1.3.1 saves its preview inside the repository [S6]. A dry run asks no questions, and marks each item that a real run would ask about. [model-inference]
@@ -254,10 +254,10 @@ A question is asked only when its answer is needed for a file this run would cre
 | Which project type? The skill proposes one | `--type` is not given | `general` (D3) |
 | What is this project, in one sentence? | `README.md` or `AGENTS.md` is missing | The sentence is left out |
 | Which one command checks everything? | `AGENTS.md` or `CONTRIBUTING.md` is missing | No commands section |
-| The facts a project type asks for, in one question | `AGENTS.md` is missing and the type has some | Those sentences are left out |
+| The facts a project type asks for, in one question | `AGENTS.md` or a tracked file of the type will be created, and the type has some | Those sentences are left out |
 | Who holds the copyright? Or: is this stored name still right? | `LICENSE` is missing | No `LICENSE` |
 | Who made this decision? | `0001-use-madr.md` will be created | No `decision-makers` field |
-| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created | No `CODE_OF_CONDUCT.md` |
+| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created, or holds the 1.3.1 text and could be replaced | No new `CODE_OF_CONDUCT.md` |
 | Add `.gitattributes`? | The repository already has work in it | No `.gitattributes` |
 | Add `.worktreeinclude`? | It is missing | No `.worktreeinclude` |
 | Apply this offered change? One question for each | A "Needs a look" condition has an offer | The file stays as it is |
@@ -311,7 +311,7 @@ This list is closed. A condition that is not in it is not reported, so that a re
 | Files inside `_local/` are tracked by Git | Nothing. Report only |
 | `_local/README.md` has no routing table, or its table lacks a folder this run creates | Add the table, or the missing rows. When the file is the 1.3.1 template, replace it |
 | `_local/README.md` says the folder is safe to delete wholesale | Remove that sentence |
-| `_local/` holds folders that neither the tables above nor 1.3.1's own `plab-init-project/` account for | Nothing. They stay where they are |
+| `_local/` holds folders that neither the routing table, nor any project type, nor 1.3.1's own `plab-init-project/` accounts for | Nothing. They stay where they are |
 | `LICENSE` names a holder other than the one stored for this owner | Nothing. Report only |
 | `CODE_OF_CONDUCT.md` or `SECURITY.md` still holds the 1.3.1 template text | Replace it with the new text |
 | The repository is public and GitHub's private vulnerability reporting is off | Nothing. Say where the setting is |
@@ -382,6 +382,7 @@ The lists are shortened here. An existing `.gitignore` that gets new lines is li
 | 2026-12-23 | claude | clarified | An independent review of the draft found fifteen problems, and all were fixed. The main ones: AC-12 now bars a first record where any exists, as the maintainer ruled; the report has a fourth list; the questions, the second faulty fixture and the `.gitattributes` content are written out; AC-27 to AC-30 are new; and proposals the maintainer never ruled on are no longer credited to the maintainer. |
 | 2026-12-23 | claude | changed | The maintainer answered D2, D3 and D7. AC-25 no longer treats the two retired types as a special case. It now covers any unknown type. |
 | 2026-12-24 | claude | changed | The maintainer accepted D4, D5, D6 and the spec as a whole, and the status is now `committed`. AC-14 gains the case of a repository with no GitHub owner, from D5. |
+| 2026-12-24 | claude | clarified | A review of the finished build found four gaps, and none changes a criterion. A file such as `LICENSE.txt` or `.github/SECURITY.md` counts as there, so no second copy is made (requirement 15). The project facts are also asked for when only `DESIGN.md` or `data/README.md` needs them. A folder of any project type is a known folder in `_local/`. The conduct contact is also asked for when an old code of conduct could be replaced. |
 
 ## Sources & Evidence
 

@@ -93,7 +93,7 @@ Aggregate the specs and plans of one release into a folder, and gate the tag on 
 
 ### plab-init-project
 
-Scaffold `AGENTS.md`, `CLAUDE.md`, a gitignored session-log folder and decision records into a repository, in one of three profiles. Non-destructive and safe to run again.
+Scaffold `AGENTS.md`, `CLAUDE.md`, a private `_local/` folder and decision records into a repository, in one of three profiles and eight project types. It asks first, shows every change to an existing file, and `--dry-run` writes nothing. `skills/plab-init-project/scripts/scaffold-check.py` gates its text.
 
 **Invocation:** manual only (`disable-model-invocation: true`). `/plab-init-project`.
 

@@ -1,449 +1,338 @@
-# Seed Templates
+# Seed templates
 
-All file templates created by init-project. Variables are replaced at creation time.
+The text of every file this skill creates. Each file is finished when it is written: a line whose answer is not known is left out, never left blank.
 
-## Template Variables
+## Contents
 
-| Variable | Source | Example |
-|----------|--------|---------|
-| `{{PROJECT_NAME}}` | User input or directory name | `my-project` |
-| `{{DESCRIPTION}}` | User input | `A tool for analyzing survey data` |
-| `{{DATE}}` | System clock | `2026-05-28` |
-| `{{YEAR}}` | System clock | `2026` |
-| `{{PROFILE}}` | User selection | `standard` |
-| `{{LICENSE}}` | User selection | `MIT` |
+- [How to use a template](#how-to-use-a-template)
+- [Files for agents](#files-for-agents): `CLAUDE.md`, `AGENTS.md`
+- [Files for people](#files-for-people): `README.md`, `CHANGELOG.md`, `LICENSE`
+- [The private folder](#the-private-folder): `_local/README.md`
+- [Decision records](#decision-records)
+- [Community files](#community-files)
+- [Files a project type adds](#files-a-project-type-adds): `DESIGN.md`, `STYLE.md`, `data/README.md`
+- [Git files](#git-files): `.gitignore`, `.gitattributes`, `.worktreeinclude`
 
-> **v1.2.0 note:** `{{AGENT}}` and `{{AGENT_LIST}}` variables removed. v1.1.x scaffolded per-agent CONTEXT.md and TODO.md files inside `AGENTS/<agent>/`. v1.2.0 drops these because per-agent context overlaps with `AGENTS.md` (open standard, agent-neutral) and `CLAUDE.md` (Claude-specific overlay). See `folder-spine.md` for the naming clarification.
+## How to use a template
+
+1. Replace each variable with its value.
+2. A line marked `[only if ...]` is written without its mark when the condition holds, and left out when it does not. A mark on a heading covers its whole section, down to the next heading.
+3. A heading left with nothing under it is left out too.
+4. A template that names a file which this repository keeps under another name or in another place names the real one. That covers `CHANGELOG.md`, `LICENSE` and the decision records folder. Leave out the sentence about an "Unreleased" section when the real changelog has none.
+5. The text between the two rows of four backticks is the file. The backticks are not part of it.
+
+| Variable | Where the value comes from |
+|---|---|
+| `{{PROJECT_NAME}}` | The name of the project's folder |
+| `{{DESCRIPTION}}` | The maintainer's one sentence about the project |
+| `{{DATE}}` | Today, as `YYYY-MM-DD` |
+| `{{YEAR}}` | This year |
+| `{{LICENSE}}` | `MIT`, or `Apache-2.0` with `--license apache`. For a `LICENSE` that already exists, the license it holds |
+| `{{HOLDER}}` | The confirmed copyright holder. Never guess it |
+| `{{CHECK_COMMAND}}` | The one command that checks everything, as the maintainer gave it |
+| `{{DECISION_MAKER}}` | The person the maintainer named. Never an agent, and never a guess |
+| `{{GOTCHAS}}` | The sentences for the project type that apply, from `project-types.md`, one bullet for each |
+| `{{CONDUCT_CONTACT}}` | How to report a conduct problem, as the maintainer gave it |
 
 ---
 
-## Root Files
+## Files for agents
 
-### CLAUDE.md (All profiles)
+### CLAUDE.md
 
-```markdown
-# Claude Code Instructions
+````markdown
+# Claude Code instructions
 
-## Project Context
+The instructions for this repository are in AGENTS.md, which every coding agent reads. The next line loads them.
 
-- **{{PROJECT_NAME}}** - {{DESCRIPTION}}
-- Created: {{DATE}}
+@AGENTS.md
+````
 
-## Repository Structure
+The `@AGENTS.md` line must stand alone, outside any code span or code block. Claude Code ignores an import written inside one.
 
-*Update this section as the project evolves.*
+### AGENTS.md
+
+````markdown
+# {{PROJECT_NAME}}
+
+{{DESCRIPTION}}    [only if a description was given]
+
+## Commands    [only if a check command was given]
+
+- Check everything: `{{CHECK_COMMAND}}`
+
+## Where things are
+
+- `_local/` is private to this computer. Git ignores it and most searches skip it, so start at `_local/README.md`, which says what each folder holds.
+- A tracked file never cites a file inside `_local/`, because nobody else has that file. Naming the folder is fine.
+- Decisions are in `docs/internal/decisions/`. Read them before you change how the project is built, and add a record when you make such a change.    [only if the profile is standard or public]
+- `CHANGELOG.md` lists what a user would notice. Add to its "Unreleased" section.
 
 ## Rules
 
-- Use conventional commits for commit messages (`feat:`, `fix:`, `docs:`, `chore:`)
-- Never commit secrets, credentials, or `.env` files
-- Prefer editing existing files over creating new ones
+- Run the check command before you say that work is done.    [only if a check command was given]
+- Write commit messages in the conventional form: `feat:`, `fix:`, `docs:`, `chore:`.
+- Never commit a password, a key or an `.env` file.
 
-## Conventions
+## Gotchas    [only if at least one sentence for the project type applies]
 
-*Add project-specific coding conventions here.*
+{{GOTCHAS}}
+````
 
-## Testing
+When the repository already keeps its decision records in another folder, the "Decisions are in" line names that folder.
 
-*Add test commands and testing conventions here.*
+---
 
-## Development
+## Files for people
 
-*Add build, run, and development workflow commands here.*
-```
+### README.md
 
-### README.md (All profiles)
-
-```markdown
+````markdown
 # {{PROJECT_NAME}}
 
-{{DESCRIPTION}}
+{{DESCRIPTION}}    [only if a description was given]
 
-## Overview
+[CHANGELOG.md](CHANGELOG.md) says what changed and when.
 
-*Brief description of what this project does.*
+## License    [only if a LICENSE exists or was created]
 
-## Getting Started
+{{LICENSE}}. See [LICENSE](LICENSE).
+````
 
-*Instructions for getting started.*
+### CHANGELOG.md
 
-## License
-
-This project is licensed under the {{LICENSE}} License - see [LICENSE](LICENSE) for details.
-```
-
-### CHANGELOG.md (All profiles)
-
-```markdown
+````markdown
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Changes that a user of this project would notice. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Added
-- Initial project structure
-```
 
-### AGENTS.md (standard+ only)
+- The project's first files.
+````
 
-This file follows the [agents.md open standard](https://agents.md/) from the Agentic AI Foundation. It is read by any AI agent that recognises the standard (Claude, Codex, Cursor, Windsurf, and others). Keep it agent-neutral; Claude-specific overlays go in `CLAUDE.md`.
+### LICENSE, for MIT
 
-```markdown
-# {{PROJECT_NAME}}
+````text
+MIT License
 
-> {{DESCRIPTION}}
+Copyright (c) {{YEAR}} {{HOLDER}}
 
-## Project Overview
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-*Brief description of the project, its purpose, and key technologies.*
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-## Build and Test Commands
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
 
-*Commands an agent should know to build, run, and test this project.*
+### LICENSE, for Apache-2.0
 
-```bash
-# Build
-# Test
-# Run
-```
-
-## Code Style
-
-*Coding conventions, formatters, linters.*
-
-## Conventions
-
-- Use conventional commits (`feat:`, `fix:`, `docs:`, `chore:`)
-- See `CLAUDE.md` for Claude Code-specific rules
-- Record architectural decisions as MADR v4 ADRs in `docs/internal/decisions/` (see that directory's `README.md`)
-
-## Working Folders
-
-- `_local/_session-logs/` - chronological session logs from all agents (gitignored)
-- `_local/` - per-machine scratch (gitignored)
-
-## Key Files
-
-- `CLAUDE.md` - Claude Code overlay (Claude-specific rules)
-- `CHANGELOG.md` - Version history
-- `docs/internal/decisions/` - Architecture Decision Records (MADR v4)
-- `docs/internal/release-plans/` - In-progress release plans with per-effort spec/plan folders
-```
-
-### DESIGN.md (standard+ only)
-
-```markdown
-# Design System
-
-> Design system for {{PROJECT_NAME}}. AI agents should reference this file when generating UI components, styles, or layouts.
-
-## Visual Theme & Atmosphere
-
-*Describe the overall mood, visual density, and design philosophy.*
-
-## Color Palette
-
-| Role | Value | Usage |
-|------|-------|-------|
-| Primary | #1A73E8 | Buttons, links, key actions |
-| Secondary | #34A853 | Success states, confirmations |
-| Background | #FFFFFF | Page background |
-| Surface | #F8F9FA | Cards, panels |
-| Error | #EA4335 | Error states, destructive actions |
-| Text Primary | #202124 | Body text |
-| Text Secondary | #5F6368 | Captions, labels |
-
-## Typography
-
-| Element | Font | Size | Weight |
-|---------|------|------|--------|
-| Heading 1 | Inter, sans-serif | 32px | 700 |
-| Heading 2 | Inter, sans-serif | 24px | 600 |
-| Body | Inter, sans-serif | 16px | 400 |
-| Caption | Inter, sans-serif | 12px | 400 |
-
-## Spacing
-
-- Base unit: 8px
-- Scale: 4, 8, 16, 24, 32, 48px
-
-## Component Styles
-
-| Component | Border Radius | Shadow | Border |
-|-----------|---------------|--------|--------|
-| Button | 8px | none | none |
-| Card | 12px | 0 1px 3px rgba(0,0,0,0.12) | none |
-| Input | 6px | none | 1px solid #DADCE0 |
-
-## Layout Principles
-
-*Grid system, max-width, responsive breakpoints.*
-
-## Do's and Don'ts
-
-**Do:**
-- *List design principles to follow*
-
-**Don't:**
-- *List anti-patterns to avoid*
-```
+Download the text from https://www.apache.org/licenses/LICENSE-2.0.txt, and do not write it from memory. In its appendix, replace the copyright notice with `Copyright {{YEAR}} {{HOLDER}}`. If the download fails, create no `LICENSE`, and say so under "Not added, and why".
 
 ---
 
-## Documentation Files
+## The private folder
 
-### docs/internal/decisions/README.md (standard+ only)
+### _local/README.md
 
-```markdown
-# Architecture Decision Records
+````markdown
+# _local/
 
-This directory tracks architectural decisions for {{PROJECT_NAME}} using the [MADR v4](https://github.com/adr/madr) (Markdown Architectural Decision Records) format.
+This folder is private to this computer. Git ignores it, so nobody else gets these files and Git does not back them up. Only your own backups protect them. **Do not delete the whole folder:** it holds session logs and decision records.
 
-## What Goes Here
+## What goes where
 
-One numbered markdown file per decision: `nnnn-title-in-kebab-case.md` (e.g., `0001-initial-setup.md`, `0002-use-postgres-over-mysql.md`).
+| Folder | What goes here | Created |
+|---|---|---|
+| `ideas/` | Something we might do | at the start |
+| `research/` | Something we are finding out | at the start |
+| `design/` | How it looks and works: `direction/` for the big picture, `screens/` for whole pages, `details/` for one control or state | at the start; the three inner folders on first use |
+| `plans/` | Something we intend to do | at the start |
+| `audits/` | A review of work already done | at the start |
+| `evidence/` | Proof: test runs, screenshots, measurements | at the start |
+| `reference/` | Material someone else made | on first use |
+| `tools/` | Scripts that do not ship | on first use |
+| `archive/` | Finished work, at its old path | on first use |
+| `_tmp/` | Anything here may be deleted | on first use |
+| `_session-logs/` | Written by `plab-wrap-session`. Keep | on first use |
+| `decisions/` | Written by `plab-resolve-open-items`. Keep | on first use |
+| `_status/` | Written by `plab-current-status`. Keep | on first use |
+| `_shipped/` | Written by `plab-ship`. Keep | on first use |
 
-**Create an ADR when:**
+## Names
 
-- A decision affects project architecture, structure, or conventions
-- Multiple alternatives were considered
-- A future reader (human or AI agent) would ask "why was this done this way?"
-- The decision is hard to reverse
+Start a dated file with its date: `2026-12-24_short-title.md`. Files then sort in the order they were written.
 
-**Don't create an ADR for:**
+## When to move something to docs/internal/
 
-- Implementation details (variable names, minor refactors)
-- Trivially reversible choices
-- Personal preferences with no structural impact
+Move it when any of these is true:
 
-## Expected Behavior
+- Tracked work needs to cite it.
+- It still applies after the session that wrote it.
+- Someone without this computer would need it.
+````
 
-### For human contributors
+Add one row to the table for each folder the project type adds. The rows are in `project-types.md`.
 
-Before making a significant architectural change, write a `proposed` ADR describing the options and preferred outcome. Move it to `accepted` once the decision lands.
-
-### For AI agents (claude, codex, and others)
-
-You are expected to read this directory before making architectural changes and to create ADRs when you make architectural decisions yourselves. Use `decision-makers: [claude]` or `decision-makers: [codex]` in the frontmatter.
-
-**Important:** If you see a pattern in the code that looks wrong or non-standard, check this directory first. The most valuable ADRs are the ones that document intentional choices that look incorrect to an outsider - without them, you may "correct" a deliberate decision and undo work.
-
-## Format
-
-Use the MADR v4 template. Required sections:
-
-1. **Title** - short, captures problem + solution
-2. **Context and Problem Statement**
-3. **Considered Options**
-4. **Decision Outcome** - chosen option + justification
-
-Optional sections: Decision Drivers, Consequences, Confirmation, Pros and Cons of the Options, More Information.
-
-### Optional YAML frontmatter
-
-```yaml
 ---
-status: "proposed | accepted | rejected | deprecated | superseded by ADR-0123"
-date: YYYY-MM-DD
-decision-makers: [jp, claude]
-consulted: []
-informed: []
----
-```
 
-## Lifecycle
+## Decision records
 
-```
-proposed -> accepted -> [deprecated | superseded by ADR-NNNN]
-proposed -> rejected
-```
+### docs/internal/decisions/README.md
 
-Once an ADR is `accepted`, treat it as immutable history. New circumstances get a new ADR that supersedes the old one - don't rewrite the original.
+````markdown
+# Decision records
 
-## Outcomes This Directory Enables
+One file for each decision about how this project is built, in the [MADR 4.0.0](https://adr.github.io/madr/) format. [The first record](0001-use-madr.md) says why.
 
-- **Traceability:** every non-trivial architectural choice has a "why" that survives turnover
-- **Coherence across agents:** Claude and Codex read the same directory and respect the same decisions
-- **Safe refactoring:** future work can check this directory before "correcting" intentional patterns
-- **Audit trail:** the decision history is git-tracked, reviewable, and cross-referenceable
+## What goes here
 
-## References
+- A choice that shapes the project and is hard to undo.
+- A choice between real options, where someone would later ask why.
+- A choice that looks like a mistake and is not one.
 
-- MADR v4 standard: https://github.com/adr/madr
-- ADR hub: https://adr.github.io/
-```
+A small choice that is easy to undo does not need a record.
 
-### docs/internal/decisions/0001-initial-setup.md (standard+ only)
+## File names
 
-```markdown
+Use the next free number and a short title: `0002-use-sqlite.md`.
+
+## The life of a record
+
+A record starts as `proposed` and becomes `accepted` or `rejected`. An accepted record is history, so do not rewrite it. When a decision changes, write a new record, and mark the old one `superseded by ADR-0002`, with the new record's number. A decision that no longer applies and has no replacement is `deprecated`.
+````
+
+### docs/internal/decisions/0001-use-madr.md
+
+````markdown
 ---
 status: accepted
 date: {{DATE}}
-decision-makers: [jp]
+decision-makers: [{{DECISION_MAKER}}]    [only if a name was given]
 ---
 
-# 1. Project Initialization
+# Record decisions as MADR files
+
+**In short:** Decisions about how this project is built are written down as short Markdown files in this folder, in the MADR 4.0.0 format.
 
 ## Context and Problem Statement
 
-New project {{PROJECT_NAME}} is being initialized. We need to establish base structure, conventions, and tracking infrastructure before any meaningful work begins.
+People and coding agents both change this project. Neither can tell a deliberate choice from an accident unless the reason is written down. Where and how should decisions be recorded?
+
+## Decision Drivers
+
+- An agent must find the decisions without being told where they are.
+- A record must show the options that were turned down, so that they are not proposed again.
+- Records must live with the code and need no other service.
 
 ## Considered Options
 
-- Ad-hoc scaffolding (create folders as needed)
-- prisant-utilities `plab-init-project` skill with `{{PROFILE}}` profile
-- Copy structure from an existing project
+- MADR files in the repository
+- An issue for each decision
+- No records
 
 ## Decision Outcome
 
-Chosen: **prisant-utilities `plab-init-project` skill with `{{PROFILE}}` profile.**
-
-Configuration:
-
-- Profile: `{{PROFILE}}`
-- License: {{LICENSE}}
-- Changelog: Keep a Changelog format
-- Decisions: MADR v4 in `docs/internal/decisions/`
-- Gitignored scratch: `_local/`
-- Session logs: `_local/_session-logs/` (gitignored, written on first use)
-- Agent instructions: `AGENTS.md` (open standard) + `CLAUDE.md` (Claude Code overlay)
+Chosen option: "MADR files in the repository", because it is the only option that keeps the reasons beside the code and in a fixed shape.
 
 ### Consequences
 
-- Standardized agentic infrastructure from day one
-- Decision history tracked in MADR v4 format
-- `_local/` available for per-machine scratch without polluting git
-- AGENTS.md and CLAUDE.md split keeps agent-neutral instructions separate from Claude-specific rules
-- Future scaling: profile can be upgraded (minimal -> standard -> public) by re-running init-project non-destructively
-```
+- Good, because an agent reads the same records as a person.
+- Bad, because a record takes a few minutes to write.
 
-### docs/internal/backlog.md (standard+ only)
+### Confirmation
 
-```markdown
-# Backlog
+A change to how the project is built arrives with a record, or names the record it follows.
 
-| ID | Title | Type | Status | GH | Release |
-|----|-------|------|--------|----|---------|
-```
+## Pros and Cons of the Options
+
+### MADR files in the repository
+
+- Good, because the records have the same history and backups as the code.
+- Bad, because nobody is reminded to write one.
+
+### An issue for each decision
+
+- Good, because a discussion can happen in the same place.
+- Bad, because a clone does not carry the issues.
+
+### No records
+
+- Good, because it costs nothing now.
+- Bad, because settled questions come back.
+
+## More Information
+
+The format is described at https://adr.github.io/madr/.
+````
 
 ---
 
-## Community Files
+## Community files
 
-### CONTRIBUTING.md (public only)
+`CODE_OF_CONDUCT.md` has its own file, `code-of-conduct.md`, because its text is under a different license.
 
-```markdown
+### CONTRIBUTING.md
+
+````markdown
 # Contributing to {{PROJECT_NAME}}
 
-Thank you for your interest in contributing!
+Thank you for helping.
 
-## How to Contribute
+## Make a change
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Make your changes
-4. Run any tests
-5. Commit with a descriptive message
-6. Push to your fork
-7. Open a Pull Request
+1. Fork the repository and create a branch.
+2. Make your change.
+3. Run `{{CHECK_COMMAND}}` and fix what it reports.    [only if a check command was given]
+4. Commit with a message in the conventional form, such as `fix: handle an empty file`.
+5. Open a pull request that says what changed and why.
 
-## Reporting Bugs
+## Report a bug
 
-Please open a [GitHub Issue](../../issues/new?template=bug_report.yml) with:
-- Steps to reproduce
-- Expected behavior
-- Actual behavior
-- Environment details
+[Open an issue](../../issues/new/choose). Say what you did, what you expected and what happened.
 
-## Code of Conduct
+## Conduct    [only if a code of conduct exists, was created, or comes from the owner's .github repository]
 
-This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md).
-```
+This project has a code of conduct. The Code of conduct link on the repository's main page has the text.
+````
 
-### CODE_OF_CONDUCT.md (public only)
+When a line is left out, number the steps again.
 
-```markdown
-# Contributor Covenant Code of Conduct
+### SECURITY.md
 
-## Our Pledge
+````markdown
+# Security policy
 
-We as members, contributors, and leaders pledge to make participation in our
-community a harassment-free experience for everyone.
+Please do not report a vulnerability in a public issue. Report it privately on the repository's Security tab, with "Report a vulnerability".
 
-## Our Standards
+Say how to reproduce the problem and what someone could do with it. One person maintains this project, so there is no promised response time.
+````
 
-Examples of behavior that contributes to a positive environment:
-- Using welcoming and inclusive language
-- Being respectful of differing viewpoints and experiences
-- Gracefully accepting constructive criticism
-- Focusing on what is best for the community
+### .github/PULL_REQUEST_TEMPLATE.md
 
-## Enforcement
+````markdown
+**What this changes, and why:**
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainers. All complaints will be reviewed and
-investigated.
+**How it was checked:**
+````
 
-## Attribution
+### .github/ISSUE_TEMPLATE/bug_report.yml
 
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/), version 2.1.
-```
-
-### SECURITY.md (public only)
-
-```markdown
-# Security Policy
-
-## Reporting a Vulnerability
-
-If you discover a security vulnerability, please report it responsibly:
-
-1. **Do NOT open a public issue**
-2. Email the maintainers or use GitHub's [private vulnerability reporting](../../security/advisories/new)
-3. Include steps to reproduce, impact assessment, and any suggested fixes
-
-We will acknowledge receipt within 48 hours and provide a detailed response
-within 5 business days.
-
-## Supported Versions
-
-| Version | Supported |
-|---------|-----------|
-| Latest  | Yes       |
-```
-
----
-
-## GitHub Templates
-
-### .github/PULL_REQUEST_TEMPLATE.md (public only)
-
-```markdown
-## Summary
-
-<!-- Brief description of changes -->
-
-## Changes
-
-- 
-
-## Testing
-
-- [ ] Tests pass
-- [ ] Manual verification completed
-
-## Related Issues
-
-<!-- Closes #XX, Fixes #YY -->
-```
-
-### .github/ISSUE_TEMPLATE/bug_report.yml (public only)
-
-```yaml
+````yaml
 name: Bug Report
 description: Report a bug or unexpected behavior
 labels: ["bug"]
@@ -467,11 +356,11 @@ body:
     attributes:
       label: Environment
       description: OS, version, relevant tools
-```
+````
 
-### .github/ISSUE_TEMPLATE/feature_request.yml (public only)
+### .github/ISSUE_TEMPLATE/feature_request.yml
 
-```yaml
+````yaml
 name: Feature Request
 description: Suggest a new feature or improvement
 labels: ["enhancement"]
@@ -490,79 +379,52 @@ body:
       description: How should this work?
     validations:
       required: true
-```
+````
 
-### .github/ISSUE_TEMPLATE/config.yml (public only)
+### .github/ISSUE_TEMPLATE/config.yml
 
-```yaml
+````yaml
 blank_issues_enabled: true
-```
+````
 
 ---
 
-## License Files
+## Files a project type adds
 
-### LICENSE - MIT (All profiles, default)
+### DESIGN.md
 
-```
-MIT License
+````markdown
+# Design
 
-Copyright (c) {{YEAR}} {{PROJECT_NAME}}
+Settled design decisions are recorded here. None is settled yet. Work in progress is in the private `_local/design/` folder.
+````
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+### STYLE.md
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+````markdown
+# Style
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+Settled rules on voice and spelling are recorded here. None is settled yet.
+````
 
-### LICENSE - Apache-2.0 (All profiles, when `--license apache`)
+### data/README.md
 
-Use the standard Apache License, Version 2.0 text from https://www.apache.org/licenses/LICENSE-2.0.txt with `{{YEAR}}` and `{{PROJECT_NAME}}` substituted in the copyright notice.
+````markdown
+# Data
 
-### _local/README.md (All profiles)
+This folder holds the catalog's entries.
+````
 
-```markdown
-# _local/
+When the maintainer names a schema, add this sentence with its path: "Each entry follows the schema in `path/to/schema`."
 
-This directory is **gitignored**. Use it for untracked local files - personal notes, drafts, experimental outputs, init-project's own reports (dry-run, onboarding), and session logs.
+---
 
-## Rules
+## Git files
 
-- **Nothing here is backed up via git.** If you care about it, move it elsewhere before committing.
-- **Not for shared work.** Files here never reach other contributors or other machines.
-- **Safe to delete wholesale.** If `_local/` ever feels crowded, archive what matters and clear the rest.
+### .gitignore
 
-## Typical Contents
-
-- `_session-logs/` - chronological session logs from all agents (created on first use)
-- `plab-init-project/` - init-project's own dry-run and onboarding reports
-- `backup/` - archived legacy files from migrations (kept outside git)
-- Local scratch notes, draft outputs, in-progress experiments
-- Temporary data files, downloaded fixtures
-- Per-machine configuration that shouldn't be shared
-
-## Why This Exists
-
-Every project accumulates ephemeral artifacts that shouldn't be committed but shouldn't live in a temp directory either. `_local/` gives them one predictable home. This pattern supersedes the older `_NOTES/` convention.
-```
-
-### .gitignore (All profiles)
-
-```
-# OS
+````text
+# System
 .DS_Store
 Thumbs.db
 Desktop.ini
@@ -574,93 +436,39 @@ Desktop.ini
 *.swo
 *~
 
-# Project
+# Private to this computer
 _local/
 .env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+````
+
+Then the lines for the project type and for each detected language, from `project-types.md`. Write each line once.
+
+### .gitattributes
+
+````text
+* text=auto eol=lf
+````
+
+With `--type cad`, add these lines:
+
+```text
+*.stl binary
+*.3mf binary
+*.step binary
+```
+
+### .worktreeinclude
+
+````text
+.env
 .env.local
-.env.*.local
+CLAUDE.local.md
+.claude/settings.local.json
+````
 
-# Build
-dist/
-build/
-```
-
-Notes:
-- `_local/` entry is always ensured in `.gitignore` (appended if `.gitignore` already exists but doesn't include it).
-- Project-type-specific entries are appended by project type - see `project-types.md`.
-
----
-
-## Report Templates
-
-Both reports are written to `_local/plab-init-project/` in the target project. `_local/` is gitignored - reports stay local.
-
-### Dry-Run Report Template
-
-Output path: `_local/plab-init-project/plab-init-project_dry-run_YYYY-MM-DD.md`
-
-```markdown
-# Init-Project Dry Run
-
-**Date:** {{DATE}}
-**Project:** {{PROJECT_NAME}}
-**Profile:** {{PROFILE}}
-**Type:** {{TYPE}}
-
-## Preview
-
-| Action | Path | Notes |
-|--------|------|-------|
-| would create | ... | ... |
-
-## Summary
-
-- Would create: N files/directories
-- Would skip: N existing
-- Would merge: N
-
-## Next Step
-
-Run `/plab-init-project` (without `--dry-run`) to apply.
-```
-
-### Onboarding Report Template
-
-Output path: `_local/plab-init-project/plab-init-project_onboard_YYYY-MM-DD.md`
-
-```markdown
-# Init-Project Onboarding Report
-
-**Date:** {{DATE}}
-**Project:** {{PROJECT_NAME}}
-**Profile:** {{PROFILE}}
-
-## Summary Checklist
-
-- [ ] Project purpose defined
-- [ ] Conventions established
-- [ ] Tech stack documented
-- [ ] Design system configured (standard+ only)
-- [ ] First tasks captured
-
-## Session Record
-
-### Q1: [Topic]
-
-**Question:** [What was asked]
-
-**Response:** [User's answer]
-
-**Actions taken:**
-- [File updated and what changed]
-
-## Incomplete Items
-
-| Item | Reason | Recommendation |
-|------|--------|----------------|
-| ... | ... | ... |
-
-## Recommendations
-
-- [LLM suggestions based on answers]
-```
+This file lists the ignored files that Claude Code copies into a new worktree. Keep it to these four lines. A longer list would copy private notes into every worktree.
