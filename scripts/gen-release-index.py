@@ -84,6 +84,7 @@ SERIES_LEGEND = [
     ("PH", "pages-hub roadmap item"),
     ("RL", "release pipeline roadmap item"),
     ("DS", "docs-skills roadmap item"),
+    ("IN", "init-project roadmap item"),
 ]
 SERIES_LEGEND_MAP = dict(SERIES_LEGEND)
 
