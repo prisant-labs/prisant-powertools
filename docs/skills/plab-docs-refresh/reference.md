@@ -28,6 +28,7 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 | `version-claim` | A skill version in prose that differs from the skill |
 | `dash-excluded` | A long dash in a file that `scripts/check-dashes.py`, the repository's own check for long dashes, skips by name |
 | `budget-over` | An agent document over its size limit |
+| `fence-unclosed` | A code block that never closes, so that the page shows the text after it as code. Only the first one on a page is reported, because the markers after it can no longer be told apart. In a file under `skills/` it is `unverified`, because templates there nest code blocks on purpose |
 
 Names, flags and paths are read only from code spans and links. Counts are read from prose, in fixed shapes such as "the sixteen skills". Fenced examples, sentences marked as examples, dated statements and released changelog sections are not reported.
 
@@ -164,5 +165,6 @@ Exit 2 never means clean.
 
 - It does not find a missing page, weak wording or a spelling mistake.
 - It does not check that an instruction works, or that an external link opens.
-- The skill, flag, count and version rules know the layout of a skills repository. In any other repository, only `path-missing`, `ignored-cite` and `budget-over` are likely to find anything.
+- The skill, flag, count and version rules know the layout of a skills repository. In any other repository, only `path-missing`, `ignored-cite`, `budget-over` and `fence-unclosed` are likely to find anything.
+- `fence-unclosed` does not read a code block inside a quotation (`>`). It also misses two unclosed blocks that happen to pair up, when none of the markers after the first carries a label such as `bash`.
 - The model can miss a contradiction. The report lists the pages it did not read, and cannot list what it overlooked.

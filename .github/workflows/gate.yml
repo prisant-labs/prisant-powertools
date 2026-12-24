@@ -471,7 +471,7 @@ jobs:
 
       # DS-03 (docs refresh). lib/docs-check.py reads every file the documentation
       # map names for claims that are no longer true. Its self-test proves each of
-      # eight rules fails when removed and each valid lookalike stays clean, so exit 2
+      # nine rules fails when removed and each valid lookalike stays clean, so exit 2
       # means a rule has gone blind. Never read it as clean.
       - name: The docs check proves each rule can fail
         if: always()

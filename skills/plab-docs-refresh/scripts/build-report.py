@@ -38,6 +38,7 @@ RULES = {
     "version-claim": "a version that is out of date",
     "dash-excluded": "a dash the gate does not see",
     "budget-over": "an agent document over its size limit",
+    "fence-unclosed": "a code block that never closes",
     "judged-self-promise": "a promise the document does not keep",
     "judged-tense": "two statements that cannot both be true",
 }
