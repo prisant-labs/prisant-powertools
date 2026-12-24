@@ -45,13 +45,13 @@ The exact lists are in `references/folder-spine.md` and `references/project-type
 3. **Sort every path** of the profile and the project type into the four lists under "The report". When `--type` is not given, choose the type to propose.
 4. **With `--dry-run`, print the report and stop.** Ask no question. Use the proposed type, and mark each item that a real run would ask about with "(asks first)". Write nothing at all, inside or outside the repository.
 5. **Ask the questions** below in one message, and wait for the answer. When no question applies, go on.
-6. **Write the files** in the order of `references/folder-spine.md`, with the text of `references/seed-templates.md` and `references/code-of-conduct.md`. Follow `references/reconciliation-rules.md` for everything that exists.
+6. **Write `.gitignore` first, on its own,** and wait until that write has finished. Send no other write along with it. Then write the other files in the order of `references/folder-spine.md`, with the text of `references/seed-templates.md` and `references/code-of-conduct.md`. Follow `references/reconciliation-rules.md` for everything that exists.
 7. **Make the changes that got a yes,** and no others.
 8. **Print the report.** Commit nothing.
 
 ## The questions
 
-Ask a question only when this run would create or change a file that needs the answer. Number the questions, so that they can be answered in one line. Say what happens with no answer.
+Ask a question only when this run would create or change a file that needs the answer. Number the questions, so that they can be answered in one line. A condition with no offer is not a question: it belongs in the report. Do not print a report or a preview with the questions, because the report comes at the end. Say what happens with no answer.
 
 | Question | Ask it when | With no answer |
 |----------|-------------|----------------|
@@ -83,7 +83,7 @@ example-owner: Example Holder
 - With a stored name, show it and ask whether it is still right. Never use it without a yes.
 - With no stored name, ask, and store the answer under that owner. Change no other line.
 - With no GitHub owner, ask, use the answer and store nothing.
-- If the file cannot be written, say so and go on.
+- Claude Code protects this folder, so it may ask the maintainer to approve the write. If the write is refused, do not try another way: say so, give the line to add by hand, and go on.
 
 ## The report
 
@@ -95,6 +95,13 @@ Every run prints four lists, and each path the scaffold covers is in exactly one
 4. Otherwise: **Not added, and why**.
 
 When one file has two conditions, name both on its one line.
+
+Before you print the report, check it against these four points, and correct it:
+
+1. You looked for every condition in the "Needs a look" table, one by one, whatever the profile is.
+2. No path is in two lists. If one is, keep it in the first list that fits.
+3. No path belongs only to another profile or type.
+4. No line is about something other than a path of the scaffold.
 
 ```text
 Added          .gitattributes, AGENTS.md, CLAUDE.md, _local/README.md, _local/ideas/, ...

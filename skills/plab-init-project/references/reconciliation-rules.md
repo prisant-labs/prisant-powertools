@@ -34,13 +34,13 @@ These are `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, the pull reque
 GitHub shows an owner's shared copies in every repository that lacks its own. Look for them before you create any:
 
 1. Read the owner from the `origin` remote. With no GitHub owner there is nothing to check, so create the files.
-2. Run `gh api repos/OWNER/.github`. "Not Found" (404) means that the owner shares none, so create the files. If the repository is private, GitHub does not share its files, so create them too.
-3. If the repository is public, look for each file in its `.github/` folder, its root and its `docs/` folder, with `gh api repos/OWNER/.github/contents/PATH`. Do not create a file that is there. List it under "Already fine", and name its source.
+2. Run `gh api repos/OWNER/.github`. "Not Found" (404) means that the owner shares none, so create the files. If the owner's `.github` repository is private, GitHub does not share its files, so create them too.
+3. If the owner's `.github` repository is public, look for each file in its `.github/` folder, its root and its `docs/` folder, with `gh api repos/OWNER/.github/contents/PATH`. Do not create a file that is there. List it under "Already fine", and name its source. Whether the project's own repository is public or private makes no difference.
 4. If `gh` is missing, is signed out or fails in any other way, the check did not run. Create no community file, and say so under "Not added, and why".
 
 ## "Needs a look"
 
-This list is closed. Report a condition only if it is in the table, and report every one that is true.
+This list is closed. Report a condition only if it is in the table, and report every one that is true. The conditions are about files that already exist, so go through all eleven in every run, whatever the profile is. An old `SECURITY.md` is reported in a `standard` run too.
 
 | Condition | What the skill offers |
 |---|---|
