@@ -692,8 +692,8 @@ def rule_budget_over(repo, lines):
 
 def rule_fence_unclosed(repo, lines):
     """Only a bare marker, at least as long as the opening one, closes a block. A marker with a label inside a block
-    therefore means that the block was never closed, even when every marker pairs up. Only the first fault is
-    reported, because the markers after it can no longer be told apart."""
+    is therefore taken as the sign of a missing closing marker, even when every marker pairs up. A page that shows such
+    a marker on purpose needs a longer outer fence. Only the first fault is reported, because the markers after it can no longer be told apart."""
     opened = inside = None
     for line in lines:
         m = None if line.kind == "frontmatter" else FENCE_MARK_RE.match(line.text)

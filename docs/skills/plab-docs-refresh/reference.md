@@ -166,5 +166,6 @@ Exit 2 never means clean.
 - It does not find a missing page, weak wording or a spelling mistake.
 - It does not check that an instruction works, or that an external link opens.
 - The skill, flag, count and version rules know the layout of a skills repository. In any other repository, only `path-missing`, `ignored-cite`, `budget-over` and `fence-unclosed` are likely to find anything.
+- `fence-unclosed` treats a marker with a label, such as `bash`, inside a block as the sign that the block was never closed. A page that shows such a marker on purpose is reported too, until its outer block has a longer fence.
 - `fence-unclosed` does not read a code block inside a quotation (`>`). It also misses two unclosed blocks that happen to pair up, when none of the markers after the first carries a label such as `bash`.
 - The model can miss a contradiction. The report lists the pages it did not read, and cannot list what it overlooked.

@@ -4,7 +4,7 @@
 
 The skill count in the README was out of date and is corrected. One page promises a record of its changes and keeps none.
 
-Checked 13 documents: 4 applied, 2 to ask about, 1 judged by a model, 1 declined, 2 unverified.
+Checked 16 documents: 4 applied, 3 to ask about, 1 judged by a model, 1 declined, 3 unverified.
 
 ## Applied
 
@@ -18,7 +18,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** `Two general-purpose agent skills for the sample repository.`
 - **Evidence:** the text says Two and the repository has 3 skills
 - **Proposed fix:** replace the line with `Three general-purpose agent skills for the sample repository.`
-- **Commit:** `9b96e5cb8`
+- **Commit:** `1f4829fb0`
 - **Decided by:** the script, which computed the new text from the repository
 
 ### A path that does not exist in `README.md`, line 3
@@ -29,7 +29,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** ``The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.``
 - **Evidence:** path does not exist: `skills/plab-x/missing.md` is not in the repository
 - **Proposed fix:** replace the line with ``The guide is `docs/guide.md`. It holds the rules. Read it first.``
-- **Commit:** `ce7f99d31`
+- **Commit:** `77b277bfb`
 - **Decided by:** the maintainer
 
 ### A skill that does not exist in `README.md`, line 5
@@ -40,7 +40,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** ``Run `plab-ghost` first.``
 - **Evidence:** there is no `skills/plab-ghost/` folder
 - **Proposed fix:** delete the line
-- **Commit:** `ce7f99d31`
+- **Commit:** `77b277bfb`
 - **Decided by:** the maintainer
 
 ### A version that is out of date in `docs/notes.md`, line 7
@@ -51,7 +51,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** `` `plab-a` 1.0.0 is the current version. ``
 - **Evidence:** `plab-a` is at 1.1.0, and the text says 1.0.0
 - **Proposed fix:** replace the line with `` `plab-a` 1.1.0 is the current version. ``
-- **Commit:** `9b96e5cb8`
+- **Commit:** `1f4829fb0`
 - **Decided by:** the script, which computed the new text from the repository
 
 ## Asked
@@ -68,7 +68,17 @@ The repository disproves each of these. Answer by number, such as `1 y, 2 n`, or
 - **Proposed fix:** Cite a tracked file, or say what the file holds instead of pointing at it.
 - **Confidence:** high, because a script found it and the repository disproves it
 
-### 2. A path that does not exist in `skills/plab-a/SKILL.md`, line 13
+### 2. A code block that never closes in `docs/blocks.md`, line 3
+
+- **Id:** `fence-unclosed:docs/blocks.md:3:b83e1773`
+- **File:** `docs/blocks.md`
+- **Line:** 3
+- **Claim:** ```` ```text ````
+- **Evidence:** another code block opens before this one closes, so the page shows the text between them as code
+- **Proposed fix:** Close the block before line 8. If the inner block is only being shown, give the outer one a longer fence.
+- **Confidence:** high, because a script found it and the repository disproves it
+
+### 3. A path that does not exist in `skills/plab-a/SKILL.md`, line 13
 
 - **Id:** `path-missing:skills/plab-a/SKILL.md:13:8ac1e06d`
 - **File:** `skills/plab-a/SKILL.md`
@@ -82,7 +92,7 @@ The repository disproves each of these. Answer by number, such as `1 y, 2 n`, or
 
 No script can prove these. A model read the document and judged that it contradicts itself. Answer by number.
 
-### 3. A promise the document does not keep in `docs/log.md`, line 3
+### 4. A promise the document does not keep in `docs/log.md`, line 3
 
 - **Id:** `judged-self-promise:docs/log.md:3:bd06475a`
 - **File:** `docs/log.md`
@@ -128,6 +138,15 @@ A script noticed each of these and could not tell whether it is wrong. Most are 
 - **Evidence:** path does not exist: `scripts/later.py` is not in the repository; the sentence is conditional or about the future
 - **Proposed fix:** Correct the path, or delete the reference.
 
+### A code block that never closes in `skills/plab-a/references/template.md`, line 3
+
+- **Id:** `fence-unclosed:skills/plab-a/references/template.md:3:8ff31ffe`
+- **File:** `skills/plab-a/references/template.md`
+- **Line:** 3
+- **Claim:** ```` ```markdown ````
+- **Evidence:** another code block opens before this one closes, so the page shows the text between them as code; a skill's own file may nest blocks on purpose, and an agent reads its raw text
+- **Proposed fix:** Close the block before line 6. If the inner block is only being shown, give the outer one a longer fence.
+
 ## Gate gaps
 
 An existing check should have caught each of these, so the check needs a fix as well as the document.
@@ -145,14 +164,15 @@ The repository sets no size limits for its agent documents.
 - Fixed: a statement in `README.md` that was no longer true (`README.md:3`)
 - Fixed: a statement in `README.md` that was no longer true (`README.md:5`)
 - Fixed: a statement in `README.md` that was no longer true (`README.md:7`)
+- Fixed: a statement in `docs/blocks.md` that was no longer true (`docs/blocks.md:3`)
 - Fixed: a statement in `docs/notes.md` that was no longer true (`docs/notes.md:7`)
 - Fixed: a statement in `skills/plab-a/SKILL.md` that was no longer true (`skills/plab-a/SKILL.md:13`)
 - Fixed: a statement in `docs/log.md` that was no longer true (`docs/log.md:3`)
 
 ## Coverage
 
-- **Repository:** `sample` at `77ad00b2b`, on branch `docs/refresh`
-- **Rules run on every document:** path-missing, name-missing, flag-missing, count-stale, ignored-cite, version-claim, dash-excluded, budget-over
+- **Repository:** `sample` at `6a95a3927`, on branch `docs/refresh`
+- **Rules run on every document:** path-missing, name-missing, flag-missing, count-stale, ignored-cite, version-claim, dash-excluded, budget-over, fence-unclosed
 - **Documentation map:** detected, so a finding here is less certain
 - **Documents the judge read:** 1 of 4 in scope (changed since `v1.0.0`, or citing a file that did)
 - **In scope and not judged:** `README.md`, `docs/guide.md`, `skills/plab-c/SKILL.md`
