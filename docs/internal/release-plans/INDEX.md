@@ -64,7 +64,7 @@ Specs written before being assigned to a release: the documented default home `/
 | [DS-03](_unassigned/DS-03_docs-refresh/spec.md) | docs refresh | DS (docs-skills roadmap item) | fulfilled | complete | P2 | Yes |
 | [H-05](_unassigned/H-05_retire-dash-enforcement/spec.md) | retire dash enforcement | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
 | [H-06](_unassigned/H-06_optional-release-plan-version/spec.md) | optional release plan version | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
-| [IN-01](_unassigned/IN-01_init-project-scaffold/spec.md) | init project scaffold | IN (init-project roadmap item) | committed | (no implementation plan yet) | P2 | No |
+| [IN-01](_unassigned/IN-01_init-project-scaffold/spec.md) | init project scaffold | IN (init-project roadmap item) | committed | in-progress | P2 | No |
 | [PH-01](_unassigned/PH-01_pages-hub/spec.md) | pages hub | PH (pages-hub roadmap item) | draft | (no implementation plan yet) | P3 | Yes |
 | [PP-01](_unassigned/PP-01_project-pulse/spec.md) | project pulse | PP (project-pulse roadmap item) | committed | in-progress | P2 | Yes |
 | [PP-02](_unassigned/PP-02_pulse-drilldown/spec.md) | pulse drilldown | PP (project-pulse roadmap item) | draft | (no implementation plan yet) | P2 | Yes |
@@ -109,7 +109,7 @@ One row per effort, grouped by release in sequence order (see the Release column
 | [DS-03](_unassigned/DS-03_docs-refresh/spec.md) | docs refresh | DS (docs-skills roadmap item) | fulfilled | complete | `_unassigned/` | - | P2 | Yes |
 | [H-05](_unassigned/H-05_retire-dash-enforcement/spec.md) | retire dash enforcement | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
 | [H-06](_unassigned/H-06_optional-release-plan-version/spec.md) | optional release plan version | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
-| [IN-01](_unassigned/IN-01_init-project-scaffold/spec.md) | init project scaffold | IN (init-project roadmap item) | committed | (no implementation plan yet) | `_unassigned/` | - | P2 | No |
+| [IN-01](_unassigned/IN-01_init-project-scaffold/spec.md) | init project scaffold | IN (init-project roadmap item) | committed | in-progress | `_unassigned/` | - | P2 | No |
 | [PH-01](_unassigned/PH-01_pages-hub/spec.md) | pages hub | PH (pages-hub roadmap item) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
 | [PP-01](_unassigned/PP-01_project-pulse/spec.md) | project pulse | PP (project-pulse roadmap item) | committed | in-progress | `_unassigned/` | - | P2 | Yes |
 | [PP-02](_unassigned/PP-02_pulse-drilldown/spec.md) | pulse drilldown | PP (project-pulse roadmap item) | draft | (no implementation plan yet) | `_unassigned/` | - | P2 | Yes |

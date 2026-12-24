@@ -6,7 +6,7 @@ status: committed
 created: 2026-12-23
 updated: 2026-12-24
 linked-effort: "the maintainer's decision walk on plab-init-project, 2026-12-09 to 2026-12-22, and the trial runs and research behind it"
-linked-plan: null
+linked-plan: implementation-plan.md
 linked-release: null
 ac-count: 30
 source-count: 11
@@ -20,7 +20,7 @@ priority: P2
 
 **Status:** committed. The maintainer accepted this spec on 2026-12-24. Nothing is built yet
 **Last updated:** 2026-12-24 by claude (Opus 5.6)
-**Linked plan:** not yet planned
+**Linked plan:** `implementation-plan.md`, approved by the maintainer on 2026-12-24
 **Open questions:** 0
 **Revisions:** 3
 
