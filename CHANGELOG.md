@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **`/plab-init-project` no longer has `--no-onboard`, `--type code-python` or `--type code-node`.** The walk through the new files is gone because the questions come first. For starter code, use `uv init` or `npm init` and then run the skill.
+- **`/plab-init-project` no longer walks you through the new files, and the Python and Node project types are gone.** The questions come first now, and the language is detected. The option that skipped the walk is gone too. For starter code, use `uv init` or `npm init` and then run the skill.
 
 ### Fixed
 
