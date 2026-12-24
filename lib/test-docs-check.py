@@ -221,6 +221,11 @@ def main():
             "docs/diff.md": "# Page\n\n```diff\n+ ```bash\n- ```text\n```\n",
             "docs/inline.md": "# Page\n\n```one line```\n\n```text\n```not a marker``` here\n```\n",
             "docs/bare.md": "# Page\n\n```\n# a comment, not a heading\n```\n\n```\nmore\n`````\n",
+            "docs/indented.md": "# Page\n\nText.\n\n    ```bash\n    shown as code\n\nMore text.\n",
+            "docs/item-ends.md": "# Page\n\n- ```bash\n  echo hi\n\nText after the list.\n\n```text\nhi\n```\n",
+            "docs/deep.md": "# Page\n\n10. Step.\n\n    ```bash\n    echo hi\n    ```\n\n    - More.\n\n      ```text\n      hi\n      ```\n",
+            "docs/false-close.md": "# Page\n\n```text\nhi\n    ```\n\n## Hidden\n",
+            "docs/in-item.md": "# Page\n\n1. ```text\n   hi\n\n   ```bash\n   echo hi\n   ```\n",
             "docs/draft.md": "---\nstatus: draft\n---\n\n" + hidden,
             "skills/plab-a/references/template.md": hidden,
         }
@@ -231,8 +236,10 @@ def main():
         check("a block that another block's opening marker lands in is false, at the line that opened it",
               blocks["docs/hidden.md"] == [(3, "false", "```text")], blocks["docs/hidden.md"])
         check("a block still open at the end of the page is false", blocks["docs/open.md"] == [(7, "false", "~~~text")], blocks["docs/open.md"])
-        for name in ("docs/longer.md", "docs/tilde.md", "docs/list.md", "docs/diff.md", "docs/inline.md", "docs/bare.md"):
+        for name in ("docs/longer.md", "docs/tilde.md", "docs/list.md", "docs/diff.md", "docs/inline.md", "docs/bare.md", "docs/indented.md", "docs/item-ends.md", "docs/deep.md"):
             check("%s closes every block and is clean" % name, blocks[name] == [], blocks[name])
+        check("a marker indented four spaces does not close a block", blocks["docs/false-close.md"] == [(3, "false", "```text")], blocks["docs/false-close.md"])
+        check("a block that never closes inside one list item is false", blocks["docs/in-item.md"] == [(3, "false", "```text")], blocks["docs/in-item.md"])
         check("in a draft, and in a skill's own files, which agents read as raw text, it is unverified",
               [s for n in ("docs/draft.md", "skills/plab-a/references/template.md") for _, s, _ in blocks[n]] == ["unverified"] * 2, blocks)
         code, out = run("--repo", repo, "--json", "--files", "docs/hidden.md")

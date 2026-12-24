@@ -79,8 +79,9 @@ KNOWN_EXT = (".md", ".py", ".json", ".yml", ".yaml", ".sh", ".mjs", ".js", ".tom
 SPAN_RE = re.compile(r"(?<!`)`([^`]+)`(?!`)")
 LINK_RE = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 FENCE_RE = re.compile(r"^\s*(```+|~~~+)")
-# A code block's marker as Markdown reads it: a list marker or nothing, the fence, and a label. A backtick fence has no backtick in its label.
-FENCE_MARK_RE = re.compile(r"^\s*((?:(?:[-*+]|\d{1,9}[.)])\s+)*)(`{3,}(?=[^`]*$)|~{3,})(.*)$")
+# A code block's marker as Markdown reads it: the fence and a label. A backtick fence has no backtick in its label.
+FENCE_MARK_RE = re.compile(r"(`{3,}(?=[^`]*$)|~{3,})(.*)$")
+LIST_MARK_RE = re.compile(r"(?:[-*+]|\d{1,9}[.)])(?= |$)")
 # A page named for a date, a version or a decision number records what was true when it was written.
 RECORD_RE = re.compile(r"(?:^|/)(?:\d{4}-|ADR-?\d|v?\d+\.\d+)[^/]*$", re.I)
 RELEASE_HEAD_RE = re.compile(r"^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}")
@@ -695,20 +696,36 @@ def rule_fence_unclosed(repo, lines):
     is therefore taken as the sign of a missing closing marker, even when every marker pairs up. A page that shows such
     a marker on purpose needs a longer outer fence. Only the first fault is reported, because the markers after it can no longer be told apart."""
     opened = inside = None
+    items = []  # the column where the text of each open list item starts, outermost first
     for line in lines:
-        m = None if line.kind == "frontmatter" else FENCE_MARK_RE.match(line.text)
+        text = line.text.expandtabs(4)
+        if line.kind == "frontmatter" or not text.strip():
+            continue
+        at = len(text) - len(text.lstrip(" "))
+        if opened and at < (items[-1] if items else 0):
+            opened = None  # a list item that ends closes the block inside it
+        if not opened:
+            while items and at < items[-1]:
+                items.pop()
+            while at - (items[-1] if items else 0) < 4 and LIST_MARK_RE.match(text, at):
+                end = LIST_MARK_RE.match(text, at).end()
+                rest = len(text) - len(text[end:].lstrip(" "))
+                items.append(rest if 1 <= rest - end <= 4 and rest < len(text) else end + 1)
+                at = rest
+        # Four spaces beyond its container make a line indented code, or text of the open block, and never a marker.
+        m = FENCE_MARK_RE.match(text, at) if at - (items[-1] if items else 0) < 4 else None
         if not m:
             continue
-        in_list, mark, label = m.groups()
+        mark, label = m.groups()
         if not opened:
-            opened = line, mark, line.text[m.start(2):].strip()
-        elif not in_list and mark.startswith(opened[1]):
+            opened = line, mark, m.group(0).strip()
+        elif mark.startswith(opened[1]):
             if label.strip():
                 inside = line
                 break
             opened = None
-    if not opened:
-        return
+    if not opened or not inside and items:
+        return  # the end of the page also ends a list item, and the block inside it
     line, _, span = opened
     if inside:
         why = "another code block opens before this one closes, so the page shows the text between them as code"
