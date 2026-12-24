@@ -299,6 +299,8 @@ KEPT = [
     (RULES, "Treat `.env.*` and `!.env.example` as a pair."),
     (RULES, "Do not create a second one."),
     (RULES, "Treat the issue templates as one unit."),
+    (RULES, "Use that real path in every file this run creates"),
+    ("SKILL.md", "or holds the 1.3.1 text and could be replaced"),
     (SEED, "*.stl binary\n*.3mf binary\n*.step binary"),
 ]
 

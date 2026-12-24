@@ -34,7 +34,7 @@ The skill asks in one message, and only what this run needs. A question you skip
 | The facts your project type asks for | `AGENTS.md` or a file of the type will be created, and the type has some | Those lines are left out |
 | Who holds the copyright? | `LICENSE` is missing | No `LICENSE` |
 | Who made the decision to keep decision records? | The first record will be created | No `decision-makers` field |
-| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created | No `CODE_OF_CONDUCT.md` |
+| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created, or the one from version 1.3.1 could be replaced | No new `CODE_OF_CONDUCT.md` |
 | Add `.gitattributes`? | The repository already has work in it | No `.gitattributes` |
 | Add `.worktreeinclude`? | It is missing | No `.worktreeinclude` |
 | Apply this change? One question for each | [Something needs a look](#needs-a-look) and the skill has an offer | The file stays as it is |
@@ -51,7 +51,7 @@ The skill asks in one message, and only what this run needs. A question you skip
 | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` | no | no | yes |
 | `.github/PULL_REQUEST_TEMPLATE.md`, and `bug_report.yml`, `feature_request.yml` and `config.yml` in `.github/ISSUE_TEMPLATE/` | no | no | yes |
 
-"Offered" means that the skill asks first. Every path is created only when it is missing. A `LICENSE.txt`, a `.github/SECURITY.md` or another usual name or place counts as there.
+"Offered" means that the skill asks first. Every path is created only when it is missing. A `LICENSE.txt`, a `.github/SECURITY.md` or another usual name or place counts as there, and the new files link to it by its real name.
 
 | File | What it is |
 |---|---|

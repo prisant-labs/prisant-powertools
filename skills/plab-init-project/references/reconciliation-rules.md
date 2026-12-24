@@ -13,7 +13,7 @@ A repository with some files in it is the normal case. These rules keep every on
 
 ## When a file counts as there
 
-A file under another usual name or in another usual place is there. Do not create a second one. List it under "Already fine", with its real path.
+A file under another usual name or in another usual place is there. Do not create a second one. List it under "Already fine", with its real path. Use that real path in every file this run creates: with a `NEWS.md`, the templates' links to `CHANGELOG.md` and their mentions of it become `NEWS.md`.
 
 | Scaffold file | Also counts |
 |---|---|
@@ -82,7 +82,7 @@ How to find them:
 - **Tests and linting.** Look for pytest, Vitest, Jest, ESLint or Ruff settings that do not already leave out `_local/`. A tool that skips what Git ignores needs nothing.
 - **Model lines.** Look for `*.stl`, `*.3mf` and `*.step` in `.gitattributes`.
 
-An offer that needs an answer the maintainer did not give, such as a conduct contact, is not made. Report the condition alone.
+Replacing an old code of conduct needs a contact, so ask for the contact and the yes in one question. With no contact, the file stays as it is, and the report names the condition.
 
 ## Running again
 

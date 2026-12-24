@@ -61,7 +61,7 @@ Ask a question only when this run would create or change a file that needs the a
 | The facts the project type asks for, in one question | `AGENTS.md` or a tracked file of the type will be created, and the type has some | Those sentences are left out |
 | Who holds the copyright? Or: is this stored name still right? | `LICENSE` is missing | No `LICENSE` |
 | Who made the decision to keep decision records? | `0001-use-madr.md` will be created | No `decision-makers` field |
-| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created | No `CODE_OF_CONDUCT.md` |
+| How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created, or holds the 1.3.1 text and could be replaced | No new `CODE_OF_CONDUCT.md`. An old one stays as it is |
 | Add `.gitattributes`? Existing files may show as changed | The repository already has work in it | No `.gitattributes` |
 | Add `.worktreeinclude`? | It is missing | No `.worktreeinclude` |
 | Apply this change? Show the exact lines, one question for each | A "Needs a look" condition has an offer | The file stays as it is |

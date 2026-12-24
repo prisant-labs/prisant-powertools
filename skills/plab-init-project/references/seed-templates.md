@@ -18,7 +18,8 @@ The text of every file this skill creates. Each file is finished when it is writ
 1. Replace each variable with its value.
 2. A line marked `[only if ...]` is written without its mark when the condition holds, and left out when it does not. A mark on a heading covers its whole section, down to the next heading.
 3. A heading left with nothing under it is left out too.
-4. The text between the two rows of four backticks is the file. The backticks are not part of it.
+4. A template that names a file which this repository keeps under another name or in another place names the real one. That covers `CHANGELOG.md`, `LICENSE` and the decision records folder. Leave out the sentence about an "Unreleased" section when the real changelog has none.
+5. The text between the two rows of four backticks is the file. The backticks are not part of it.
 
 | Variable | Where the value comes from |
 |---|---|
