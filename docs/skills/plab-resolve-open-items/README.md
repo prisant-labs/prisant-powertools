@@ -9,6 +9,8 @@ An item is one of three kinds. A **Q** is a question that only you can answer. A
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Ask for a walk, in your own words or by name:
 
    ```text
@@ -36,7 +38,7 @@ To settle one document only, give its path. To sweep the whole repository and no
 /plab-resolve-open-items --backlog
 ```
 
-The sweep reads the specs, the plans and the newest session log's Waiting on You list. It walks at most ten items, the oldest first, and keeps the rest in a dated snapshot.
+The sweep reads the specs, the plans and the newest session log's Waiting on You list. It walks at most ten items and keeps the rest in a dated snapshot. Items that are ready to decide come first, and the oldest of those lead.
 
 ## When to use it
 
@@ -62,7 +64,7 @@ An answered decision or question changes its home document in exactly three plac
 
 - Each answered item shows its new status in the document it came from, in the table and in the heading, with your choice and a `Follow-up` in its block.
 - The report names each document it wrote, and says what it printed as text instead.
-- A walk record is in `_local/decisions/`, and the walk ended with a clean `walk-check.py` result. [An example](examples.md#how-to-check-a-walk-record) shows it.
+- A walk record is in `_local/decisions/`, or in the folder that your `AGENTS.md` or `CLAUDE.md` names for decision records, and the walk ended with a clean `walk-check.py` result. [An example](examples.md#how-to-check-a-walk-record) shows it.
 - You can run the same check on any document the walk wrote to, as [an example](examples.md#how-to-check-that-a-write-back-stayed-inside-the-lines) shows.
 
 ## Troubleshooting
@@ -75,7 +77,7 @@ An answered decision or question changes its home document in exactly three plac
 | The report prints an edit as text | The document is on another branch, and the skill never writes there | Apply the edit on that branch yourself |
 | `FINDINGS` from `walk-check.py writeback` | An edit changed something outside the three places | The skill undoes it. See [the example](examples.md#how-to-read-a-write-back-that-changed-too-much) |
 | `FINDINGS` from `walk-check.py record` | The walk record breaks one of its rules | The skill fixes the record and checks again |
-| Exit code 2 from either script | The check could not run, or a source could not be read | It is never a clean result. The skill reports the work as unverified, or stops. See [the example](examples.md#how-to-read-a-sweep-that-could-not-read-a-source) |
+| Exit code 2 from `walk-check.py` or `gather-backlog.py` | The check could not run, or a source could not be read | It is never a clean result. The skill reports the work as unverified, or stops. See [the example](examples.md#how-to-read-a-sweep-that-could-not-read-a-source) |
 | An item you decided is asked again by a later walk | A copy of it elsewhere still says `Open` | A copy should hold a pointer to the item's home. Fix the copy |
 
 The skill does not file GitHub issues, use a project board, gather across repositories or publish a web page. It prints a `gh issue create` command when you ask for one, and never runs it.

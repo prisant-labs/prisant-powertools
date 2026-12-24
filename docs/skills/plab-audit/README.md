@@ -9,6 +9,8 @@ The skill runs only when you type its name. It never fires on its own, and it ed
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Open Claude Code in a folder that is outside the repository you want to audit. The skill writes into the folder where you start, and the harness may write there too.
 
 2. Type the path of the repository:
@@ -58,7 +60,7 @@ The skill is also the wrong tool for anything about an audit log or audit trail 
 ## How to tell it worked
 
 - The bundle holds five files: `README.md`, `appraise.md`, `findings.md`, `roadmap.md` and `evidence.md`. A single mode gives fewer. `--appraise` alone gives `appraise.md` and `evidence.md`. `evidence.md` is always there.
-- The reply says that `bundle-check.py` exited 0. You can run it yourself:
+- The reply says that `bundle-check.py` exited 0. You can run it yourself from the plugin's folder, here on the sample that ships with it. The [README](../../../README.md#-quick-start) says where the plugin's folder is.
 
   <!-- expect: CLEAN: canary proved -->
   ```bash

@@ -9,6 +9,8 @@ The skill runs only when you type its name. It never commits, pushes or publishe
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Check what you need. You need Python 3.11 or later and `git` on your path. The GitHub command line `gh` is optional. Without it, the pulse has no release or pull request counts.
 2. Create the settings file. Copy the example in [`references/settings-example.md`](../../../skills/plab-project-pulse/references/settings-example.md) to `.claude/plab-project-pulse.local.md` in the repository you run the skill from, and keep it out of git. Edit every value. The file names your root folders, how deep to search, your commit author pattern, your time zone, the output folder and the state file. The [reference](reference.md#the-settings-file) describes each key.
 3. In Claude Code, type:
@@ -56,7 +58,7 @@ The two skills divide the question. "Where is this project?" is `/plab-current-s
 - `coverage.md` states what the run could not see, such as repositories without an upstream or failed `gh` calls. A gap is written down and never left silent.
 - The dashboard shows one card for each repository the pulse found.
 
-To check a finished folder yourself, from the plugin's `skills/plab-project-pulse/scripts/` folder:
+To check a finished folder yourself, from the plugin's `skills/plab-project-pulse/scripts/` folder. The [README](../../../README.md#-quick-start) says where the plugin's folder is.
 
 ```bash
 python pulse-check.py <run folder>

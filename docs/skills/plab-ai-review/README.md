@@ -14,8 +14,6 @@ Install the plugin first, by typing these two lines in Claude Code:
 /plugin install prisant-powertools@prisant-labs
 ```
 
-You can also link the skill's folder into a project's `.claude/skills/` folder.
-
 1. Pick a document with real decisions in it, about 500 words or more. The skill is built to challenge a document, so a note with nothing to decide gives it nothing to find.
 
 2. In Claude Code, name the document and the model that will review it:
@@ -24,7 +22,7 @@ You can also link the skill's folder into a project's `.claude/skills/` folder.
    /plab-ai-review plan.md --reviewer codex
    ```
 
-3. Find `plan_reviewed-by-codex.md` next to your document. It holds your document, a set of questions about it, and instructions that tell the reviewer to look for faults and not to agree. Nothing was sent anywhere.
+3. Find `plan_reviewed-by-codex.md` next to your document. It holds your document, or a summary and the path when the document has 200 lines or more. It also holds a set of questions, and instructions that tell the reviewer to look for faults and not to agree. Nothing was sent anywhere.
 
 4. Copy the whole file into the other model, and paste its findings back into the same file, in the places marked for the reviewer.
 
@@ -34,7 +32,7 @@ You can also link the skill's folder into a project's `.claude/skills/` folder.
    /plab-ai-review plan_reviewed-by-codex.md --respond
    ```
 
-6. Open the file and answer each decision it lists, by writing a status and your reason in the response block. A decision is open until you answer it.
+6. Open the file and answer each decision it lists, by writing a status and your reason in the response block. The status is `Accepted`, `Rejected`, `Deferred` or `Needs info`. A decision is open until you answer it.
 
 7. Close the review. Your source document is updated, and anything still undecided goes to a backlog file:
 
@@ -46,7 +44,7 @@ You can also link the skill's folder into a project's `.claude/skills/` folder.
 
 ## How to skip the copying
 
-If Codex is installed through its Claude Code plugin, add `--dispatch` to step 2. The skill sends the request to Codex as a background job, writes the job number into the top of the review file, and returns at once. Later, in this session or another one, run:
+Codex is OpenAI's coding agent. If it is installed through its Claude Code plugin, add `--dispatch` to step 2. The skill sends the request to Codex as a background job, writes the job number into the top of the review file, and returns at once. Later, in this session or another one, run:
 
 ```text
 /plab-ai-review plan_reviewed-by-codex.md --collect

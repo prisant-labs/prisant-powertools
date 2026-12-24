@@ -9,6 +9,8 @@ The skill runs only when you type its name. A quick question such as "where are 
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Open Claude Code in a Git repository. Any repository works, with or without session logs, specifications or a remote.
 
 2. Type:
@@ -46,12 +48,12 @@ The skill works from what the repository holds. With only Git, the snapshot draw
 
 ## How to tell it worked
 
-- A new file is in `_local/_status/`, and it is the only file the skill wrote in the repository. An older snapshot is never edited or overwritten.
+- A new file is in `_local/_status/`, and it is the only file the skill wrote in the repository, unless you let it add `_local/` to `.gitignore`. An older snapshot is never edited or overwritten.
 - The reply ends with the result of the check, which reads `CLEAN: canary proved, ... satisfies every rule`.
 - The next snapshot names this one under "Changed Since Last Status". That is how the snapshots chain.
 - What the skill could not read is listed under "What I Don't Know". A snapshot with no such list in a repository with no remote, no logs and no specifications is wrong.
 
-The skill comes with the `prisant-powertools` plugin, so there is nothing to install on its own.
+The skill comes with the `prisant-powertools` plugin and needs nothing else installed.
 
 ## Troubleshooting
 
@@ -60,9 +62,9 @@ The skill comes with the `prisant-powertools` plugin, so there is nothing to ins
 | The skill asks before it writes, and offers to edit `.gitignore` | Git does not ignore `_local/_status/`, and a snapshot holds paths from your computer and frank notes | Say yes to adding `_local/` to `.gitignore`, or ignore it yourself |
 | The reply says the facts script exited with `BROKEN`, and stops | The folder is not a Git repository, or the decisions sweep could not read a file that exists | Start Claude Code in the repository, or fix the file the message names. Nothing is written from memory |
 | The checker reports `FINDINGS` and a rule such as `R4` | The snapshot broke a rule of its format | The skill fixes the file and checks again. If it did not, ask it to |
-| The reply says the checker was `BROKEN` | The checker could not prove its own rules | The snapshot is unverified, not checked. Run `status-check.py --self-test` to see why |
+| The reply says the checker was `BROKEN` | The checker could not prove its own rules | The snapshot is unverified, not checked. Run `python <plugin folder>/skills/plab-current-status/scripts/status-check.py --self-test` to see why. The [README](../../../README.md#-quick-start) says where the plugin's folder is. |
 | "Pull requests" is under "What I Don't Know" | The repository has no remote, or `gh` is not installed or not signed in | Install and sign in to `gh`, or accept the gap |
 | The comparison with the remote is "as of the last fetch" | You passed `--no-fetch`, or the fetch failed | Run again without `--no-fetch` when you are online |
 | A decision you expected is missing | The sweep reads only the files that are checked out, and a decision on another branch is not seen | Check out that branch, and run again |
-| Decisions show as "unrecognised" and are not ranked | A row's status word is outside the vocabulary of the decisions sweep | Correct the word in the document, and run again |
+| Decisions show as "unrecognised" and are not ranked | A row's status word is outside the vocabulary of the decisions sweep | Correct the word in the document to one from the [list of statuses](../../../references/decisions-section.md), and run again |
 | The skill says the previous snapshot is `none` and you have older notes | Only a file named `YYYY-MM-DD_<model>_<byline>.md` counts, so a note you wrote by hand is never read as one | Rename the note, or accept a fresh start |

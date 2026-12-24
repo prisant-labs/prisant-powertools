@@ -21,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 GUIDE = HERE.parent / "references" / "documentation-guide.md"
+EXAMPLES = HERE.parent / "docs" / "documentation-examples.md"
 results = []
 
 W = "These words only fill the section so that it is long enough to count. " * 4
@@ -102,6 +103,33 @@ def examples_wrong(dk, sig, text):
     return bad
 
 
+def guide_picks(text):
+    """The page the guide names as the best example of each type, from the repository's root."""
+    part = re.search(r"^## The eight types$(.*?)^## ", text, re.M | re.S)
+    return {name.strip().lower(): (re.findall(r"^- \*\*Best example here:\*\* \[[^\]]+\]\(\.\./([^)#]+)\)", body, re.M) or [None])[0]
+            for name, body in re.findall(r"^### (.+?)$(.*?)(?=^### |\Z)", part.group(1), re.M | re.S)}
+
+
+def shown_wrong(guide, shown):
+    """The examples page repeats the guide's picks and quotes each one. Say which pick or quotation no longer holds."""
+    root = GUIDE.parent.parent
+    part = {h.strip().lower(): b for h, b in re.findall(r"^## (.+?)$(.*?)(?=^## |\Z)", shown, re.M | re.S)}
+    bad = []
+    for name, pick in guide_picks(guide).items():
+        body = part.get(name, "")
+        link = re.search(r"^\*\*Page:\*\* \[[^\]]+\]\(([^)#]+)\)$", body, re.M)
+        page = (EXAMPLES.parent / link.group(1)).resolve() if link else None
+        if not page or not pick or page != (root / pick).resolve():
+            bad.append("%s: the examples page does not name the guide's example, %s" % (name, pick))
+            continue
+        quotes = re.findall(r"^```text\n(.*?)\n```$", body, re.M | re.S)
+        if not quotes:
+            bad.append("%s: nothing is quoted from %s" % (name, pick))
+        real = page.read_text(encoding="utf-8")
+        bad += ["%s: %s no longer holds the quoted text: %s" % (name, pick, q[:60]) for q in quotes if q not in real]
+    return bad
+
+
 def main():
     dk = load()
     raw = json.loads((HERE / "docs-kinds-signals.json").read_text(encoding="utf-8"))
@@ -147,6 +175,13 @@ def main():
     check("the guide's best example of each type exists and is of that type", not wrong, wrong)
     check("an example that is missing is noticed", len(examples_wrong(dk, sig, text.replace("](../CHANGELOG.md)", "](../NONE.md)"))) == len(wrong) + 1 or wrong)
     check("an example of another type is noticed", len(examples_wrong(dk, sig, text.replace("](../CHANGELOG.md)", "](../AGENTS.md)"))) == len(wrong) + 1 or wrong)
+
+    shown = EXAMPLES.read_text(encoding="utf-8")
+    wrong = shown_wrong(text, shown)
+    check("the examples page names the guide's examples and quotes them as they are", not wrong, wrong)
+    check("an example that differs from the guide's is noticed", len(shown_wrong(text, shown.replace("](../CHANGELOG.md)", "](../README.md)"))) == len(wrong) + 1 or wrong)
+    check("a quotation that has changed is noticed", len(shown_wrong(text, shown.replace("A newcomer stops there.", "A newcomer goes on."))) == len(wrong) + 1 or wrong)
+    check("a type that is left out is noticed", len(shown_wrong(text, shown.replace("## Changelog\n", "## Notes\n"))) == len(wrong) + 1 or wrong)
 
     def run(*args):
         r = subprocess.run([sys.executable, str(HERE / "docs-kinds.py"), *map(str, args)], capture_output=True, text=True, encoding="utf-8")

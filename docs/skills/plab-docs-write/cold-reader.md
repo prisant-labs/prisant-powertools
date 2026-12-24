@@ -1,6 +1,6 @@
 # The cold reader
 
-Can someone who has never seen this project use the page? The person who wrote it cannot answer that, because they already know what it leaves out. The cold reader is an agent that knows nothing about the project. It gets the page and nothing else, and it does what the page says.
+Can someone who has never seen this project use the page? The person who wrote it cannot answer that, because they already know what it leaves out. The cold reader is an agent that knows nothing about the project. It is told to read the page and nothing else, and it does what the page says.
 
 ## Why a newcomer, and not a reviewer
 

@@ -73,7 +73,7 @@ Section 3 always uses the five core lenses. It adds two to four situational lens
 - It does not pad. Every sentence earns its place.
 - It searches the web when the topic involves current tools, market conditions or facts that can be checked.
 - It offers a next document at the end, such as a specification, a decision document or an action plan.
-- It uses chat search to bring in context when your notes refer to an earlier conversation.
+- Where the app lets Claude search your past conversations, it uses that to bring in context when your notes refer to an earlier conversation.
 - It uses your own constraints. If you work alone, it does not suggest a team of five.
 - Its analysis is specific to your situation. "High risk but high reward" is the kind of sentence it avoids.
 

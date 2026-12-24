@@ -2,7 +2,7 @@
 
 The types of documentation page, how to structure each one, and what makes one good. It is for a person or an agent about to write, restructure or review a page. Choose the type first, then write from that type's outline.
 
-It works with two other files. [`documentation-templates.md`](documentation-templates.md) has a starting outline for each type. The [documentation standard](../skills/plab-ship/references/documentation-standard.md) says which readers need what, in twelve cells, and is the bar a shipped change must meet. This guide answers the next question: what shape of page meets that need.
+It works with two other files. [`documentation-templates.md`](documentation-templates.md) has a starting outline for each type. The [examples page](../docs/documentation-examples.md) shows a good page of each type and says what to notice in it. The [documentation standard](../skills/plab-ship/references/documentation-standard.md) says which readers need what, in twelve cells, and is the bar a shipped change must meet. This guide answers the next question: what shape of page meets that need.
 
 "Documentation" here means what a person or an agent reads to use, understand or change a project as it is now. Specs, implementation plans, release plans, roadmaps and idea notes are outside, because they record what was intended at the time and are supposed to age. A decision record is inside, because the decision is still in force.
 

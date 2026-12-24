@@ -18,7 +18,7 @@ The skill runs when you type its name, and Claude Code can also choose it when y
 | `--type` | `repo-url`, `tool`, `concept` | Detected | Skips detection. Without it, the skill asks you to confirm when the type is unclear, such as "Claude Code hooks" |
 | `--out <dir>` | A folder | `_output/plab-guide/<slug>-<YYYY-MM-DD>/` under the current folder | Where to write the bundle. Saying "output to <path>" in the request works too |
 | `--force` | Flag | Off | Allow writing into a folder that exists. Without it, the skill appends `-<n>` to the name and never overwrites |
-| `--variant <name>` | Not listed in the skill | Both a standard and an ADHD guide | Choose one variant of the guide |
+| `--variant <name>` | `standard` or `adhd` | Both a standard and an ADHD guide | Choose one variant of the guide |
 | `--no-pdf` | Flag | Off | Do not draw the PDF |
 | `--diagram` | Flag | Off | Allow Mermaid diagrams. You can also say "with a diagram" or "include a diagram" |
 | `--clean` | Flag | Off | Delete the `_work` folder when done |
@@ -201,7 +201,7 @@ The skill runs these for you. Each can also be run alone. They use no model, and
 check-toolchain.sh
 ```
 
-It looks for Google Chrome, then Chromium, at the usual places for macOS, Linux and Windows. Installed Microsoft Edge is not looked for, on purpose, because a new headless Edge profile can be signed in to the user's Microsoft account and copy their browsing data into it. The path of the browser is printed. Whether `pdfinfo` and `mmdc` are present is printed too.
+It looks for Google Chrome, then Chromium, at the usual places for macOS, Linux and Windows. Installed Microsoft Edge is not looked for, on purpose, because a new headless Edge profile can be signed in to the user's Microsoft account and copy their browsing data into it. The path of the browser is printed. Whether `pdfinfo` and `mmdc`, the command line tool of Mermaid, are present is printed too.
 
 | Exit | Meaning |
 |---|---|
@@ -214,7 +214,7 @@ It looks for Google Chrome, then Chromium, at the usual places for macOS, Linux 
 render-pdf.sh <input.html> [output.pdf]
 ```
 
-The output defaults to the input's name with `.pdf`. It removes any earlier PDF at that path, draws the card, and counts the pages with `pdfinfo`. If there are more than two, it draws again on a throwaway copy with `--fit-scale` at 0.95, 0.90 and 0.85, so that your card is never changed. Then it measures the ink on each page. Without `pdfinfo` it draws once at scale 1.00 and does not count. Without `pdftoppm` it skips the density check.
+The output defaults to the input's name with `.pdf`. It removes any earlier PDF at that path, draws the card, and counts the pages with `pdfinfo`. If there are more than two, it draws again on a throwaway copy with `--fit-scale` at 0.95, 0.90 and 0.85, so that your card is never changed. Then it measures the ink on each page. Without `pdfinfo` it draws once at scale 1.00 and does not count. Without `pdftoppm`, which comes with the Poppler tools as `pdfinfo` does, it skips the density check.
 
 | Exit | Meaning |
 |---|---|
@@ -348,9 +348,9 @@ It finds the same three kinds of block, draws each with `mmdc`, writes `<html-st
 | No browser | No PDF, and an install hint. The other three files are made |
 | The browser writes no PDF | `render-pdf.sh` exits 5. The other three files are made |
 | Content over two pages | The scale falls to 0.85 first. Only after that does it fail, with exit 3 |
-| One dense page | Accepted. G-19 may warn, and the build passes if G-8 does |
+| A card that fits on one page | Accepted. G-19 may warn, and the build passes if G-8 does |
 | A page under 0.20 ink | Exit 4. Add cards, expand short cards or rebalance them |
-| Fewer than three sources | `medium` for one or two, `low-confidence draft` for none |
+| Fewer than three sources | `medium` for one or two when at least one is class A, `low-confidence draft` for none |
 | A dash is found | G-11 fails. Rewrite the sentence |
 | `mmdc` is missing | The blocks remain, and G-18 fails with an install hint |
 | A Mermaid block does not draw | The error is printed, the other blocks go on, and G-18 fails on that one |
