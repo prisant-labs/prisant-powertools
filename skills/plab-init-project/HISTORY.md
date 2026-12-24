@@ -22,6 +22,7 @@ Implements IN-01 (init-project scaffold), the spec in `docs/internal/release-pla
 - `_local/` starts with six folders and a table that says what goes where.
 - The first decision record adopts MADR, and it is created only in a repository that has no records.
 - The code of conduct is the Contributor Covenant 3.0, in `references/code-of-conduct.md` under its own license. The security policy promises no response time. Neither is created when the owner's `.github` repository supplies it.
+- A file under another usual name or place, such as `LICENSE.txt` or `.github/SECURITY.md`, counts as there, so no second copy is made.
 - `.gitattributes` is new, and `.worktreeinclude` is offered.
 
 **Removed**
@@ -30,7 +31,7 @@ Implements IN-01 (init-project scaffold), the spec in `docs/internal/release-pla
 - `--type code-python` and `--type code-node`. They get the same message as any unknown type, because the maintainer is the only user.
 - `docs/internal/backlog.md`, the empty release folders, and `DESIGN.md` for projects without an interface.
 
-**Checked by** `scripts/scaffold-check.py`, which CI runs. It holds 20 rules, found all twelve known faults in 1.3.1, and proves on each run that every rule can fail.
+**Checked by** `scripts/scaffold-check.py`, which CI runs. It holds 24 rules, found all twelve known faults in 1.3.1, and proves on each run that every rule can fail.
 
 ## 1.3.1 - 2026-10-30
 

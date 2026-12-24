@@ -34,9 +34,10 @@ phase-count: 7
 ### What the build found
 
 - **All twelve known faults were found in 1.3.1**, and none is left in 1.4.0.
-- **Twenty-nine sessions were run**, counting repeats after a fix: 27 in Claude Code with Sonnet, one with Opus and one in Codex. They cost $19.87 as Claude Code reports it, without the Codex run. One Opus run cost $3.43, five times a Sonnet run.
+- **Thirty-one sessions were run**, counting repeats after a fix: 29 in Claude Code with Sonnet, one with Opus and one in Codex. They cost $20.53 as Claude Code reports it, without the Codex run. One Opus run cost $3.43, five times a Sonnet run.
 - **R2 was not repeated with Opus**, because the runs were near the limit that the maintainer had agreed to. R12 was, and it passed.
 - **Claude Code protects `~/.claude/`.** An unattended run may not write the stored holder there, and it said so and went on. The storing, the confirming and the comparing were therefore tested with a copy of the skill that names another folder. Codex read and confirmed the same stored name there. The write to the real folder is still unproven, and Phase 7 covers it.
+- **An independent review of the finished build found twelve problems**, and all are fixed. The worst was the check before the report, which would have removed true conditions from "Needs a look". The checker also passed eight damaging edits that it now catches. Two dry runs then covered the new cases: other file names, records in `docs/adr/`, and old community files in a `standard` run. The full runs before that were not repeated.
 - **Five sentences were changed because of a run.** They cover the order of the first write, the lists of the report, the check before the report, the wording on the owner's `.github` repository, and the global ignore file.
 
 P1 to P6 are one pull request. P7 needs a released and installed version, so it comes after a plugin release that the maintainer approves separately.

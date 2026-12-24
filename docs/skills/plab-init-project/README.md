@@ -37,7 +37,7 @@ The skill runs only when you type its name. It does not fire when you say "set u
 | `standard` | Real work in a private repository. This is the default | Everything in `minimal`, plus a folder of decision records |
 | `public` | A project that other people will read and contribute to | Everything in `standard`, plus `CONTRIBUTING.md`, a code of conduct, a security policy, and templates for GitHub issues and pull requests |
 
-You can raise the profile later. Run the skill again with `--profile public`, and it adds the new files and leaves the rest. What each profile creates is in the [reference](reference.md#the-profiles).
+You can raise the profile later. Run the skill again with `--profile public`, and it adds the new files and leaves the rest. It does not edit the `AGENTS.md` you have, so if it adds decision records, it gives you the line to add. What each profile creates is in the [reference](reference.md#the-profiles).
 
 ## Choose a project type
 

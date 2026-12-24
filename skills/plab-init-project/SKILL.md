@@ -43,7 +43,7 @@ The exact lists are in `references/folder-spine.md` and `references/project-type
 1. **Check the arguments.** If the `--type`, or the `--profile`, is not in the table above, stop before anything else. Say that it is not valid and list the valid ones. Do not guess what was meant, and write nothing.
 2. **Look, and write nothing.** Read the reference files that the table at the end names for this step. Then read what the repository holds, including ignored files. If Git is not set up in the folder, stop and ask the maintainer to run `git init` first.
 3. **Sort every path** of the profile and the project type into the four lists under "The report". When `--type` is not given, choose the type to propose.
-4. **With `--dry-run`, print the report and stop.** Ask no question. Use the proposed type, and mark each item that a real run would ask about with "(asks first)". Write nothing at all, inside or outside the repository.
+4. **With `--dry-run`, print the report and stop.** Ask no question. Use the proposed type. Mark each path that needs an answer or a yes to be created or changed with "(asks first)", and after the four lists name every question that a real run would ask. Write nothing at all, inside or outside the repository.
 5. **Ask the questions** below in one message, and wait for the answer. When no question applies, go on.
 6. **Write `.gitignore` first, on its own,** and wait until that write has finished. Send no other write along with it. Then write the other files in the order of `references/folder-spine.md`, with the text of `references/seed-templates.md` and `references/code-of-conduct.md`. Follow `references/reconciliation-rules.md` for everything that exists.
 7. **Make the changes that got a yes,** and no others.
@@ -58,7 +58,7 @@ Ask a question only when this run would create or change a file that needs the a
 | Which project type? Propose one | `--type` is not given | `general` |
 | What is this project, in one sentence? | `README.md` or `AGENTS.md` is missing | The sentence is left out |
 | Which one command checks everything? | `AGENTS.md` is missing, or `CONTRIBUTING.md` will be created | No commands section |
-| The facts the project type asks for, in one question | `AGENTS.md` is missing and the type has some | Those sentences are left out |
+| The facts the project type asks for, in one question | `AGENTS.md` or a tracked file of the type will be created, and the type has some | Those sentences are left out |
 | Who holds the copyright? Or: is this stored name still right? | `LICENSE` is missing | No `LICENSE` |
 | Who made the decision to keep decision records? | `0001-use-madr.md` will be created | No `decision-makers` field |
 | How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created | No `CODE_OF_CONDUCT.md` |
@@ -81,13 +81,14 @@ example-owner: Example Holder
 - Claude Code and Codex use this same file.
 - Read the owner from the `origin` remote.
 - With a stored name, show it and ask whether it is still right. Never use it without a yes.
-- With no stored name, ask, and store the answer under that owner. Change no other line.
+- With no stored name, ask, and store the answer under that owner.
+- When the maintainer corrects a stored name, use the new name and replace the stored one. Change no other line.
 - With no GitHub owner, ask, use the answer and store nothing.
 - Claude Code protects this folder, so it may ask the maintainer to approve the write. If the write is refused, do not try another way: say so, give the line to add by hand, and go on.
 
 ## The report
 
-Every run prints four lists, and each path the scaffold covers is in exactly one of them. The lists hold paths and nothing else: no path that the scaffold does not cover, and no check that passed. Folders inside `_local/` may share a line. Put a path in the first list that fits:
+Every run prints four lists, and each path the scaffold covers is in exactly one of them. Folders inside `_local/` may share a line. Do not list a check that passed. Put a path in the first list that fits:
 
 1. It has a condition from the "Needs a look" table, and no accepted change fixed it: **Needs a look**.
 2. This run created or changed it, or a real run would: **Added**.
@@ -96,12 +97,11 @@ Every run prints four lists, and each path the scaffold covers is in exactly one
 
 When one file has two conditions, name both on its one line.
 
-Before you print the report, check it against these four points, and correct it:
+Before you print the report, check it against these three points, and correct it:
 
-1. You looked for every condition in the "Needs a look" table, one by one, whatever the profile is.
+1. **Needs a look** has every condition from its table that is true, whatever the profile is. A condition can be about a setting, or about a file that the scaffold does not cover, and it stays in the list.
 2. No path is in two lists. If one is, keep it in the first list that fits.
-3. No path belongs only to another profile or type.
-4. No line is about something other than a path of the scaffold.
+3. **Added**, **Already fine** and **Not added** hold only paths that this profile, type and language cover.
 
 ```text
 Added          .gitattributes, AGENTS.md, CLAUDE.md, _local/README.md, _local/ideas/, ...

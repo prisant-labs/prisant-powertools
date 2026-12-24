@@ -11,6 +11,18 @@ A repository with some files in it is the normal case. These rules keep every on
 5. **Nothing is moved, renamed or deleted.** That includes folders in `_local/` that the table does not name. A folder from an older version stays where it is.
 6. **Nothing is committed or pushed, and no GitHub setting is changed.**
 
+## When a file counts as there
+
+A file under another usual name or in another usual place is there. Do not create a second one. List it under "Already fine", with its real path.
+
+| Scaffold file | Also counts |
+|---|---|
+| `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | The same name in any letter case, with `.txt`, `.rst` or no extension |
+| `CHANGELOG.md` | `CHANGES`, `HISTORY` or `NEWS`, with any of those extensions |
+| `LICENSE` | `LICENSE.md`, `LICENSE.txt`, `LICENCE` or `COPYING` |
+| `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, the pull request template | The same file in the root, in `.github/` or in `docs/` |
+| The three files in `.github/ISSUE_TEMPLATE/` | Any file in that folder, or a single `ISSUE_TEMPLATE.md`. The three are created together or not at all |
+
 ## `.gitignore`
 
 - Add only the lines that are missing, at the end. Never remove, reorder or repeat a line.
@@ -23,7 +35,7 @@ Create it without asking only when every tracked file is one that this skill cou
 
 ## Decision records
 
-Look for records in `docs/internal/decisions/`, `docs/decisions/`, `docs/adr/` and `doc/adr/`. A record is a Markdown file whose name starts with a number.
+Look for records in `docs/internal/decisions/`, `docs/decisions/`, `docs/adr/` and `doc/adr/`. A record is any Markdown file there, such as `0001-use-sqlite.md` or `ADR-0001-use-sqlite.md`, except a `README.md`, an index and a template.
 
 The skill creates `0001-use-madr.md` only when the repository has no decision record. When records exist in any of those folders, it creates no record, no second folder and no `README.md` for them. The report names the folder it found.
 
@@ -36,7 +48,8 @@ GitHub shows an owner's shared copies in every repository that lacks its own. Lo
 1. Read the owner from the `origin` remote. With no GitHub owner there is nothing to check, so create the files.
 2. Run `gh api repos/OWNER/.github`. "Not Found" (404) means that the owner shares none, so create the files. If the owner's `.github` repository is private, GitHub does not share its files, so create them too.
 3. If the owner's `.github` repository is public, look for each file in its `.github/` folder, its root and its `docs/` folder, with `gh api repos/OWNER/.github/contents/PATH`. Do not create a file that is there. List it under "Already fine", and name its source. Whether the project's own repository is public or private makes no difference.
-4. If `gh` is missing, is signed out or fails in any other way, the check did not run. Create no community file, and say so under "Not added, and why".
+4. Treat the issue templates as one unit. When the owner shares any file in `.github/ISSUE_TEMPLATE/`, create none of the three, because GitHub stops showing the shared ones as soon as a repository has one of its own.
+5. If `gh` is missing, is signed out or fails in any other way, the check did not run. Create no community file, and say so under "Not added, and why".
 
 ## "Needs a look"
 
@@ -49,7 +62,7 @@ This list is closed. Report a condition only if it is in the table, and report e
 | Files inside `_local/` are tracked by Git | Nothing. Report only |
 | `_local/README.md` has no routing table, or its table lacks a folder this run creates | Add the table, or the missing rows. When the file is the 1.3.1 template, replace it |
 | `_local/README.md` says the folder is safe to delete wholesale | Remove that sentence |
-| `_local/` holds folders that neither the tables above nor 1.3.1's own `plab-init-project/` account for | Nothing. They stay where they are |
+| `_local/` holds folders that neither the routing table, nor any project type, nor 1.3.1's own `plab-init-project/` accounts for | Nothing. They stay where they are |
 | `LICENSE` names a holder other than the one stored for this owner | Nothing. Report only |
 | `CODE_OF_CONDUCT.md` or `SECURITY.md` still holds the 1.3.1 template text | Replace it with the new text |
 | The repository is public and GitHub's private vulnerability reporting is off | Nothing. Say where the setting is |
@@ -62,7 +75,7 @@ How to find them:
 - **The size.** Count bytes, not characters.
 - **Tracked private files.** Run `git ls-files _local`.
 - **The routing table.** It is the table whose first column names the folders. Compare it with the one in `seed-templates.md`, plus the project type's rows. The 1.3.1 template is the file that says "This pattern supersedes the older `_NOTES/` convention".
-- **Unlisted folders.** Compare the folders in `_local/` with the routing table and the project type's folders. `plab-init-project/` is known, because 1.3.1 made it.
+- **Unlisted folders.** Compare the folders in `_local/` with the routing table and with the folders of all eight project types, not only the type of this run. `plab-init-project/` is known, because 1.3.1 made it.
 - **The holder.** Compare the copyright line with the stored name. With no stored name there is nothing to compare.
 - **Old community texts.** The 1.3.1 code of conduct says that it is adapted from "version 2.1" and has no contact. The 1.3.1 security policy says "We will acknowledge receipt within 48 hours".
 - **Private vulnerability reporting.** For a public repository, run `gh api repos/OWNER/REPO/private-vulnerability-reporting`. If it cannot be read, say nothing. The setting is under Settings, then "Advanced Security".
@@ -73,4 +86,4 @@ An offer that needs an answer the maintainer did not give, such as a conduct con
 
 ## Running again
 
-A second run finds everything in place, adds nothing and changes nothing. Running with a larger profile adds only the files that the larger profile has. An `AGENTS.md` from the first run is not changed.
+A second run finds everything in place, adds nothing and changes nothing. Running with a larger profile adds only the files that the larger profile has. An `AGENTS.md` from the first run is not changed. When the decision records are new and an existing `AGENTS.md` does not name their folder, say so after the report, with the line that the maintainer can add.

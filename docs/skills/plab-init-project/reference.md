@@ -31,7 +31,7 @@ The skill asks in one message, and only what this run needs. A question you skip
 | Which project type? The skill proposes one | `--type` is not given | `general` |
 | What is this project, in one sentence? | `README.md` or `AGENTS.md` is missing | The sentence is left out |
 | Which one command checks everything? | `AGENTS.md` is missing, or `CONTRIBUTING.md` will be created | No commands section |
-| The facts your project type asks for | `AGENTS.md` is missing and the type has some | Those lines are left out |
+| The facts your project type asks for | `AGENTS.md` or a file of the type will be created, and the type has some | Those lines are left out |
 | Who holds the copyright? | `LICENSE` is missing | No `LICENSE` |
 | Who made the decision to keep decision records? | The first record will be created | No `decision-makers` field |
 | How should someone report a conduct problem? | `CODE_OF_CONDUCT.md` will be created | No `CODE_OF_CONDUCT.md` |
@@ -51,7 +51,7 @@ The skill asks in one message, and only what this run needs. A question you skip
 | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` | no | no | yes |
 | `.github/PULL_REQUEST_TEMPLATE.md`, and `bug_report.yml`, `feature_request.yml` and `config.yml` in `.github/ISSUE_TEMPLATE/` | no | no | yes |
 
-"Offered" means that the skill asks first. Every path is created only when it is missing.
+"Offered" means that the skill asks first. Every path is created only when it is missing. A `LICENSE.txt`, a `.github/SECURITY.md` or another usual name or place counts as there.
 
 | File | What it is |
 |---|---|
@@ -63,7 +63,7 @@ The skill asks in one message, and only what this run needs. A question you skip
 | `CODE_OF_CONDUCT.md` | The Contributor Covenant 3.0, with your contact in it. It is under CC BY-SA 4.0, not under your project's license |
 | `SECURITY.md` | How to report a vulnerability in private. It promises no response time |
 
-The full text of every file is in [`references/seed-templates.md`](../../../skills/plab-init-project/references/seed-templates.md).
+The texts are in [`references/seed-templates.md`](../../../skills/plab-init-project/references/seed-templates.md), and the code of conduct is in [`references/code-of-conduct.md`](../../../skills/plab-init-project/references/code-of-conduct.md). The Apache license is downloaded when you ask for it.
 
 ### The private folder
 
@@ -103,7 +103,7 @@ A type adds a few things on top of the profile. It never adds starter code.
 | `data-catalog` | none | `data/README.md` | none |
 | `general` | none | none | none |
 
-A type also adds one to four warnings for agents to the "Gotchas" section of a new `AGENTS.md`. For `website`, one of them is "Never edit the built output. Change the source and rebuild." `cad` also marks `*.stl`, `*.3mf` and `*.step` as binary in `.gitattributes`. All of them are in [`references/project-types.md`](../../../skills/plab-init-project/references/project-types.md).
+Most types also add up to four warnings for agents to the "Gotchas" section of a new `AGENTS.md`. `general` adds none, and those for `desktop-app` and `editor-plugin` appear only in a Tauri project and an Obsidian plugin. For `website`, one of them is "Never edit the built output. Change the source and rebuild." `cad` also marks `*.stl`, `*.3mf` and `*.step` as binary in `.gitattributes`. All of them are in [`references/project-types.md`](../../../skills/plab-init-project/references/project-types.md).
 
 ### Languages
 
@@ -136,7 +136,7 @@ The skill looks for these conditions and no others:
 | Files inside `_local/` are tracked by Git | Nothing. Report only |
 | `_local/README.md` has no routing table, or its table lacks a folder this run creates | Add the table, or the missing rows. When the file is the 1.3.1 template, replace it |
 | `_local/README.md` says the folder is safe to delete wholesale | Remove that sentence |
-| `_local/` holds folders that neither the tables above nor 1.3.1's own `plab-init-project/` account for | Nothing. They stay where they are |
+| `_local/` holds folders that neither the routing table, nor any project type, nor 1.3.1's own `plab-init-project/` accounts for | Nothing. They stay where they are |
 | `LICENSE` names a holder other than the one stored for this owner | Nothing. Report only |
 | `CODE_OF_CONDUCT.md` or `SECURITY.md` still holds the 1.3.1 template text | Replace it with the new text |
 | The repository is public and GitHub's private vulnerability reporting is off | Nothing. Say where the setting is |
@@ -145,7 +145,7 @@ The skill looks for these conditions and no others:
 
 ## The dry run
 
-With `--dry-run` the skill reads the repository and prints the report. It asks no questions, and it marks what a real run would ask about. It writes nothing, inside or outside the repository. Version 1.3.1 saved its preview in `_local/`, and this version does not.
+With `--dry-run` the skill reads the repository and prints the report. It asks no questions. It marks each file that would need your answer, and lists the questions a real run would ask. It writes nothing, inside or outside the repository. Version 1.3.1 saved its preview in `_local/`, and this version does not.
 
 ## Rules
 
@@ -163,7 +163,7 @@ With `--dry-run` the skill reads the repository and prints the report. It asks n
 |---|---|
 | **What** | Who holds the copyright, one line for each GitHub owner, such as `example-owner: Example Holder` |
 | **Where** | `~/.claude/plab-init-project.local.md`, for Claude Code and Codex alike |
-| **When it is used** | When `LICENSE` is missing. The skill shows the stored name and asks whether it is still right |
+| **When it is used** | When `LICENSE` is missing. The skill shows the stored name and asks whether it is still right. A correction replaces it |
 | **When you are asked to approve it** | Claude Code protects this folder, so it may ask before the skill writes the file. If you refuse, the skill prints the line and goes on |
 | **When nothing is stored** | When the repository has no GitHub owner. The skill then asks each time |
 
@@ -174,7 +174,7 @@ Edit or delete the file whenever you like.
 | File | Purpose | When it is missing |
 |---|---|---|
 | `references/` in the skill's folder | The file lists, texts and rules | The plugin is damaged. Install it again |
-| Your project folder, ignored files included | To see what exists | A folder that cannot be read stops the run |
+| Your project folder, ignored files included | To see what exists | Without Git in the folder, the run stops and asks you to run `git init` |
 | The owner's `.github` repository on GitHub, through `gh` | To find shared community files, in the `public` profile | No community file is created, and the report says that the check did not run |
 | The repository's private vulnerability reporting setting, through `gh` | One of the "Needs a look" conditions | The condition is not reported |
 | `~/.claude/plab-init-project.local.md` | The stored answer | The skill asks |
@@ -185,7 +185,7 @@ Edit or delete the file whenever you like.
 
 | Mode | What it does |
 |---|---|
-| `text [skill-folder]` | Checks the skill's own files against 20 rules |
+| `text [skill-folder]` | Checks the skill's own files against 24 rules |
 | `--self-test` | Proves that each of those rules can fail |
 | `fixture <name> <folder>` | Builds a test repository: `empty`, `clone`, `faulty-1` or `faulty-2` |
 | `snapshot <folder> <json>` | Records every path and hash, ignored files included |

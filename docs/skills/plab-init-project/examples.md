@@ -28,7 +28,9 @@ Needs a look   (none)
 Not added      (none)
 ```
 
-Three files are marked "(asks first)". A real run creates them only after your answer. `.gitattributes` is one of them because Tally already has work in it, and the rule in that file can make existing files show as changed.
+Below the report, it listed the seven questions that a real run would ask: the project type, one sentence about the project, the check command, the copyright holder, who made the decision, `.gitattributes` and `.worktreeinclude`.
+
+Three files are marked "(asks first)". A real run creates them only after your answer. The other answers only add a line to a file. `.gitattributes` is one of them because Tally already has work in it, and the rule in that file can make existing files show as changed.
 
 A comparison of every file before and after the run found no difference, ignored files included.
 

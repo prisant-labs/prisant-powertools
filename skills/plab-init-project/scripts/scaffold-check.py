@@ -85,7 +85,7 @@ EXPECTED = {
 | Files inside `_local/` are tracked by Git | Nothing. Report only |
 | `_local/README.md` has no routing table, or its table lacks a folder this run creates | Add the table, or the missing rows. When the file is the 1.3.1 template, replace it |
 | `_local/README.md` says the folder is safe to delete wholesale | Remove that sentence |
-| `_local/` holds folders that neither the tables above nor 1.3.1's own `plab-init-project/` account for | Nothing. They stay where they are |
+| `_local/` holds folders that neither the routing table, nor any project type, nor 1.3.1's own `plab-init-project/` accounts for | Nothing. They stay where they are |
 | `LICENSE` names a holder other than the one stored for this owner | Nothing. Report only |
 | `CODE_OF_CONDUCT.md` or `SECURITY.md` still holds the 1.3.1 template text | Replace it with the new text |
 | The repository is public and GitHub's private vulnerability reporting is off | Nothing. Say where the setting is |
@@ -246,7 +246,7 @@ def d10(t):
     order = re.findall(r"^\| *\d+ *\| *`([^`]+)`", t[SPINE], re.M)
     if ".gitignore" not in order or "_local/" not in order:
         return ["the creation order does not list .gitignore and _local/"]
-    out = [] if order.index(".gitignore") < order.index("_local/") else ["_local/ is created before the line that ignores it"]
+    out = [] if order.index(".gitignore") < min(i for i, x in enumerate(order) if x.startswith("_local/")) else ["_local/ is created before the line that ignores it"]
     # What the 1.3.1 trial hit: a dry run saved its report in _local/ and wrote no ignore line at all.
     if re.search(r"(?i)save[^.\n]*report to `_local/", t["SKILL.md"]):
         out.append("a run that adds no ignore line still writes into _local/")
@@ -270,11 +270,41 @@ def d12(t):
 def tables(t):
     out = []
     for name, (where, block) in EXPECTED.items():
-        have = rows(t[where])
-        out += [f"{where}: the {name} lacks this row: {' | '.join(r)[:110]}" for r in rows(block) if r not in have]
-    want = {r[0] for r in rows(EXPECTED["project type table"][1])}
-    out += [f"{TYPES} offers a type that the spec does not: {r[0]}" for r in rows(t[TYPES]) if len(r) == 5 and r[0] not in want]
+        want = rows(block)
+        # The one table that starts with this header row, up to its end, must be the same: no row missing, added or moved.
+        found = [b for b in (rows(m.group(0)) for m in re.finditer(r"(?:^\|.*(?:\n|\Z))+", t[where], re.M)) if b and b[0] == want[0]]
+        have = next((b for b in found if len(b) > 1 and b[1] == want[1]), found[0] if found else [])
+        out += [f"{where}: the {name} lacks this row: {' | '.join(r)[:110]}" for r in want if r not in have]
+        out += [f"{where}: the {name} has a row that the spec does not: {' | '.join(r)[:110]}" for r in have if r not in want]
+        if not out and have != want:
+            out.append(f"{where}: the {name} has its rows in another order")
+    hint = re.search(r"--type ([^\]]+)\]", t["SKILL.md"])
+    types = [r[0].strip("`") for r in rows(EXPECTED["project type table"][1])[1:]]
+    if not hint or hint.group(1).split("|") != types:
+        out.append("SKILL.md: the --type list in argument-hint is not the spec's list")
+    row = re.search(r"^\| `--type` \|.*$", t["SKILL.md"], re.M)
+    if not row or re.findall(r"`([a-z-]+)`", row.group(0).split("|", 3)[3]) != types:
+        out.append("SKILL.md: the --type list in the input table is not the spec's list")
     return out
+
+
+# Sentences that carry a rule no other check can see. Losing one changes what an agent does.
+KEPT = [
+    ("SKILL.md", "Write nothing at all, inside or outside the repository."),
+    ("SKILL.md", "Write `.gitignore` first, on its own,"),
+    ("SKILL.md", "Never use it without a yes."),
+    ("SKILL.md", "whatever the profile is"),
+    (RULES, "4. **No answer means no.**"),
+    (RULES, "5. **Nothing is moved, renamed or deleted.**"),
+    (RULES, "Treat `.env.*` and `!.env.example` as a pair."),
+    (RULES, "Do not create a second one."),
+    (RULES, "Treat the issue templates as one unit."),
+    (SEED, "*.stl binary\n*.3mf binary\n*.step binary"),
+]
+
+
+def kept(t):
+    return [f"{n} no longer says: {s.splitlines()[0]}" for n, s in KEPT if s not in t[n]]
 
 
 def finished(t):
@@ -304,7 +334,7 @@ def security(t):
     x = templates(t[SEED]).get("SECURITY.md", ("", None))[0]
     if not x:
         return ["no SECURITY.md template"]
-    return [f"SECURITY.md promises a time: {m.group(0)}" for m in re.finditer(r"\d+ *(?:business )?(?:hours?|days?)", x)]
+    return [f"SECURITY.md promises a time: {m.group(0)}" for m in re.finditer(r"(?i)\d+|\b(?:hours?|days?|weeks?)\b", x)]
 
 
 def small_files(t):
@@ -348,6 +378,10 @@ TEXT_RULES = {
     "D11 ignore lines": (d11, SEED, r"(?m)^\.claude/worktrees/\n", ""),
     "D12 full command name": (d12, "SKILL.md", r"/prisant-powertools:plab-init-project", "/plab-init-project"),
     "tables match the spec": (tables, TYPES, r"(?m)^\| `cad` .*\n", ""),
+    "no extra row": (tables, RULES, r"(?m)^(\| The type is `cad`.*)$", r"\1\n| Something else | Nothing |"),
+    "type list in the hint": (tables, "SKILL.md", r"data-catalog\|general\]", "game|general]"),
+    "rules that must stay": (kept, SEED, r"(?m)^\*\.3mf binary\n", ""),
+    "first write": (d10, SPINE, r"(?m)^(\| *1 *\| *)`\.gitignore`", r"\1`_local/README.md`"),
     "no unfinished text": (finished, SEED, r" *\[only if a check command was given\]", ""),
     "code of conduct": (conduct, COC, r"CC BY-SA 4\.0", "MIT"),
     "security policy": (security, SEED, r"there is no promised response time", "expect an answer in 2 days"),
@@ -360,8 +394,11 @@ TEXT_RULES = {
 
 def check_text(t):
     out = []
+    done = set()
     for name, (fn, *_rest) in TEXT_RULES.items():
-        out += [f"{name}: {f}" for f in dict.fromkeys(fn(t))]
+        if fn not in done:  # some rules have more than one proof
+            done.add(fn)
+            out += [f"{name}: {f}" for f in dict.fromkeys(fn(t))]
     return out
 
 
@@ -377,6 +414,9 @@ def self_test():
             bad.append(f"{name}: the damage could not be applied")
         elif not fn(broken):
             bad.append(f"{name}: the rule did not notice the damage")
+    for n, s in KEPT:
+        if s in good[n] and not kept({**good, n: good[n].replace(s, "")}):
+            bad.append(f"rules that must stay: a missing sentence was not noticed: {s[:60]}")
     # The result check must see its own faults too.
     for text, want in (("# A\n\n## B\n\ntext\n\n## C\n", ["## C"]), ("# A\n\n## B\n\ntext\n", [])):
         if empty_headings(text) != want:

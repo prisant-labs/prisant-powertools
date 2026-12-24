@@ -23,12 +23,12 @@ Rules for this table:
 - A sentence after "With an answer" is written only when the maintainer gave that fact. Write the fact as a sentence, such as "Preview with `npm run dev`, and build with `npm run build`."
 - All three `desktop-app` sentences are about Tauri. Write them only when `src-tauri/` exists.
 - All three `editor-plugin` sentences are about Obsidian. Write them only when the project is an Obsidian plugin, which has a `manifest.json` with an `id` and a `minAppVersion`, or when the maintainer says it is one.
-- `editor-plugin` gets a `DESIGN.md` only when the plugin has an interface. Ask in the question about project facts.
+- `editor-plugin` gets a `DESIGN.md` only when the plugin has an interface. Ask in the question about project facts, also when `AGENTS.md` exists. With no answer, create no `DESIGN.md`.
 - `cad` also adds three lines to `.gitattributes`. They are in `seed-templates.md`.
 
 ## The one question about project facts
 
-Ask it only for these types, and only when this run creates `AGENTS.md`:
+Ask it only for these types, and only when this run creates a file that needs the answer. That is `AGENTS.md`, `DESIGN.md` for `editor-plugin`, or `data/README.md` for `data-catalog`:
 
 | Type | Ask for |
 |---|---|

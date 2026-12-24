@@ -255,7 +255,7 @@ Chosen option: "MADR files in the repository", because it is the only option tha
 
 ### Confirmation
 
-`AGENTS.md` points to this folder. A change to how the project is built arrives with a record, or names the record it follows.
+A change to how the project is built arrives with a record, or names the record it follows.
 
 ## Pros and Cons of the Options
 
@@ -306,7 +306,7 @@ Thank you for helping.
 
 ## Conduct    [only if a code of conduct exists, was created, or comes from the owner's .github repository]
 
-This project follows the Contributor Covenant. The Code of conduct link on the repository's main page has the text.
+This project has a code of conduct. The Code of conduct link on the repository's main page has the text.
 ````
 
 When a line is left out, number the steps again.
