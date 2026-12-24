@@ -2,15 +2,15 @@
 id: IN-01
 title: "plab-init-project 1.4.0: a scaffold that fits the project and never surprises the repository"
 type: spec
-status: draft
+status: committed
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 linked-effort: "the maintainer's decision walk on plab-init-project, 2026-12-09 to 2026-12-22, and the trial runs and research behind it"
 linked-plan: null
 linked-release: null
 ac-count: 30
 source-count: 11
-requires-human-review: true
+requires-human-review: false
 priority: P2
 ---
 
@@ -18,11 +18,11 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft. Nothing is built, and the build waits for the maintainer to accept this spec
-**Last updated:** 2026-12-23 by claude (Opus 5.6)
+**Status:** committed. The maintainer accepted this spec on 2026-12-24. Nothing is built yet
+**Last updated:** 2026-12-24 by claude (Opus 5.6)
 **Linked plan:** not yet planned
-**Open questions:** 3 (D4 to D6). Each has a default that the criteria below assume
-**Revisions:** 2
+**Open questions:** 0
+**Revisions:** 3
 
 ### Acceptance Criteria Fulfillment
 
@@ -170,7 +170,7 @@ Each criterion names how it is checked. **Run** means a run in a throwaway fixtu
 **AC-14:** The license holder is asked for, remembered and used. [S1, S3]
   Given: two repositories of one GitHub owner, neither with a `LICENSE`, and no stored answer for that owner
   When: the skill runs in one and then in the other
-  Then: the first run asks who holds the copyright and stores the answer under that owner, the second shows the stored name and asks for confirmation, and both `LICENSE` files name the confirmed holder
+  Then: the first run asks who holds the copyright and stores the answer under that owner, the second shows the stored name and asks for confirmation, and both `LICENSE` files name the confirmed holder. In a repository with no GitHub owner, the skill asks, writes the confirmed name into `LICENSE` and leaves the stored-answer file unchanged
 
 **AC-15:** The skill's files contain no personal or organization name as a default, an example or a placeholder value for the license holder, the decision-maker or a contact. Check: text. [S1]
 
@@ -381,6 +381,7 @@ The lists are shortened here. An existing `.gitignore` that gets new lines is li
 | 2026-12-23 | claude | added | Initial draft created |
 | 2026-12-23 | claude | clarified | An independent review of the draft found fifteen problems, and all were fixed. The main ones: AC-12 now bars a first record where any exists, as the maintainer ruled; the report has a fourth list; the questions, the second faulty fixture and the `.gitattributes` content are written out; AC-27 to AC-30 are new; and proposals the maintainer never ruled on are no longer credited to the maintainer. |
 | 2026-12-23 | claude | changed | The maintainer answered D2, D3 and D7. AC-25 no longer treats the two retired types as a special case. It now covers any unknown type. |
+| 2026-12-24 | claude | changed | The maintainer accepted D4, D5, D6 and the spec as a whole, and the status is now `committed`. AC-14 gains the case of a repository with no GitHub owner, from D5. |
 
 ## Sources & Evidence
 
@@ -404,7 +405,7 @@ The lists are shortened here. An existing `.gitignore` that gets new lines is li
 - "In a repository that already has one, it adds a type's missing files and ignore lines and leaves `AGENTS.md` alone." - appears in Behavior.
 - The starting contents of `DESIGN.md`, `STYLE.md` and `data/README.md` - appear in Behavior.
 - "The system and editor lines of 1.3.1 stay. Its `dist/` and `build/` lines go" - appears in Behavior.
-- Four designs were proposed on the comparison page and never ruled on by name: the report's lists, the "In short" line, storing the holder per GitHub owner, and having no flag for existing folders. They are cited to S3, and accepting this spec accepts them.
+- Four designs were proposed on the comparison page and never ruled on by name: the report's lists, the "In short" line, storing the holder per GitHub owner, and having no flag for existing folders. They are cited to S3. The maintainer accepted them with the spec on 2026-12-24.
 - "A `--type` value that is not in the project type table stops the run before anything is written, and the message lists the eight valid types." - appears in AC-25. The maintainer ruled out special handling for the retired types, and this general rule is the agent's reading of what is left.
 - "The maintainer runs the installed version in one real new repository and accepts the result." - appears in AC-26.
 - "The Tauri sentences for `desktop-app` are written only when `src-tauri/` exists, and the Obsidian sentences for `editor-plugin` only when the project is an Obsidian plugin." - appears in Behavior.
@@ -413,16 +414,16 @@ The lists are shortened here. An existing `.gitignore` that gets new lines is li
 
 ## Open Questions / Decisions
 
-Each open item has a recommendation, and the criteria above are written as if it were accepted. A different answer changes only the criteria it names.
+All seven decisions are settled.
 
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
 | D1 | One spec or two | Two. This one covers creating files | Decided | 2026-12-23 |
 | D2 | What the two retired types do | No special handling | Decided | 2026-12-23 |
 | D3 | What happens with no `--type` | Option A | Decided | 2026-12-23 |
-| D4 | Whether the onboarding step stays | (none) | Open | 2026-12-23 |
-| D5 | The license holder with no GitHub owner | (none) | Open | 2026-12-23 |
-| D6 | Where Codex finds the stored holder | (none) | Open | 2026-12-23 |
+| D4 | Whether the onboarding step stays | Option A | Decided | 2026-12-24 |
+| D5 | The license holder with no GitHub owner | Option A | Decided | 2026-12-24 |
+| D6 | Where Codex finds the stored holder | Option A | Decided | 2026-12-24 |
 | D7 | Whether this is version 1.4.0 or 2.0.0 | Option A, 1.4.0 | Decided | 2026-12-23 |
 
 ### D1: One spec or two (Decided)
@@ -498,7 +499,7 @@ Each open item has a recommendation, and the criteria above are written as if it
 > * **Follow-up:** None needed. The question table already says this.
 > * **Decided by / date:** jprisant / 2026-12-23
 
-### D4: Whether the onboarding step stays (Open)
+### D4: Whether the onboarding step stays (Decided)
 
 **Summary.** Version 1.3.1 ends with a walk through the new files, and saves a report of it. `--no-onboard` skips that.
 
@@ -515,14 +516,15 @@ Each open item has a recommendation, and the criteria above are written as if it
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-24 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** A. Remove the step, its report and `--no-onboard`.
+> * **Reasoning:** The maintainer's word was "Yes", in answer to the three recommendations and the draft spec as a whole.
+> * **Follow-up:** None needed. AC-30 already bars documenting a retired option.
+> * **Decided by / date:** jprisant / 2026-12-24
 
-### D5: The license holder with no GitHub owner (Open)
+### D5: The license holder with no GitHub owner (Decided)
 
 **Summary.** The holder is stored per GitHub owner, and a repository that is not on GitHub yet has none.
 
@@ -539,14 +541,15 @@ Each open item has a recommendation, and the criteria above are written as if it
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-24 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** A. Ask every time and store nothing.
+> * **Reasoning:** The maintainer's word was "Yes", in answer to the three recommendations and the draft spec as a whole.
+> * **Follow-up:** AC-14 now covers this case. Done in this revision.
+> * **Decided by / date:** jprisant / 2026-12-24
 
-### D6: Where Codex finds the stored holder (Open)
+### D6: Where Codex finds the stored holder (Decided)
 
 **Summary.** The comparison page proposes to keep the stored answer in `~/.claude/plab-init-project.local.md`, which is Claude Code's folder. The skill also runs in Codex.
 
@@ -563,12 +566,13 @@ Each open item has a recommendation, and the criteria above are written as if it
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-24 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** A. Both agents read and write `~/.claude/plab-init-project.local.md`.
+> * **Reasoning:** The maintainer's word was "Yes", in answer to the three recommendations and the draft spec as a whole.
+> * **Follow-up:** The build checks whether Codex may write there. If it may not, Codex asks each time.
+> * **Decided by / date:** jprisant / 2026-12-24
 
 ### D7: Whether this is version 1.4.0 or 2.0.0 (Decided)
 
