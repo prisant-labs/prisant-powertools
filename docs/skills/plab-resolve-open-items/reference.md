@@ -116,7 +116,7 @@ A document whose working tree is on another branch is never written. The skill p
 
 ### What asks first
 
-Only these: deleting, pushing, merging or tagging, posting outside the repository, and editing outside it. Nothing else is asked after your answer line.
+Only these: deleting, pushing, merging or tagging, posting outside the repository, and editing outside it. Nothing else is asked before your answers are written. Afterwards, the skill may offer once to write a decision record.
 
 ### Offers
 

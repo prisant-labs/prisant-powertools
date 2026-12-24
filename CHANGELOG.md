@@ -11,9 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Three diagrams for the docs skills.** The [`/plab-docs-plan` guide](docs/skills/plab-docs-plan/README.md#how-to-use-the-three-docs-skills-together) shows how planning, writing and correcting documentation feed each other. The [`/plab-docs-write` reference](docs/skills/plab-docs-write/reference.md#a-run-from-start-to-finish) shows every way a run can end. The [documentation guide](references/documentation-guide.md#choose-the-type) shows how to choose a type of page.
 - **A guide to building, testing and releasing the plugin.** [`docs/internal/build-test-release.md`](docs/internal/build-test-release.md) gives the steps in order, for someone changing this repository.
+- **An explanation of the docs skills.** [How the docs skills work](docs/how-the-docs-skills-work.md) says what they count as good documentation, why they are built as they are, how they treat unusual pages and nested folders, and what they cannot promise.
+- **Examples of good documentation.** The [examples page](docs/documentation-examples.md) shows one page of each type from this repository, says what to notice in it, and links a full sample of what each docs skill produces.
+- **A guide to undoing a bad change.** [`docs/internal/undo-a-change.md`](docs/internal/undo-a-change.md) shows how to take a merged or released change back out, for someone changing this repository.
 
 ### Fixed
 
+- **The guides answer more of a newcomer's questions.** Five readers who had never seen the project read the guide, reference and examples of every skill, and their findings are corrected. Every guide now says how to get the plugin. The README says where the plugin's folder is, which the commands you run by hand need. Pages that contradicted each other now agree, and one examples page no longer shows its last section as program output.
 - **The README describes the docs skills throughout.** Its opening paragraph left them out, its folder map said that each skill has one guide when it has three pages, and it said that older guides were still waiting to be converted.
 - **Release notes keep their links and their placeholders.** `scripts/release-notes-from-changelog.py` copied relative links as they were, and GitHub does not resolve them on a Release page, so the notes for v0.14.0, v0.15.0, v0.16.0 and v0.17.0 were published with dead links. Each one now points at the file in that version's tag, so this file can use ordinary relative links. The script also removed the backticks around code and left the contents unprotected, so `docs/skills/<name>/` lost its placeholder and `pre-merge/*` lost its asterisk. Both now read as written. The twelve published Releases with either fault have been corrected.
 

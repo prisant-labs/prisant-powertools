@@ -93,7 +93,7 @@ One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the projec
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `.claude/plab-ship.local.md` | The documentation map: which files are documentation, and for which reader. The [refresh reference](../plab-docs-refresh/reference.md#the-documentation-map) describes it | The layers are detected, the plan proposes a map, and the missing map is a gap. A map that git ignores still counts |
+| `.claude/plab-ship.local.md` | The documentation map: which files are documentation, and for which reader. The [refresh reference](../plab-docs-refresh/reference.md#the-documentation-map) describes it | The skill guesses which files each reader needs, the plan proposes a map, and the missing map is a gap. A map that git ignores still counts |
 | `AGENTS.md` | The cold reader's only source | It is a gap, and no question is asked. The same holds for one that cannot be read |
 | Earlier plans in `_output/plab-docs-plan/` | The gap ids | Gaps are numbered from `gap-01` |
 
@@ -170,6 +170,9 @@ Neither changes a file.
 - It does not judge whether a page is good, true or well written.
 - It matches English headings. A page in another language, or with an unusual heading, can be reported as missing.
 - A technical reader's gaps come from what plugin repositories need. In a small project, some will not matter.
+- Without a documentation map, it looks for documentation in the root and in `docs/`. It does not see a page such as `packages/api/README.md` until the [map](../plab-docs-refresh/reference.md#the-documentation-map) names it, for example with `packages/*/README.md` and `packages/*/docs/*` on the `human` line.
+- It grades the repository as a whole. A package with no documentation is not reported when another package fills the same need. To grade a package on its own, it would have to be a repository of its own.
+- It knows eight types of page, and you cannot add one. It lists a page that fits none as unclassified, and that does not create a gap.
 - It finds skills and commands only. It does not know a library's functions or a service's endpoints.
 - A heading such as "Troubleshooting" in one page completes that need for the whole repository.
 - The cold reader tests the questions it is given, and not everything that an agent needs.

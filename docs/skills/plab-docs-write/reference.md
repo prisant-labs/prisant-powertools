@@ -28,7 +28,7 @@ Give one of the two forms, whole. The skill never looks for the newest plan and 
 | What | Where |
 |---|---|
 | One commit for each page, with the link that leads to it | The current branch, as `docs(<page>): <summary>` |
-| The record of the run | `_output/plab-docs-write/YYYY-MM-DD_<byline>.md`, and `-2` when another run has that name. A second report of one run replaces the first |
+| The record of the run | `_output/plab-docs-write/YYYY-MM-DD_<byline>.md`, where the byline is a short name for the agent that wrote it, such as `claude`, and `-2` when another run has that name. A second report of one run replaces the first |
 | The run's own files | A folder outside the repository, which can be deleted afterwards |
 
 The record holds the pages, every command with its result, what the cold reader found, the pages elsewhere that this run made untrue, draft changelog lines, and what nobody has proved.
@@ -176,7 +176,7 @@ The skill runs these for you, from its `scripts/` folder. `<run>` is the folder 
 | `run-commands.py` | Runs each command in a throwaway copy, and puts the output on the page | Every command that ran did what its page says | A command failed | The copy could not be made |
 | `page-check.py` | Checks the pages with nine rules, after proving that each rule can fail | Every page is clean | A rule failed | A rule could not be proved |
 | `write-run.py sweep` | Finds what the new pages made untrue elsewhere | Nothing to fix in this run's pages | A link between this run's pages is broken | An input could not be read |
-| `write-run.py reader` | Writes the cold reader's prompt and its throwaway copy | Written, or not needed | Not used | The instructions in the standard are not whole |
+| `write-run.py reader` | Writes the cold reader's prompt and its throwaway copy | Written, or not needed | Not used | The cold reader's instructions in the [documentation standard](../../../skills/plab-ship/references/documentation-standard.md#the-cold-reader) are not whole |
 | `commit-pages.py` | Checks and screens each page, and commits it | Every page was committed | A page was held, or nothing was committed | A screen rule could not be proved |
 | `write-run.py report` | Writes the record | Written | Something is unsettled, such as a cold reader's problem | An input could not be read |
 

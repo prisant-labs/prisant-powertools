@@ -146,7 +146,7 @@ gaps: ['no --state given; nothing carries forward']
 ```
 <!-- ran: exit 0, matched -->
 
-Notice that the repository counts as active, because it has a commit in the window, and that nothing carried forward, because no state file was given. The repository has no status snapshot, so a week run would send a scout to read it. It would also be listed as a candidate for `/plab-current-status`. The run date is today's date, so the window changes each time.
+If you run this yourself, put your own git name in place of `Reader`, because only your own commits count. Notice that the repository counts as active, because it has a commit in the window, and that nothing carried forward, because no state file was given. The repository has no status snapshot, so a week run would send a scout to read it. It would also be listed as a candidate for `/plab-current-status`. The run date is today's date, so the window changes each time.
 
 ## How to read a refusal for a missing root
 

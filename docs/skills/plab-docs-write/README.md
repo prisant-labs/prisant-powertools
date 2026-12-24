@@ -3,7 +3,7 @@
 **Version:** 1.0.0
 **Source:** [`skills/plab-docs-write/`](../../../skills/plab-docs-write/)
 
-Write a documentation page that is true. The skill runs every command the page shows and puts the real output on it, asks an agent that has never seen the project to follow it, and commits it on your branch. Every option, rule and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).
+Write a documentation page that is true. The skill runs the commands on the page and puts their real output there, or says why one was not run. It asks an agent that has never seen the project to follow the pages that new users read, and it commits each page on your branch. Every option, rule and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
 The skill runs only when you type its name. It never pushes, merges or releases. To learn it together with the other two docs skills, on a small sample project, follow the [tutorial](../../tutorials/document-a-repository.md). A [diagram](../plab-docs-plan/README.md#how-to-use-the-three-docs-skills-together) shows how the three fit together.
 
@@ -25,7 +25,7 @@ The skill runs only when you type its name. It never pushes, merges or releases.
    /plab-docs-write --plan _output/plab-docs-plan/2026-12-15_tally_docs-plan.md --gap gap-07
    ```
 
-4. Read the list of pages that the reply shows before it writes. Say so if a page does not belong.
+4. Read the list of pages that the reply shows. The skill does not wait for an answer, so interrupt it if a page does not belong.
 
 5. Read the report. It names each page with its commit, everything that was not proved, and what to do next.
 
@@ -60,7 +60,7 @@ The cell says who the page is for and what they need, and the kind is one of the
 - `git log` shows one commit for each page, such as `docs(readme): add a quick start to the README`.
 - The page shows each command with its real output.
 - The report says how many pages were committed, and ends with what nobody has proved.
-- `git status` shows nothing new, unless a page was held.
+- `git status` shows no uncommitted page, unless one was held.
 
 ## Troubleshooting
 

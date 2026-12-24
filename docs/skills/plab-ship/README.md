@@ -9,9 +9,11 @@ The skill runs only when you type its name. It is built for its maintainer, whos
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Have Python 3 and Git, and the GitHub command line `gh` signed in. Then ask your agent "what does your merge rule say?" A good answer names the rule and the command that runs the merge check. Without a rule, nothing will merge.
 
-2. Finish the branch. The skill makes one pass and does no new feature work. It commits the documents it writes to your branch, and pushes them. Then, in Claude Code, name the branch. It can be pushed with a pull request, or local only:
+2. Finish the branch. The skill makes one pass and does no new feature work. It commits the documents it writes to your branch, and pushes the branch. Then, in Claude Code, name the branch. It may have a pull request already, or exist only on your computer:
 
    ```text
    /plab-ship feat/my-branch
@@ -23,7 +25,7 @@ The skill runs only when you type its name. It is built for its maintainer, whos
 
 4. Read the report. It opens with what the work gives people who use the project, and then says what merged, what stayed open and why, and what needs your decision. The record of the run is in `_local/_shipped/`.
 
-To publish a version too, add `--release`. To work offline, add `--no-fetch`. A repository that releases on merge needs no flag. The [reference](reference.md#the-version) explains all three.
+To publish a version too, add `--release`. To work offline, add `--no-fetch`. A repository that releases on merge needs no flag. The [reference](reference.md#arguments) explains both flags, and [how the version is decided](reference.md#the-version).
 
 ## When to use it
 
@@ -62,7 +64,7 @@ Technical value: The new option is covered by the existing test suite, so a late
 
 | What you see | Why | What to do |
 |---|---|---|
-| The report says nothing merged because no rule or check was available | Your agent's instructions hold no merge rule, or the check could not run | Install the rule, or merge by hand. A missing check is never a pass |
+| The report says nothing merged because no rule or check was available | Your agent's instructions hold no merge rule, or the check could not run | Add a merge rule to your agent's instructions, with a check that ends in `VERDICT: merge`, or merge by hand. A missing check is never a pass |
 | The record's Unverified section names `pull requests` as a gap | `gh` is missing or not signed in | Install `gh`, run `gh auth login`, and run the skill again |
 | A branch stayed open, with test output in the report | Its tests, build or validation scripts failed | Fix them on the branch, and run the skill again |
 | `screen-branch.py` FINDINGS in the report | A file holds a credential shape, has a name that usually holds one, or `_local/` is tracked | Open the named file. If the match is a false alarm, merge the branch yourself. [An example](examples.md#how-to-read-a-screen-that-finds-something) |

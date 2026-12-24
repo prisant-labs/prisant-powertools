@@ -9,6 +9,8 @@ The skill runs only when you type its name. To learn it together with the other 
 
 ## Quick start
 
+If you do not have the plugin yet, [install it](../../../README.md#-quick-start) first.
+
 1. Switch to a branch other than your default one, because corrections are committed to the branch you are on:
 
    <!-- expect: Switched to a new branch -->
@@ -43,7 +45,7 @@ The skill runs only when you type its name. To learn it together with the other 
 
 | You want | Use |
 |---|---|
-| To check the facts without a model and without changes | `python lib/docs-check.py`, described in the [reference](reference.md#scripts) |
+| To check the facts without a model and without changes | `python <plugin folder>/lib/docs-check.py --repo .`, described in the [reference](reference.md#scripts). The [README](../../../README.md#-quick-start) says where the plugin's folder is |
 | To know what is wrong with a whole repository | [`/plab-audit`](../plab-audit/README.md) |
 | To document, merge and report a finished branch | [`/plab-ship`](../plab-ship/README.md), which runs the same check on the pages your branch changed |
 | Better wording, a missing page or a spelling fix | Ask for it directly. This skill looks only for statements that are false |
@@ -63,7 +65,7 @@ not-docs: docs/archive/*
 ---
 ```
 
-To see which files it selects, run the plugin's map script in that repository:
+To see which files it selects, run the plugin's map script in that repository. The [README](../../../README.md#-quick-start) says where the plugin's folder is:
 
 ```bash
 python <plugin folder>/lib/docs-map.py --repo .

@@ -1,6 +1,6 @@
 # plab-spec examples
 
-Real runs with their real output, from 2026-12-16, on a copy of the small sample project Tally. [Tally](../../tutorials/examples/tally/README.md) counts the words in a folder of text files. The first, second, third and fifth sections come from two runs of the skill, with long output trimmed and `[...]` marking each cut. The third section runs two commands on the committed sample spec in the skill's folder. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
+Real runs with their real output, from 2026-12-16, on a copy of the small sample project Tally. [Tally](../../tutorials/examples/tally/README.md) counts the words in a folder of text files. Every section but the fourth comes from two runs of the skill, with long output trimmed and `[...]` marking each cut. The fourth section runs two commands on the committed sample spec in the skill's folder. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
 
 ## What a finished spec looks like
 

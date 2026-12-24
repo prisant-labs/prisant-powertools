@@ -204,7 +204,7 @@ I fixed four lines in the README that still named `ignore.txt`, which was rename
 
 Your number may be different, because your README was written for you.
 
-The skill corrects by itself only the lines that its script is sure about. If other lines still hold the old name, such as a quoted error message, the reply ends by asking about them. It may ask about several at once, each with a letter or a number. To accept them all, answer `yes to all`.
+The skill corrects by itself only the lines that its script is sure about. If other lines still hold the old name, such as a quoted error message, the reply ends by asking about them. It may ask about several at once. To accept them all, answer `ok`.
 
 Check that the old name is gone:
 

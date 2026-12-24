@@ -38,7 +38,7 @@ The focus week stops at the cutoff, and the prior week runs through its whole la
 
 - **Facts, not recall.** Every number comes from the collector, the facts script or the sweep. A number they did not produce is not written.
 - **No agent opens a credential file.** The rules block in the skill's `references/workflow.md` goes unchanged into every agent prompt. Only `derive-audit-facts.py` touches credential files, and only for key names and modification dates. It never prints a value.
-- **Every agent names a model.** The defaults are Sonnet and Haiku. A short return is re-run once on the next tier, with the failure described.
+- **Every agent names a model.** By default it is Sonnet or Haiku, and never Opus. A short return is re-run once on the next tier, with the failure described.
 - **Approvals carry their record.** A claim that you decided something quotes the record or names its path.
 - **The skill never commits, pushes or publishes.** `check-placement.py` refuses a folder that git would track.
 
@@ -92,7 +92,7 @@ Each open ask carries `asked_count`, the number of consecutive audits that raise
 
 ## The nine rules of the checker
 
-`bundle-check.py` runs these on a bundle. Every run first proves each rule can fail, against the committed sample and one mutation for each rule.
+`bundle-check.py` runs these on a bundle. Every run first proves each rule can fail, against the committed sample and at least one mutation for each rule. R3 has three, so the self-test counts 11.
 
 | Rule | Fails when |
 |---|---|
