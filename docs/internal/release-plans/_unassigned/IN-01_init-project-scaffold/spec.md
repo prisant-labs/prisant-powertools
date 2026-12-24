@@ -21,8 +21,8 @@ priority: P2
 **Status:** draft. Nothing is built, and the build waits for the maintainer to accept this spec
 **Last updated:** 2026-12-23 by claude (Opus 5.6)
 **Linked plan:** not yet planned
-**Open questions:** 6 (D2 to D7). Each has a default that the criteria below assume
-**Revisions:** 1
+**Open questions:** 3 (D4 to D6). Each has a default that the criteria below assume
+**Revisions:** 2
 
 ### Acceptance Criteria Fulfillment
 
@@ -50,7 +50,7 @@ priority: P2
 - [ ] **AC-22** - `.worktreeinclude` is offered and off by default
 - [ ] **AC-23** - The generated `AGENTS.md` states the private-folder rule
 - [ ] **AC-24** - The template defects found in 1.3.1 are gone
-- [ ] **AC-25** - A retired project type stops the run with an explanation
+- [ ] **AC-25** - An unknown project type stops the run and lists the valid ones
 - [ ] **AC-26** - A live run in a real new repository is accepted by the maintainer
 - [ ] **AC-27** - No created file has an empty section, a fill-in instruction or an unreplaced variable
 - [ ] **AC-28** - `.gitattributes` holds the line-ending rule, and the model lines for `cad`
@@ -192,7 +192,7 @@ Each criterion names how it is checked. **Run** means a run in a throwaway fixtu
 
 **AC-24:** None of the defects in the 1.3.1 defect table remains in the skill's files. Check: text. [S2]
 
-**AC-25:** `--type code-python` or `--type code-node` stops before writing anything, says that the type is gone, and says that the language is now detected. Check: run. [model-inference: see D2]
+**AC-25:** A `--type` value that is not in the project type table stops the run before anything is written, and the message lists the eight valid types. The two retired types get no message of their own. Check: run. [model-inference: from the answer to D2]
 
 **AC-26:** The maintainer runs the installed version in one real new repository and accepts the result. Check: the maintainer's own words, in this spec's Revisions. [model-inference: this spec's own test design]
 
@@ -380,6 +380,7 @@ The lists are shortened here. An existing `.gitignore` that gets new lines is li
 |------|--------|------|-------------|
 | 2026-12-23 | claude | added | Initial draft created |
 | 2026-12-23 | claude | clarified | An independent review of the draft found fifteen problems, and all were fixed. The main ones: AC-12 now bars a first record where any exists, as the maintainer ruled; the report has a fourth list; the questions, the second faulty fixture and the `.gitattributes` content are written out; AC-27 to AC-30 are new; and proposals the maintainer never ruled on are no longer credited to the maintainer. |
+| 2026-12-23 | claude | changed | The maintainer answered D2, D3 and D7. AC-25 no longer treats the two retired types as a special case. It now covers any unknown type. |
 
 ## Sources & Evidence
 
@@ -404,7 +405,7 @@ The lists are shortened here. An existing `.gitignore` that gets new lines is li
 - The starting contents of `DESIGN.md`, `STYLE.md` and `data/README.md` - appear in Behavior.
 - "The system and editor lines of 1.3.1 stay. Its `dist/` and `build/` lines go" - appears in Behavior.
 - Four designs were proposed on the comparison page and never ruled on by name: the report's lists, the "In short" line, storing the holder per GitHub owner, and having no flag for existing folders. They are cited to S3, and accepting this spec accepts them.
-- "`--type code-python` or `--type code-node` stops before writing anything, says that the type is gone, and says that the language is now detected." - appears in AC-25, and waits on D2.
+- "A `--type` value that is not in the project type table stops the run before anything is written, and the message lists the eight valid types." - appears in AC-25. The maintainer ruled out special handling for the retired types, and this general rule is the agent's reading of what is left.
 - "The maintainer runs the installed version in one real new repository and accepts the result." - appears in AC-26.
 - "The Tauri sentences for `desktop-app` are written only when `src-tauri/` exists, and the Obsidian sentences for `editor-plugin` only when the project is an Obsidian plugin." - appears in Behavior.
 - The gotcha lines for `cad`, `writing` and `website` rest on one or two repositories each. Expect to change them after use.
@@ -417,12 +418,12 @@ Each open item has a recommendation, and the criteria above are written as if it
 | ID | Title | Resolution | Status | Updated |
 |----|-------|------------|--------|---------|
 | D1 | One spec or two | Two. This one covers creating files | Decided | 2026-12-23 |
-| D2 | What the two retired types do | (none) | Open | 2026-12-23 |
-| D3 | What happens with no `--type` | (none) | Open | 2026-12-23 |
+| D2 | What the two retired types do | No special handling | Decided | 2026-12-23 |
+| D3 | What happens with no `--type` | Option A | Decided | 2026-12-23 |
 | D4 | Whether the onboarding step stays | (none) | Open | 2026-12-23 |
 | D5 | The license holder with no GitHub owner | (none) | Open | 2026-12-23 |
 | D6 | Where Codex finds the stored holder | (none) | Open | 2026-12-23 |
-| D7 | Whether this is version 1.4.0 or 2.0.0 | (none) | Open | 2026-12-23 |
+| D7 | Whether this is version 1.4.0 or 2.0.0 | Option A, 1.4.0 | Decided | 2026-12-23 |
 
 ### D1: One spec or two (Decided)
 
@@ -447,7 +448,7 @@ Each open item has a recommendation, and the criteria above are written as if it
 > * **Follow-up:** Write IN-02 (reorganize `_local/`) with the approved-plan rule. Its plan must hold the list of folders with file counts, the map from old paths to new, every file that mentions an old path, any name clash, the backup and undo, and the approval, quoted and dated.
 > * **Decided by / date:** claude, by delegation from jprisant / 2026-12-23
 
-### D2: What the two retired types do (Open)
+### D2: What the two retired types do (Decided)
 
 **Summary.** What happens when someone types `--type code-python` or `--type code-node`.
 
@@ -464,14 +465,15 @@ Each open item has a recommendation, and the criteria above are written as if it
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-23 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** Neither option as written. The retired types get no special handling, and are treated like any other unknown value.
+> * **Reasoning:** The maintainer's words were "no one will... I am pretty much the only person that uses this".
+> * **Follow-up:** AC-25 now covers any unknown type. Done in this revision.
+> * **Decided by / date:** jprisant / 2026-12-23
 
-### D3: What happens with no `--type` (Open)
+### D3: What happens with no `--type` (Decided)
 
 **Summary.** Whether the skill assumes `general` or proposes a type.
 
@@ -488,12 +490,13 @@ Each open item has a recommendation, and the criteria above are written as if it
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-23 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** A. Propose a type and ask. With no answer, use `general`.
+> * **Reasoning:** The maintainer's word was "yep", in answer to the recommendation.
+> * **Follow-up:** None needed. The question table already says this.
+> * **Decided by / date:** jprisant / 2026-12-23
 
 ### D4: Whether the onboarding step stays (Open)
 
@@ -567,7 +570,7 @@ Each open item has a recommendation, and the criteria above are written as if it
 > * **Reasoning:** (none)
 > * **Decided by / date:** (none)
 
-### D7: Whether this is version 1.4.0 or 2.0.0 (Open)
+### D7: Whether this is version 1.4.0 or 2.0.0 (Decided)
 
 **Summary.** This version removes two values of `--type`, and perhaps `--no-onboard`. Under strict semantic versioning, that is a breaking change.
 
@@ -584,9 +587,10 @@ Each open item has a recommendation, and the criteria above are written as if it
 
 ---
 
-> **Maintainer decision:** _(pending)_
+> **Maintainer decision:** Decided 2026-12-23 by jprisant
 >
-> * **Status:** Open
-> * **Choice:** (none)
-> * **Reasoning:** (none)
-> * **Decided by / date:** (none)
+> * **Status:** Decided
+> * **Choice:** A. The skill becomes version 1.4.0.
+> * **Reasoning:** The maintainer's words were "of the plugin or the skill? 1.4 is fine." The number is the skill's, and the plugin keeps its own.
+> * **Follow-up:** None needed.
+> * **Decided by / date:** jprisant / 2026-12-23
