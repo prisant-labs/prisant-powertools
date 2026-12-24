@@ -4,7 +4,7 @@ title: "plab-org-profile-readme: set a standard for a GitHub organization's prof
 type: spec
 status: committed
 created: 2026-11-07
-updated: 2026-11-08
+updated: 2026-12-22
 linked-effort: "the maintainer's request of 2026-11-06 in session for a skill that keeps an organization's README current, made general on 2026-11-07, narrowed to organization pages, and given standards, options and --setup the same day"
 linked-plan: implementation-plan.md
 linked-release: null
@@ -20,10 +20,10 @@ priority: P2
 ## Task Summary
 
 **Status:** committed. Phases 1 to 5 of the implementation plan are built on branch `feat/rm-01-org-profile-readme`; the live run (AC-13) and the release are not done
-**Last updated:** 2026-11-08 by claude (Opus 5.5), recording the build, D7, the criteria the tests fulfil, and skill 1.1.0 (ignoring a repository)
+**Last updated:** 2026-12-22 by claude, recording the maintainer's confirmation of D7
 **Linked plan:** [implementation-plan.md](implementation-plan.md), seven phases
-**Open questions:** D2, which does not block the build, and D7, decided provisionally by the agent (see Open Questions / Decisions). D1 and D3 to D6 are decided
-**Revisions:** 6
+**Open questions:** D2, which does not block the build (see Open Questions / Decisions). D1 and D3 to D7 are decided
+**Revisions:** 8
 
 ### Acceptance Criteria Fulfillment
 
@@ -207,6 +207,7 @@ The maintainer types `/plab-org-profile-readme example-org "mark the new reposit
 | 2026-11-07 | claude | changed | D3 decided: option B, retire the two routines, by the maintainer's answer [S11]. Status set to committed and the implementation plan linked, at the maintainer's request to prepare the build. D2 noted as not blocking. No criterion changes. |
 | 2026-11-08 | claude | changed | Built Phases 1 to 5 at the maintainer's instruction to build the skill [S12]. D7 added and decided provisionally by the agent, from checking a real organization page with live facts before any pull request [S13]: the standard gains `include` for public forks a page shows, which amends requirement 3, and `skip_releases` for releases a page leaves out with a reason, which narrows requirement 12's version rule; rule R6 reports a positional badge as a note, not a failure. No criterion is rewritten. Thirteen criteria ticked with the tests that show them. |
 | 2026-11-08 | claude | changed | Skill 1.1.0, at the maintainer's instruction that the skill allow ignoring certain repositories, and to patch two gaps found by reading the skill [S14]. Ignoring uses requirement 3's exclusions: each run asks whether to add or ignore a repository new to the page, and an instruction can ignore one. AC-5 is held more strictly: the checker also rejects a page that lists a repository the standard excludes, and notes an exclusion the facts no longer cover. AC-7 is held more strictly: the checker also scans the standard, which is committed to the same public repository. A run with no organization asks for one, a run with no `.github` repository stops and asks the maintainer to create it, and a run with no page and no standard reports that there is nothing to check. No criterion is rewritten. |
+| 2026-12-22 | claude | changed | D7 confirmed by the maintainer: option A, as built. No requirement or criterion changes. |
 
 ## Sources & Evidence
 
@@ -246,7 +247,7 @@ The maintainer types `/plab-org-profile-readme example-org "mark the new reposit
 | D4 | Whether the account page ships in 1.0 | Organization pages only, by ruling | Decided | 2026-11-07 |
 | D5 | Whether the skill keeps the name `plab-profile-readme` | `plab-org-profile-readme`, by ruling | Decided | 2026-11-07 |
 | D6 | The option set and the built-in standards | A: requirements 7 and 8 as written | Decided | 2026-11-07 |
-| D7 | What a real page needs that the criteria did not foresee | `include`, `skip_releases`, and R6 as a note, decided provisionally by the agent | Decided | 2026-11-08 |
+| D7 | What a real page needs that the criteria did not foresee | `include`, `skip_releases`, and R6 as a note, confirmed by the maintainer | Decided | 2026-12-22 |
 
 ### D1: General or built for the maintainer's pages (Decided)
 
@@ -308,7 +309,7 @@ The maintainer types `/plab-org-profile-readme example-org "mark the new reposit
 
 **Follow-up.** None before the build. The implementation plan builds all three standards and all seven options, and AC-16 and AC-19 test them.
 
-### D7: What a real page needs that the criteria did not foresee (Decided, provisionally)
+### D7: What a real page needs that the criteria did not foresee (Decided)
 
 **Summary.** Before any pull request, the new scripts checked one of the maintainer's real organization pages against live facts [S13]. Three things the criteria did not foresee would have made a correct page fail, so AC-13's live run could not pass. First, the page lists a public fork that publishes its own releases, and requirement 3 leaves forks out. Second, the page leaves off releases whose notes say they change nothing a user will see, as its routine's rules required, and a strict newest-release rule rejects that. Third, two badges read a marketplace list by position, which requirement 12 calls a flag, and failing the page for it would block a deliberate, correct badge.
 
@@ -317,3 +318,13 @@ The maintainer types `/plab-org-profile-readme example-org "mark the new reposit
 **Resolution.** A, by the agent, provisionally, because the maintainer had asked for the skill to be built and B would have rewritten deliberate choices on the maintainer's page. The standard gains `include`, public forks the page shows, each with a reason; and `skip_releases`, releases the page leaves out, each with a reason, which R3 does not count. R6 is a NOTE line that leaves the exit code clean. Each entry carries a reason, so nothing is skipped silently.
 
 **Follow-up.** The maintainer confirms or overrules D7 when reviewing the pull request. Overruling it means removing the two fields and making R6 a finding, and the live run would then need the page changed first.
+
+---
+
+> **Maintainer decision:** Decided 2026-12-22 by jprisant
+>
+> * **Status:** Decided
+> * **Choice:** Option A
+> * **Reasoning:** The maintainer confirmed the agent's provisional choice with "d2 a". The page's choices were deliberate, so the rules allow them, each with a written reason.
+> * **Follow-up:** None needed. The fields shipped with the skill, and the live run in Phase 6 of the plan will use them.
+> * **Decided by / date:** jprisant / 2026-12-22
