@@ -9,7 +9,7 @@ There is nothing to compile. "Build" here means generating the plugin manifests 
 - **A full clone.** Some checks compare your work with the latest version tag, so run `git fetch --tags` first.
 - **Python 3.12,** the version that CI uses. On Windows, Python also needs the `tzdata` package.
 - **[ripgrep](https://github.com/BurntSushi/ripgrep),** as `rg` on your path.
-- **Node.js and a clone of [`agent-skills-toolkit`](https://github.com/product-on-purpose/agent-skills-toolkit).** Use its `main` branch, because v1.23.0 is too old: the generator must copy the `codex.interface` fields of `library.json`. This page writes the clone's folder as `<toolkit>`.
+- **Node.js and a clone of [`agent-skills-toolkit`](https://github.com/product-on-purpose/agent-skills-toolkit).** Use the `v1.24.0` tag or a later one. Older releases are too old: the generator must copy the `codex.interface` fields of `library.json`, and the check must accept a plugin without a tier. This page writes the clone's folder as `<toolkit>`.
 - **The GitHub CLI,** signed in, for the release steps.
 
 Run every command from the root of this repository.
@@ -47,7 +47,7 @@ Do this after you change `library.json`, or the name or description of a skill.
    ```
    <!-- not run: it holds a placeholder that the reader replaces -->
 
-   The last line must say `0 error(s)`. Lines marked `error/house` or `advisory` do not count as errors.
+   The last line must say `0 error(s)`. The check runs the toolkit's core rules and the house rules that `askit.config.json` names. Lines marked `advisory` do not count as errors.
 
 3. Push your branch and open a pull request. The Gate workflow runs both sets of checks again. `main` refuses a pull request until its Standard and Document lifecycle checks pass.
 

@@ -391,7 +391,7 @@ Used by skills rather than duplicated inside them:
 | Prefix | `plab-` (org-level, prisant-labs) |
 | Output root | `_output/<skill-name>/` |
 | Session logs | `_local/_session-logs/`, gitignored, never committed |
-| Conformance tier | Universal, standard 0.14 |
+| Conformance | Checked in CI by agent-skills-toolkit, 0 errors. House rules S1, S3 and S6 are kept, and U4 is an error. Standard 0.18 |
 | Agent targets | `claude`, `codex` |
 | License | MIT, on the plugin and every skill |
 | Dash rule | No em-dashes or en-dashes anywhere. Enforced in CI and by a local PreToolUse hook |
