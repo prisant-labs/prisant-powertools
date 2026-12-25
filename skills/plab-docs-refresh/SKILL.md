@@ -5,8 +5,8 @@ argument-hint: "[--all]"
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.0.0"
-  updated: 2026-12-15
+  version: "1.1.0"
+  updated: 2026-12-24
 ---
 
 # Docs Refresh
