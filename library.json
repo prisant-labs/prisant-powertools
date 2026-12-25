@@ -4,8 +4,7 @@
   "category": "Developer Tools",
   "version": "0.19.0",
   "description": "General-purpose agent skills for the work around the work: session continuity, structured analysis, guide authoring, cross-LLM peer review, repository auditing, resolving open questions and decisions, status snapshots, weekly usage audits and a cross-repository pulse, shipping finished branches, keeping an organization's profile README current, planning, writing and refreshing a repository's documentation, and the specification and release-planning documents that sit between an idea and a tag. Use when wrapping or resuming a coding session, turning raw thinking into a decision-ready brief, generating a guide bundle, getting a second-model review of a document, auditing a repository, walking through the questions and decisions a session left open, writing a status snapshot of a repository, auditing a week of one's own Claude Code usage, rolling every repository up into one weekly pulse, documenting and merging finished branches, finding missing documentation, writing it or correcting it, writing a feature spec, managing a version-scoped release plan, or scaffolding agent infrastructure into a repository. Released 2026-12-24.",
-  "standard": "0.14",
-  "tier": "universal",
+  "standard": "0.18",
   "prefix": "plab-",
   "agent-targets": [
     "claude",
@@ -51,126 +50,108 @@
         "name": "plab-wrap-session",
         "path": "skills/plab-wrap-session/SKILL.md",
         "version": "1.13.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-continue-session",
         "path": "skills/plab-continue-session/SKILL.md",
         "version": "1.8.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-strategy-brief",
         "path": "skills/plab-strategy-brief/SKILL.md",
         "version": "1.1.1",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-guide",
         "path": "skills/plab-guide/SKILL.md",
         "version": "2.3.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-ai-review",
         "path": "skills/plab-ai-review/SKILL.md",
         "version": "1.3.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-spec",
         "path": "skills/plab-spec/SKILL.md",
         "version": "1.3.4",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-release-plan",
         "path": "skills/plab-release-plan/SKILL.md",
         "version": "1.6.2",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-init-project",
         "path": "skills/plab-init-project/SKILL.md",
         "version": "1.4.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-audit",
         "path": "skills/plab-audit/SKILL.md",
         "version": "1.1.2",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-resolve-open-items",
         "path": "skills/plab-resolve-open-items/SKILL.md",
         "version": "1.2.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-current-status",
         "path": "skills/plab-current-status/SKILL.md",
         "version": "1.1.1",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-usage-audit",
         "path": "skills/plab-usage-audit/SKILL.md",
         "version": "1.1.1",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-project-pulse",
         "path": "skills/plab-project-pulse/SKILL.md",
         "version": "1.1.1",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-ship",
         "path": "skills/plab-ship/SKILL.md",
         "version": "1.3.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-org-profile-readme",
         "path": "skills/plab-org-profile-readme/SKILL.md",
         "version": "1.1.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-docs-refresh",
         "path": "skills/plab-docs-refresh/SKILL.md",
         "version": "1.1.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-docs-plan",
         "path": "skills/plab-docs-plan/SKILL.md",
         "version": "1.0.0",
-        "tier": "universal",
         "status": "active"
       },
       {
         "name": "plab-docs-write",
         "path": "skills/plab-docs-write/SKILL.md",
         "version": "1.0.0",
-        "tier": "universal",
         "status": "active"
       }
     ]

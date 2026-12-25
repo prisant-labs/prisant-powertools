@@ -176,7 +176,7 @@ Active, and released in small versions as each skill changes. User-facing change
 | **Skills** | 18: seven auto-discoverable, eleven manual-only |
 | **Skill versions** | [`docs/status-skills.md`](docs/status-skills.md), checked against each `SKILL.md` in CI |
 | **Harnesses** | Claude Code and Codex, from the same skill files |
-| **Conformance** | Graded in CI by [`.github/workflows/gate.yml`](.github/workflows/gate.yml) against the Advanced Skill Library Standard; the declared Standard and tier are in [`library.json`](library.json) |
+| **Conformance** | Checked in CI by agent-skills-toolkit, 0 errors. The workflow is [`.github/workflows/gate.yml`](.github/workflows/gate.yml). The plugin keeps the house rules S1, S3 and S6, and keeps U4 as an error, in [`askit.config.json`](askit.config.json) |
 | **Behaviour suite** | [`evals/`](evals/), run locally before a release with `claude plugin eval .` |
 | **License** | [MIT](LICENSE) |
 

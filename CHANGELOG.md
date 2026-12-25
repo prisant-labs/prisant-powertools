@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The plugin no longer declares a quality tier.** `library.json` and `manifest.generated.json` lose their `tier` fields, and the Standard edition moves from 0.14 to 0.18. CI now checks with agent-skills-toolkit v1.24.0, instead of v1.16.2, and still runs its core rules. The new [`askit.config.json`](askit.config.json) keeps the house rules S1, S3 and S6, and keeps U4 (a skill's name equals its folder name) as an error. The skills behave the same, because no skill file changes.
+
 ## [0.19.0] - 2026-12-24
 
 A minor release. `/plab-init-project` 1.4.0 is rebuilt: it asks its questions first, writes finished files, and shows every change to an existing file before making it. If an earlier version set up your repository, run it again with `--dry-run` to see what it would correct, because the old `CLAUDE.md` did not load `AGENTS.md`. One option and two project types are removed, as "Removed" says. `/plab-docs-refresh` 1.1.0 also finds a code block that never closes.
