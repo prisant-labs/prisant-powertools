@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.4.0 | 2026-12-24 | Unreleased | feature | IN-01 (init-project scaffold). Files are finished when written, `CLAUDE.md` loads `AGENTS.md`, every change to an existing file needs a yes, eight project types, a stored license holder, a four-list report, and a dry run that writes nothing. |
+| 1.4.0 | 2026-12-24 | v0.19.0 | feature | IN-01 (init-project scaffold). Files are finished when written, `CLAUDE.md` loads `AGENTS.md`, every change to an existing file needs a yes, eight project types, a stored license holder, a four-list report, and a dry run that writes nothing. |
 | 1.3.1 | 2026-10-30 | v0.11.0 | fix | Two contradictions from the 2026-08-29 audit. The inert `--agents claude,codex` argument is removed, and so is the undefined instruction to append to an existing `AGENTS.md`; `.gitignore` is again the only existing file the skill changes. |
 | 1.3.0 | 2026-08-24 | v0.3.0 | migrated | First release in prisant-utilities. Migrated from a private upstream at version 1.3.0; prior history remains there. |
 

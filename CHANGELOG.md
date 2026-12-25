@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-24
+
+A minor release. `/plab-init-project` 1.4.0 is rebuilt: it asks its questions first, writes finished files, and shows every change to an existing file before making it. If an earlier version set up your repository, run it again with `--dry-run` to see what it would correct, because the old `CLAUDE.md` did not load `AGENTS.md`. One option and two project types are removed, as "Removed" says. `/plab-docs-refresh` 1.1.0 also finds a code block that never closes.
+
 ### Added
 
 - **Three diagrams for the docs skills.** The [`/plab-docs-plan` guide](docs/skills/plab-docs-plan/README.md#how-to-use-the-three-docs-skills-together) shows how planning, writing and correcting documentation feed each other. The [`/plab-docs-write` reference](docs/skills/plab-docs-write/reference.md#a-run-from-start-to-finish) shows every way a run can end. The [documentation guide](references/documentation-guide.md#choose-the-type) shows how to choose a type of page.

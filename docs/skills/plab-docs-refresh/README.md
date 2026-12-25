@@ -1,6 +1,6 @@
 # plab-docs-refresh
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Source:** [`skills/plab-docs-refresh/`](../../../skills/plab-docs-refresh/)
 
 Find the statements in your documentation that are no longer true, and correct the ones a script can prove. Every flag, file and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).

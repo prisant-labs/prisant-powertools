@@ -2,7 +2,7 @@
 
 The current configuration of every skill in `prisant-powertools`, as declared in the repository. One row per skill, plus the setup each one needs and where its output lands.
 
-**Plugin version:** 0.18.0 **Skills:** 18 (7 auto-discoverable, 11 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-16
+**Plugin version:** 0.19.0 **Skills:** 18 (7 auto-discoverable, 11 explicit-invocation only) **Verified against:** `library.json`, `manifest.generated.json`, and each `skills/*/SKILL.md` **As of:** 2026-12-24
 
 > This file describes what the repository declares, not what is installed on any given machine. To check a local install, read `~/.claude/plugins/installed_plugins.json`.
 
@@ -27,7 +27,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-wrap-session` | 1.13.0 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
 | `plab-ship` | 1.3.0 | **Explicit only** | `[<branch\|PR> ...] [--release] [--no-fetch]` | `_local/_shipped/YYYY-MM-DD_<byline>.md` (gitignored), plus merges and any release |
 | `plab-org-profile-readme` | 1.1.0 | **Explicit only** | `<org> [--setup] ["<instructions>"]` | A branch and one pull request in `<org>/.github`; nothing local |
-| `plab-docs-refresh` | 1.0.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
+| `plab-docs-refresh` | 1.1.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
 | `plab-docs-plan` | 1.0.0 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
 | `plab-docs-write` | 1.0.0 | **Explicit only** | `--plan <plan.md> --gap gap-NN`, or `--cell <cell> --kind <kind> --path <path>` | Commits on the current branch, and `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` (gitignored) |
 
@@ -288,7 +288,7 @@ Keeps a GitHub organization's profile README to a standard and true to its publi
 
 ---
 
-### `plab-docs-refresh` 1.0.0, explicit only
+### `plab-docs-refresh` 1.1.0, explicit only
 
 Finds documentation that is no longer true, corrects what a script can prove, and asks about the rest.
 
