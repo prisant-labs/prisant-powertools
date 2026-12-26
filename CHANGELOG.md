@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-25
+
+A patch release. The plugin no longer carries a quality tier, because agent-skills-toolkit, the tool that checks how it is built, is retiring its tiers. CI still checks every change. All 18 skills behave as they did in 0.19.0, so there is no hurry to update.
+
 ### Changed
 
 - **The plugin no longer declares a quality tier.** `library.json` and `manifest.generated.json` lose their `tier` fields, and the Standard edition moves from 0.14 to 0.18. CI now checks with agent-skills-toolkit v1.24.0, instead of v1.16.2, and still runs its core rules. The new [`askit.config.json`](askit.config.json) keeps the house rules S1, S3 and S6, and keeps U4 (a skill's name equals its folder name) as an error. The skills behave the same, because no skill file changes.
