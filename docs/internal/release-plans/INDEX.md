@@ -2,7 +2,7 @@
 
 Generated file. Regenerate with `python scripts/gen-release-index.py` from the repository root. Hand edits will be overwritten on the next regeneration.
 
-**Releases:** 5 **Efforts:** 37 (29 unassigned) **Source:** every `plan.md` and `spec.md` under `docs/internal/release-plans/`, including `_unassigned/`, plus each effort's `implementation-plan.md` where present
+**Releases:** 5 **Efforts:** 38 (30 unassigned) **Source:** every `plan.md` and `spec.md` under `docs/internal/release-plans/`, including `_unassigned/`, plus each effort's `implementation-plan.md` where present
 
 ---
 
@@ -65,6 +65,7 @@ Specs written before being assigned to a release: the documented default home `/
 | [H-05](_unassigned/H-05_retire-dash-enforcement/spec.md) | retire dash enforcement | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
 | [H-06](_unassigned/H-06_optional-release-plan-version/spec.md) | optional release plan version | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
 | [H-07](_unassigned/H-07_close-promoted-files/spec.md) | close promoted files | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P3 | Yes |
+| [H-08](_unassigned/H-08_core-skill-fixes/spec.md) | core skill fixes | H (hygiene and repo-wide) | draft | (no implementation plan yet) | P2 | Yes |
 | [IN-01](_unassigned/IN-01_init-project-scaffold/spec.md) | init project scaffold | IN (init-project roadmap item) | committed | in-progress | P2 | No |
 | [PH-01](_unassigned/PH-01_pages-hub/spec.md) | pages hub | PH (pages-hub roadmap item) | draft | (no implementation plan yet) | P3 | Yes |
 | [PP-01](_unassigned/PP-01_project-pulse/spec.md) | project pulse | PP (project-pulse roadmap item) | committed | in-progress | P2 | Yes |
@@ -111,6 +112,7 @@ One row per effort, grouped by release in sequence order (see the Release column
 | [H-05](_unassigned/H-05_retire-dash-enforcement/spec.md) | retire dash enforcement | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
 | [H-06](_unassigned/H-06_optional-release-plan-version/spec.md) | optional release plan version | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
 | [H-07](_unassigned/H-07_close-promoted-files/spec.md) | close promoted files | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
+| [H-08](_unassigned/H-08_core-skill-fixes/spec.md) | core skill fixes | H (hygiene and repo-wide) | draft | (no implementation plan yet) | `_unassigned/` | - | P2 | Yes |
 | [IN-01](_unassigned/IN-01_init-project-scaffold/spec.md) | init project scaffold | IN (init-project roadmap item) | committed | in-progress | `_unassigned/` | - | P2 | No |
 | [PH-01](_unassigned/PH-01_pages-hub/spec.md) | pages hub | PH (pages-hub roadmap item) | draft | (no implementation plan yet) | `_unassigned/` | - | P3 | Yes |
 | [PP-01](_unassigned/PP-01_project-pulse/spec.md) | project pulse | PP (project-pulse roadmap item) | committed | in-progress | `_unassigned/` | - | P2 | Yes |

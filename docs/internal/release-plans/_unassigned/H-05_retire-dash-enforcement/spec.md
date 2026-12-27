@@ -4,14 +4,14 @@ title: Retire dash enforcement in CI and the wrap self-check
 type: spec
 status: draft
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-27
 linked-effort: "the maintainer's instruction of 2026-09-14 to remove the dash rule, and the walk ruling of 2026-10-17 that scoped it, both in the maintainer's private decision record"
 linked-plan: null
 linked-release: null
 ac-count: 9
 source-count: 11
 requires-human-review: true
-target-release: null
+target-release: v0.19.2
 priority: P3
 ---
 
@@ -20,10 +20,10 @@ priority: P3
 ## Task Summary
 
 **Status:** draft
-**Last updated:** 2026-10-26 by claude (Opus 5.5), written under the maintainer's go-ahead of 2026-10-26
+**Last updated:** 2026-12-27 by claude, refreshed when the maintainer approved the build
 **Linked plan:** not yet planned
-**Open questions:** 2 (see Open Questions / Decisions)
-**Revisions:** 1
+**Open questions:** none. D1 and D2 are decided (see Open Questions / Decisions)
+**Revisions:** 2
 
 ### Acceptance Criteria Fulfillment
 
@@ -39,7 +39,7 @@ priority: P3
 
 ### Currently In Progress
 
-None. This spec was written on 2026-10-26; the build waits for its own go-ahead.
+None. The maintainer approved the build on 2026-12-27, for v0.19.2.
 
 ---
 
@@ -66,7 +66,7 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 1. **Layer 3.** `plab-guide`'s G-11 stays exactly as it is, by the maintainer's ruling [S2].
 2. **Rewriting existing text.** No document is swept to add or remove dashes in either direction. The maintainer's global instructions say not to sweep existing text for them [S3].
 3. **Historical records.** `CHANGELOG.md`, every `HISTORY.md`, and the specs and implementation plans of earlier efforts keep their text. They record what was built under the rule at the time.
-4. **Data that names a deleted script.** The committed audit sample (`skills/plab-audit/examples/`), the eval prompts (`evals/`) and the command strings in `test-derive-log-facts.py` are left alone. Each uses the script name as data, and none needs the file to exist.
+4. **Data that names a deleted script.** The committed samples (`skills/plab-audit/examples/` and `skills/plab-docs-refresh/examples/`), the eval prompts (`evals/`) and the command strings in `test-derive-log-facts.py` are left alone. Each uses the script name as data, and none needs the file to exist.
 5. **Release plan 04's D2 (dash rule promotion to CI).** This effort reverses that decision's outcome, but its record stays as written [S5].
 
 ## Users / Actors
@@ -79,7 +79,7 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 
 ## Requirements
 
-1. `scripts/check-dashes.py` is deleted. The `dash-check` job is removed from `.github/workflows/gate.yml`, together with its ripgrep install step, which no other job uses [S4, S8].
+1. `scripts/check-dashes.py` is deleted. The `dash-check` job is removed from `.github/workflows/gate.yml`, together with its ripgrep install step, which no other job uses [S4, S8]. `scripts/run-tests.py` drops the command and the job name from its lists, because its `--check-gate` step compares them with the workflow [S8].
 2. The repository's required status checks do not change. Branch protection on `main` requires only the Advanced Skill Library Standard and Document lifecycle checks, so the removed job was never one of them [S8].
 3. `AGENTS.md` loses its convention line "Never write em-dashes (U+2014) or en-dashes (U+2013)", and its Build and validate section stops saying that CI runs `check-dashes.py` [S10]. No replacement line is added, because the maintainer's global instructions already carry the preference for every project, and a second statement here could drift from it [S3, model-inference].
 4. `skills/plab-wrap-session/scripts/dash-check.py` is deleted. `check-log.py` stops calling it, and its output no longer carries a `dashes` check. The Log Self-Check section of `SKILL.md` stops listing a dash gate, and stops calling the detector-backed gates "two" [S7].
@@ -91,7 +91,7 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 
 ## Acceptance Criteria
 
-**AC-1:** `scripts/check-dashes.py` does not exist, and `.github/workflows/gate.yml` contains no job that runs it and no ripgrep install step. Every other job in the workflow is byte-identical to its state before this effort. [S4, S8]
+**AC-1:** `scripts/check-dashes.py` does not exist, and `.github/workflows/gate.yml` contains no job that runs it and no ripgrep install step. Every other job in the workflow keeps the same steps, and `python scripts/run-tests.py --check-gate` exits 0. [S4, S8]
 
 **AC-2:** `gh api repos/prisant-labs/prisant-powertools/branches/main/protection --jq '.required_status_checks.contexts'` returns the same two contexts after the merge as before it: "Advanced Skill Library Standard" and "Document lifecycle (schema, cross-file, index freshness)". [S8]
 
@@ -104,10 +104,10 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 **AC-6:** This command returns no file:
 
 ```
-git grep -l -e check-dashes -e dash-check -- . ':!CHANGELOG.md' ':!**/HISTORY.md' ':!docs/internal/release-plans/*/*/**' ':!skills/plab-audit/examples/**' ':!evals/**' ':!skills/plab-wrap-session/scripts/test-derive-log-facts.py'
+git grep -l -e check-dashes -e dash-check -- . ':!CHANGELOG.md' ':!**/HISTORY.md' ':!docs/internal/release-plans/*/*/**' ':!skills/plab-audit/examples/**' ':!skills/plab-docs-refresh/examples/**' ':!evals/**' ':!skills/plab-wrap-session/scripts/test-derive-log-facts.py'
 ```
 
-Before this effort it returns 17 files. [model-inference: the exclusion list is this spec's own reading of Non-Goals 3 and 4]
+Before this effort it returned 17 files on 2026-10-26 and 24 on 2026-12-27. [model-inference: the exclusion list is this spec's own reading of Non-Goals 3 and 4]
 
 **AC-7:** `git diff <base>..HEAD -- skills/plab-guide/` is empty, where `<base>` is the commit this effort branched from. [S2, S6]
 
@@ -138,6 +138,7 @@ Before this effort, `check-log.py` reports the `dashes` check as findings, and t
 | Date | Author | Type | Description |
 |------|--------|------|-------------|
 | 2026-10-26 | claude | added | Initial spec, written on the maintainer's go-ahead of 2026-10-26 to write the dash-retirement spec the 2026-10-17 walk ruled on. |
+| 2026-12-27 | claude | changed | The maintainer approved the build for v0.19.2. Requirement 1 and AC-1 now cover `scripts/run-tests.py`, which did not exist when this was written, and AC-6 also leaves out the documentation-refresh sample. |
 
 ## Sources & Evidence
 
