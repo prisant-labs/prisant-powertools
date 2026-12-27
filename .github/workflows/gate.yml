@@ -367,6 +367,12 @@ jobs:
         if: always()
         run: python3 scripts/skill-docs-check.py
 
+      # In a long session Claude Code keeps only the first part of a skill, about
+      # 20,000 bytes, so a longer SKILL.md loses its last rules (H-08 AC-2).
+      - name: Every skill's instructions fit in what a long session keeps
+        if: always()
+        run: python3 scripts/skill-size-check.py
+
       # The session pair, plab-wrap-session and plab-continue-session. These
       # four suites existed and passed locally but never ran here, so the
       # tag-sort defect fixed in PR #60 shipped past a green CI. Each builds

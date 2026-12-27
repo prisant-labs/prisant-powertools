@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.14.0 | 2026-12-27 | Unreleased | changed | A wrap starts only when the user asks for one. The description no longer offers the end of a session, a change of task or a blocker as a reason to start. `SKILL.md` goes from 35,467 to 17,127 bytes, because Claude Code can drop what comes after about 20,000 in a long session. Its detail moved to four reference files: `evidence-gathering.md`, `body-sections.md`, `organize-mode.md` and `log-self-check.md`. One rule is corrected: a Tier 1 field that is null stays in the log, because `check-log.py` requires it. H-08 (core-skill fixes). |
 | 1.13.2 | 2026-12-27 | Unreleased | removed | The Log Self-Check no longer looks for long dashes: `dash-check.py` and its `dashes` result are gone (H-05, retire dash enforcement). |
 | 1.13.1 | 2026-12-27 | Unreleased | fixed | The facts read a release tag with no `v`, such as `0.5.0`, so a project that tags that way gets a `latest-tag` and a version-drift check. The path check skips the log's frontmatter, so a session that deleted a file no longer fails on its own `files-changed` list. |
 | 1.13.0 | 2026-12-15 | v0.18.0 | added | The hygiene sweep's documentation-drift check runs `lib/docs-check.py` read-only, in a project with a documentation map, and turns findings in changed documents into numbered proposals. |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One post-write Log Self-Check gate for a drafted plab-wrap-session log.
 
-Runs every mechanical gate SKILL.md's Log Self-Check section lists, in one
+Runs every mechanical gate references/log-self-check.md lists, in one
 invocation, instead of the agent running each one as its own call. A clean
 1.8.0 wrap still ran `derive-log-facts.py`, the repository's own validation
 scripts, the write, `--count-decisions`, and then the detectors as separate

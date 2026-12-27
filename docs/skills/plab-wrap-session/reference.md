@@ -13,7 +13,7 @@ Arguments, modes, output, rules, scripts and limits of the skill. To use it, see
 | `quick`, `final`, `deep` or `blocked` | `deep` | The mode of the log. See [Modes](#modes) |
 | `--organize` | Off | Files the logs of closed months into `YYYY-MM/` folders, **instead of** a wrap. No log is written, no sweep runs and no closing summary is sent. See [Organize mode](#organize-mode) |
 
-The skill can start from the words "wrap up", "wrap session", "end of session", "session log", "close out" or "document this session", or when the session is blocked and needs its blocker recorded. It is not manual-only.
+The skill starts from its name, or from the words "wrap up", "wrap session", "end of session", "session log", "close out" or "document this session". It does not start because work looks finished, the task changes or the session is blocked, although the agent may offer a wrap in one line. It is not manual-only.
 
 ## Modes
 

@@ -114,6 +114,7 @@ COMMANDS = [
     "python3 skills/plab-init-project/scripts/scaffold-check.py --self-test",
     "python3 skills/plab-init-project/scripts/scaffold-check.py text",
     "python3 scripts/skill-docs-check.py",
+    "python3 scripts/skill-size-check.py",
     "python3 skills/plab-wrap-session/scripts/test-check-log.py",
     "python3 skills/plab-wrap-session/scripts/test-derive-log-facts.py",
     "python3 skills/plab-wrap-session/scripts/test-organize-logs.py",

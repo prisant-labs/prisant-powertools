@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A wrap starts only when you ask for one.** `/plab-wrap-session` 1.14.0 no longer starts because work looks finished, the task changes or the session is blocked. Say "wrap up" or type its name.
+- **The wrap skill's instructions are half as long.** They went from 35,467 to 17,127 bytes, because Claude Code can drop what comes after about 20,000 in a long session, which is when a wrap runs. The detail moved to reference files, and the wrap works as before. A new CI check, `scripts/skill-size-check.py`, holds every skill under the limit.
+
 ### Fixed
 
 - **Resuming works after a branch is merged and deleted.** `/plab-continue-session` 1.8.1 now says the branch was merged and counts what landed on the default branch since the log. It used to report BROKEN, or, when an old local copy of the branch remained, to say that nothing was new. After a squash merge it still cannot tell, and says so.
