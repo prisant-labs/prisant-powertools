@@ -2,7 +2,7 @@
 id: H-08
 title: Fix the known gaps in the core skills
 type: spec
-status: draft
+status: fulfilled
 created: 2026-12-27
 updated: 2026-12-27
 linked-effort: "the maintainer's decision of 2026-12-16 to ship eight named fixes and one description change, and the plan approved on 2026-12-27; both records are private"
@@ -19,31 +19,31 @@ priority: P2
 
 ## Task Summary
 
-**Status:** draft
-**Last updated:** 2026-12-27 by claude, written under the maintainer's approval of the same day
+**Status:** fulfilled. Released in v0.19.2
+**Last updated:** 2026-12-27 by claude, all thirteen criteria shown in the pull requests
 **Linked plan:** not yet planned
 **Open questions:** none
 **Revisions:** 0
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: The wrap skill's instructions are under 20,000 bytes and lose no rule
-- [ ] AC-2: CI fails when any skill's instructions pass 20,000 bytes
-- [ ] AC-3: The wrap and status facts read a version tag without a `v`
-- [ ] AC-4: A ship record accepts a note beside its undo point
-- [ ] AC-5: The continue skill's test never writes to the real script
-- [ ] AC-6: The resume check works after the log's branch is merged and deleted
-- [ ] AC-7: The wrap check accepts a log that lists a deleted file in its frontmatter
-- [ ] AC-8: A wrap starts only when the maintainer asks for one
-- [ ] AC-9: Each core skill has three behaviour tests, or a recorded reason
-- [ ] AC-10: The price file covers every current model
-- [ ] AC-11: The strict plugin validator passes in a clean clone
-- [ ] AC-12: The release guide lists the price check and the validator
-- [ ] AC-13: Every changed skill carries a version bump and its records
+- [x] AC-1: The wrap skill's instructions are under 20,000 bytes and lose no rule
+- [x] AC-2: CI fails when any skill's instructions pass 20,000 bytes
+- [x] AC-3: The wrap and status facts read a version tag without a `v`
+- [x] AC-4: A ship record accepts a note beside its undo point
+- [x] AC-5: The continue skill's test never writes to the real script
+- [x] AC-6: The resume check works after the log's branch is merged and deleted
+- [x] AC-7: The wrap check accepts a log that lists a deleted file in its frontmatter
+- [x] AC-8: A wrap starts only when the maintainer asks for one
+- [x] AC-9: Each core skill has three behaviour tests, or a recorded reason
+- [x] AC-10: The price file covers every current model
+- [x] AC-11: The strict plugin validator passes in a clean clone
+- [x] AC-12: The release guide lists the price check and the validator
+- [x] AC-13: Every changed skill carries a version bump and its records
 
 ### Currently In Progress
 
-None. The build starts when this spec merges.
+None. The work is finished.
 
 ---
 

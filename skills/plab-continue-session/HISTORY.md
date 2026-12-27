@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.8.1 | 2026-12-27 | Unreleased | fixed | The resume check works after the log's branch was merged and deleted: it counts commits on the default branch and says the branch was merged, instead of reporting BROKEN. A leftover local copy of the deleted branch no longer hides newer commits behind a clean result. The test proves its canary on a temporary copy and never writes to `reconcile.py`. |
+| 1.8.1 | 2026-12-27 | v0.19.2 | fixed | The resume check works after the log's branch was merged and deleted: it counts commits on the default branch and says the branch was merged, instead of reporting BROKEN. A leftover local copy of the deleted branch no longer hides newer commits behind a clean result. The test proves its canary on a temporary copy and never writes to `reconcile.py`. |
 | 1.8.0 | 2026-11-30 | v0.16.0 | added | In the Claude desktop app, a resumed session gets a title the model derives from the work it takes up, instead of the app's title from the first prompt, which for every resume was the skill command and read like "next steps". Elsewhere the step is skipped silently. |
 | 1.7.1 | 2026-11-17 | v0.16.0 | changed | Phase 2 reads the field list from plab-wrap-session's `references/frontmatter-schema.md` instead of hand-listing eight fields, three Tier 1 fields short (D-10, log-format contract). No behaviour change. |
 | 1.7.0 | 2026-11-10 | v0.14.0 | added | When two or more sessions left handoffs nobody took up in the last 7 days, continue lists them and asks which to resume, instead of silently resuming the newest; one candidate behaves as before. A linked worktree reads the main checkout's store. |
