@@ -28,6 +28,8 @@ Only citations that assert a location are evaluated. The base rule comes from
                                         non-resolution is NOT a finding
   (c) neither signal                 -> prose, never evaluated at all
 
+The log's frontmatter is never evaluated; scan() says why.
+
 Branch (b) can never produce a finding by design. Naming a file is not the
 same as claiming where it lives.
 
@@ -466,6 +468,28 @@ def findings_for(text, root):
     return out
 
 
+def frontmatter_length(lines):
+    """How many leading lines are frontmatter, or 0 when there is no closed block.
+    A block that never closes is scanned as body, so a malformed log cannot hide a path."""
+    if not lines or lines[0].rstrip() != "---":
+        return 0
+    for n, line in enumerate(lines[1:], 2):
+        if line.rstrip() == "---":
+            return n
+    return 0
+
+
+def scan(lines, root):
+    """[(line number, citation)] for every unresolved citation in the log's body.
+
+    The frontmatter is skipped (H-08 AC-7): `files-changed` is a record of what the session
+    changed, a deleted file belongs in it, and flagging one rejected the very list that
+    derive-log-facts.py told the wrap to copy."""
+    start = frontmatter_length(lines)
+    return [(n, cite) for n, line in enumerate(lines, 1) if n > start
+            for cite in findings_for(line, root)]
+
+
 # Canaries are log-line fragments, evaluated against a throwaway fixture that
 # self_test() builds, never against --repo-root.
 MUST_MATCH = [
@@ -690,6 +714,20 @@ def self_test():
                 failures.append(
                     "  should NOT have been flagged but was: %r -> %r" % (s, got))
 
+        # H-08 AC-7: `files-changed` properly lists files the session deleted.
+        gone = "deleted/this-session.md"
+        block = ["---\n", "files-changed:\n", "  - %s\n" % gone, "---\n"]
+        body = ["\n", "## Continuation Prompt\n", "Read `%s` first.\n" % gone]
+        for label, lines, want in (
+            ("frontmatter only", block, []),
+            ("frontmatter and body", block + body, [(7, gone)]),
+            ("frontmatter that never closes", block[:3], [(3, gone)]),
+            ("a rule in the body is not frontmatter", ["text\n"] + block, [(4, gone)]),
+        ):
+            got = scan(lines, root)
+            if got != want:
+                failures.append("  %s: expected %r, got %r" % (label, want, got))
+
     if failures:
         print("GATE SELF-TEST FAILED - the matcher is not trustworthy.",
               file=sys.stderr)
@@ -736,10 +774,7 @@ def main():
               file=sys.stderr)
         sys.exit(2)
 
-    hits = []
-    for n, line in enumerate(lines, 1):
-        for cite in findings_for(line, args.repo_root):
-            hits.append((n, cite))
+    hits = scan(lines, args.repo_root)
 
     if hits:
         for n, cite in hits:

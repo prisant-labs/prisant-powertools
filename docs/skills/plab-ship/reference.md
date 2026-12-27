@@ -134,7 +134,7 @@ The level-2 sections are exactly these, in this order. A section with nothing to
 | Section | Holds |
 |---|---|
 | `## In Plain English` | An `**End-user value:**` line and a `**Technical value:**` line |
-| `## Merged` | One row for each merge: branch, pull request with a short handle, commit, undo point, and what the merge check said |
+| `## Merged` | One row for each merge: branch, pull request with a short handle, commit, undo point, and what the merge check said. A note may follow the undo point in its cell |
 | `## Left Open` | Each branch that did not merge, why, and the next action |
 | `## Needs Your Decision` | Each decision a person must make, with its id, a short handle and its home document |
 | `## Documents` | One `### <branch>` block for each merged branch |

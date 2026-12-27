@@ -315,6 +315,18 @@ def main() -> int:
               f["window"]["accomplished_basis"] == "latest-tag" and f["window"]["accomplished_since"] == "2026-01-10",
               str(f["window"]))
 
+        # H-08 AC-3: a project may tag 0.5.0 with no "v".
+        repo = init_repo(root / "bare-tag")
+        write(repo / "README.md", "# A project\n")
+        commit_all(repo, "release", "2026-01-10T12:00:00")
+        git(repo, "tag", "0.5.0")
+        write(repo / "src.txt", "after the release\n")
+        commit_all(repo, "after the release", "2026-01-15T12:00:00")
+        for nearer in ("pre-merge/2026-12-01-x", "v1", "1"):
+            git(repo, "tag", nearer)
+        tag = facts(repo)["git"]["latest_tag"] or {}
+        check("a version tag without a v is the latest_tag", tag.get("name") == "0.5.0", str(tag))
+
         repo = init_repo(root / "only-backup-tag")
         write(repo / "README.md", "# A project\n")
         commit_all(repo, "first", "2026-01-10T12:00:00")

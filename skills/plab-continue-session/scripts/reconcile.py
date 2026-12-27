@@ -462,7 +462,40 @@ def _commits_and_touched_by_date(cwd, log_date, ref, commands_run):
     return len(since_shas), sorted(touched_set), None
 
 
-def check_commits_since(cwd, fm, fetch_state, commands_run):
+def default_remote_ref(cwd, timeout, commands_run):
+    """`origin/<default branch>`, or None. origin/HEAD is set by a clone but not by
+    `git remote add`, so the remote is asked when it is missing."""
+    rc, out, _err, _ = run_git(["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"], cwd, commands_run)
+    ref = out.strip() if rc == 0 else ""
+    if not ref:
+        rc, out, _err, _ = run_git(["ls-remote", "--symref", "origin", "HEAD"], cwd, commands_run, timeout=timeout)
+        m = re.match(r"ref: refs/heads/(\S+)\s+HEAD", out or "") if rc == 0 else None
+        ref = "origin/" + m.group(1) if m else ""
+    if not ref:
+        return None
+    rc, _out, _err, _ = run_git(["rev-parse", "--verify", "--quiet", ref + "^{commit}"], cwd, commands_run)
+    return ref if rc == 0 else None
+
+
+def merged_into_default(cwd, branch, sha, timeout, commands_run):
+    """Where to count remote commits once the log's branch is gone from origin.
+    Returns (ref, None) when the default branch holds the log's commit, which proves the
+    logged work was merged, or (None, reason) when nothing proves it. A squash merge
+    rewrites the commit, so it lands in the second case and is never called merged."""
+    gone = "branch `%s` is not on origin" % branch
+    ref = default_remote_ref(cwd, timeout, commands_run)
+    if ref is None:
+        return None, "%s, and origin's default branch could not be found; cannot tell whether it was merged" % gone
+    if not sha:
+        return None, "%s, and the log names no commit; cannot tell whether it was merged into %s" % (gone, ref)
+    rc, _out, _err, _ = run_git(["merge-base", "--is-ancestor", sha, ref], cwd, commands_run)
+    if rc != 0:
+        return None, ("%s, and %s does not hold the log's commit; cannot tell whether it was "
+                      "squash-merged or never merged" % (gone, ref))
+    return ref, None
+
+
+def check_commits_since(cwd, fm, fetch_state, commands_run, branch_gone=False, timeout=None):
     """AC-3: count commits landed since the log, via commit-sha when present, else via the
     end SHA of commit-range (C-02 OQ7), else via the date fallback, measured separately against the log's branch LOCALLY and against
     `origin/<branch>` REMOTELY, because this skill never pulls or merges (AC-9): a resuming
@@ -485,7 +518,14 @@ def check_commits_since(cwd, fm, fetch_state, commands_run):
     Why commit-range (C-02 OQ7): a wrap never writes commit-sha, and a log's `date` is taken
     when the wrap starts, so the date fallback counted a pull request merged during the wrap
     as new work at the next resume. commit-range's end SHA is the last commit the wrap saw.
-    It is only as fresh as the wrap's derivation run, so a merge after that run still counts."""
+    It is only as fresh as the wrap's derivation run, so a merge after that run still counts.
+
+    Why the default branch (H-08 AC-6): GitHub deletes a branch when its pull request merges,
+    so the log's branch is normally gone at the next resume, and comparing with it reported
+    broken in 18 of 22 cases measured on 2026-12-24. `branch_gone` is check_branch_remote's
+    answer from the remote itself. A local origin/<branch> ref is not trusted over it: the
+    fetch never prunes, so that ref outlives the branch, and counting against it reported a
+    clean result while newer commits sat on the default branch."""
     sha = fm.get("commit-sha")
     anchor_name = "commit-sha"
     if not sha:
@@ -526,6 +566,7 @@ def check_commits_since(cwd, fm, fetch_state, commands_run):
 
     remote_ref = None
     remote_broken_reason = None
+    merged_note = None
     if fetch_state != "ok":
         remote_broken_reason = "the fetch did not succeed, so commits on origin/%s cannot be verified" % (branch or "<branch>")
     elif not branch:
@@ -533,10 +574,12 @@ def check_commits_since(cwd, fm, fetch_state, commands_run):
     else:
         candidate = "origin/" + branch
         rc_r, _out_r, _err_r, _ = run_git(["rev-parse", "--verify", candidate], cwd, commands_run)
-        if rc_r == 0:
+        if rc_r == 0 and not branch_gone:
             remote_ref = candidate
         else:
-            remote_broken_reason = "no remote-tracking ref `%s` exists; cannot verify commits on the remote" % candidate
+            remote_ref, remote_broken_reason = merged_into_default(cwd, branch, sha, timeout, commands_run)
+            if remote_ref:
+                merged_note = "branch `%s` is gone from origin, and its logged commit was merged into %s" % (branch, remote_ref)
 
     remote_count, remote_touched = None, []
     if remote_ref is not None:
@@ -561,6 +604,8 @@ def check_commits_since(cwd, fm, fetch_state, commands_run):
         parts.append("no commits landed on the local branch since %s" % local_desc)
     else:
         parts.append("%d commit(s) landed on the local branch since %s" % (local_count, local_desc))
+    if merged_note:
+        parts.append(merged_note)
     if remote_broken_reason:
         parts.append("remote commits could not be verified: %s" % remote_broken_reason)
     elif remote_count == 0:
@@ -762,10 +807,12 @@ def build_report(project_root, log_path, fetch_timeout):
     checks["remote_fetch"] = check_remote_fetch(project_root, fetch_timeout, commands_run)
     checks["ahead_behind"] = check_ahead_behind(project_root, checks["remote_fetch"]["state"], commands_run)
     checks["remote_branches"] = check_remote_branches_without_local(project_root, fetch_timeout, commands_run)
-    checks["commits_since"] = check_commits_since(project_root, fm, checks["remote_fetch"]["state"], commands_run)
+    branch_remote = check_branch_remote(project_root, fm, fetch_timeout, commands_run)
+    checks["commits_since"] = check_commits_since(project_root, fm, checks["remote_fetch"]["state"], commands_run,
+                                                  branch_gone=branch_remote["state"] == "finding", timeout=fetch_timeout)
     checks["release_cut"] = check_release_cut(project_root, fm, checks["remote_fetch"]["state"], commands_run)
     checks["branch_local"] = check_branch_local(project_root, fm, commands_run)
-    checks["branch_remote"] = check_branch_remote(project_root, fm, fetch_timeout, commands_run)
+    checks["branch_remote"] = branch_remote
     checks["path_existence"] = check_path_existence(project_root, citations, fetch_timeout, commands_run)
     checks["next_action_overlap"] = check_next_action_overlap(checks["commits_since"], citations)
 

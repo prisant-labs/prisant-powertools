@@ -20,6 +20,8 @@ import tempfile
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "reconcile.py"
+SCRIPT_BYTES = SCRIPT.read_bytes()
+SCRIPT_MTIME_NS = SCRIPT.stat().st_mtime_ns
 RECONCILE_SOURCE = SCRIPT.read_text(encoding="utf-8")
 
 results: list[tuple[str, bool, str]] = []
@@ -73,9 +75,9 @@ def init_bare_origin(root):
     return origin
 
 
-def run_reconcile(project_root, log_path, *extra_args):
+def run_reconcile(project_root, log_path, *extra_args, script=SCRIPT):
     proc = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), str(project_root), str(log_path), *extra_args],
+        [sys.executable, "-I", str(script), str(project_root), str(log_path), *extra_args],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     return proc
@@ -97,6 +99,60 @@ def log_text(date, branch, repo="prisant-labs/prisant-utilities", commit_sha=Non
 
 def write_log(path, *args, **kwargs):
     Path(path).write_text(log_text(*args, **kwargs), encoding="utf-8")
+
+
+def merged_branch_cases(root):
+    """H-08 AC-6: GitHub deletes a branch once its pull request merges, so the log's branch
+    is normally gone at the next resume. 18 of 22 broken commit checks had this cause."""
+    origin = init_bare_origin(root)
+    repo = init_repo(root)
+    git(repo, "remote", "add", "origin", str(origin))
+    commit(repo, "base", "2026-10-01T09:00:00-07:00", files={"a.md": "a\n"})
+    git(repo, "push", "-u", "origin", "main")
+
+    def branch_with_commit(name, stamp):
+        git(repo, "switch", "-c", name, "main")
+        sha = commit(repo, "work on " + name, stamp, files={"docs/%s.md" % name.split("/")[1]: "x\n"})
+        git(repo, "push", "origin", name)
+        return sha
+
+    merged_sha = branch_with_commit("feat/merged", "2026-10-02T09:00:00-07:00")
+    squashed_sha = branch_with_commit("feat/squashed", "2026-10-02T10:00:00-07:00")
+    git(repo, "switch", "main")
+    git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.com", "merge", "--no-ff", "-m", "Merge feat/merged", "feat/merged")
+    commit(repo, "later work", "2026-10-03T09:00:00-07:00", files={"next/step.md": "x\n"})
+    git(repo, "push", "origin", "main")
+
+    # Deleted elsewhere, the way GitHub does it, so this checkout keeps a stale origin/<branch>.
+    for name in ("feat/merged", "feat/squashed"):
+        git(origin, "branch", "-D", name)
+
+    def commits_since(name, checkout, **log_args):
+        log = root / "log.md"
+        write_log(log, "2026-10-02T12:00:00-07:00", name, prompt_body="Finish `next/step.md`.", **log_args)
+        report = json.loads(run_reconcile(checkout, log, "--json").stdout)
+        return report["checks"]["commits_since"], report["checks"]["next_action_overlap"]
+
+    def judge_merged(label, checkout):
+        got, overlap = commits_since("feat/merged", checkout, commit_sha=merged_sha)
+        check("merged branch, %s: the commits on origin/main are a finding, not broken" % label,
+              got["state"] == "finding" and got.get("remote_count") == 2, got)
+        check("merged branch, %s: the detail says the branch was merged into origin/main" % label,
+              "merged" in got["detail"] and "origin/main" in got["detail"], got["detail"])
+        check("merged branch, %s: the next action's file is seen on origin/main" % label,
+              overlap["state"] == "finding" and "next/step.md" in overlap.get("overlap", []), overlap)
+
+    judge_merged("stale origin ref", repo)
+    clone = root / "clone"
+    git(root, "clone", str(origin), str(clone))
+    judge_merged("no origin ref", clone)
+
+    got, _ = commits_since("feat/squashed", repo, commit_sha=squashed_sha)
+    check("squashed branch: the check stays broken and says it cannot tell",
+          got["state"] == "broken" and "cannot tell" in got["detail"], got)
+    got, _ = commits_since("feat/merged", clone)
+    check("merged branch, a log with no commit: broken, because nothing proves the merge",
+          got["state"] == "broken" and "cannot tell" in got["detail"], got)
 
 
 def main() -> int:
@@ -379,8 +435,9 @@ def main() -> int:
               proc_timeout.returncode == 2, proc_timeout.returncode)
 
         # ---------------------------------------------------------------
-        # 11. Canary: disable the rename-hint rule in the actual script file, prove the
-        # rename-hint test above would now fail, then restore the file.
+        # 11. Canary: disable the rename-hint rule in a temporary copy of the script, and
+        # prove the rename-hint test above fails against that copy. The real file is never
+        # written: an interrupted run once left the disabled rule in the tracked file.
         # ---------------------------------------------------------------
         mutated = RECONCILE_SOURCE.replace(
             "def rename_hint(cwd, path, timeout, commands_run):",
@@ -392,22 +449,15 @@ def main() -> int:
         if mutated == RECONCILE_SOURCE:
             check("canary: mutation target found in source", False, "rename_hint() signature not found")
         else:
-            try:
-                SCRIPT.write_text(mutated, encoding="utf-8")
-                proc_canary = run_reconcile(repo, log_with_sha, "--json")
-                report_canary = json.loads(proc_canary.stdout)
-                canary_missing = {m["cite"]: m["rename_hint"]
-                                   for m in report_canary["checks"]["path_existence"]["missing"]}
-                check("canary: with the rule disabled, the rename-hint assertion now fails",
-                      canary_missing.get("docs/old-name.md") != "docs/new-name.md", canary_missing)
-            finally:
-                SCRIPT.write_text(RECONCILE_SOURCE, encoding="utf-8")
-            proc_restored = run_reconcile(repo, log_with_sha, "--json")
-            report_restored = json.loads(proc_restored.stdout)
-            restored_missing = {m["cite"]: m["rename_hint"]
-                                 for m in report_restored["checks"]["path_existence"]["missing"]}
-            check("canary: restored script passes the rename-hint assertion again",
-                  restored_missing.get("docs/old-name.md") == "docs/new-name.md", restored_missing)
+            canary_script = tmp / "canary" / "reconcile.py"
+            canary_script.parent.mkdir()
+            canary_script.write_text(mutated, encoding="utf-8")
+            proc_canary = run_reconcile(repo, log_with_sha, "--json", script=canary_script)
+            report_canary = json.loads(proc_canary.stdout)
+            canary_missing = {m["cite"]: m["rename_hint"]
+                               for m in report_canary["checks"]["path_existence"]["missing"]}
+            check("canary: with the rule disabled, the rename-hint assertion now fails",
+                  canary_missing.get("docs/old-name.md") != "docs/new-name.md", canary_missing)
 
         # ---------------------------------------------------------------
         # 11. "Recent tags" orders by version, not by text. A plain `git tag -l`
@@ -427,6 +477,12 @@ def main() -> int:
         tag_detail = report_tags["checks"]["remote_branches"]["detail"]
         check("recent tags are the five highest versions, in version order",
               "Recent tags: v0.7.0, v0.8.0, v0.9.0, v0.10.0, v0.11.0." in tag_detail, tag_detail)
+
+        merged_branch_cases(tmp / "merged")
+
+        after = SCRIPT.stat()
+        check("the real reconcile.py is never written by this test",
+              SCRIPT.read_bytes() == SCRIPT_BYTES and after.st_mtime_ns == SCRIPT_MTIME_NS)
 
     failed =[name for name, ok, _ in results if not ok]
     print()

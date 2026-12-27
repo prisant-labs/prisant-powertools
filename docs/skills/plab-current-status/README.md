@@ -1,6 +1,6 @@
 # plab-current-status
 
-**Version:** 1.1.1
+**Version:** 1.1.2
 **Source:** [`skills/plab-current-status/`](../../../skills/plab-current-status/)
 
 Write one dated status snapshot of the repository you are in. It puts the answer first: where the project stands, what changed since the last snapshot, what waits on you, what an agent can do next, which decisions are pending, and what is still unknown. The facts come from one script, and not from the agent's memory. Every option and file is in the [reference](reference.md), and real runs are in the [examples](examples.md).

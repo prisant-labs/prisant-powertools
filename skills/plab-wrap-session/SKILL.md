@@ -13,8 +13,8 @@ description: "Document and close agentic coding sessions with structured session
 argument-hint: "[mode: quick|final|deep|blocked] [--organize]"
 license: MIT
 metadata:
-  version: "1.13.0"
-  updated: 2026-12-15
+  version: "1.13.1"
+  updated: 2026-12-27
 ---
 
 # Wrap Session

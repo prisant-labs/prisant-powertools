@@ -80,14 +80,14 @@ If the prompt is lighter than the wrap's rule requires, the display says so. A p
 |---|---|
 | `ok` | The check finished and found no drift |
 | `finding` (`[FINDING]`) | The check finished and found drift |
-| `broken` (`[BROKEN]`) | The check could not finish, for example when the network was unreachable, a fetch timed out, the log's branch has no remote-tracking ref, or the log could not be read |
+| `broken` (`[BROKEN]`) | The check could not finish, for example when the network was unreachable, a fetch timed out, the log's branch is gone from the remote and nothing proves it was merged, or the log could not be read |
 
 | Check | Looks at |
 |---|---|
 | Remote fetch | `git fetch --no-prune origin --tags`, with a 20-second default budget. If it fails, the check is `broken`, and no ahead or behind count is reported from a possibly stale upstream |
 | Ahead and behind | The current branch against its upstream |
 | Remote branches | Remote branches with no local counterpart, and the five highest tags |
-| Commits since the log | Commits since the log's `commit-sha`, else the end of its `commit-range`, else its date. The `commit-range` end comes before the date because a pull request merged during the wrap would otherwise read as new work |
+| Commits since the log | Commits since the log's `commit-sha`, else the end of its `commit-range`, else its date. The `commit-range` end comes before the date because a pull request merged during the wrap would otherwise read as new work. When the log's branch is gone from the remote, the default branch is used instead, if it holds the log's commit. A squash merge rewrites that commit, so it stays `broken` |
 | Release cut | A tag created after the log's date |
 | The log's branch, locally and on the remote | Whether the branch still exists. This is separate from the branch warning, which fires when you are on another branch |
 | Continuation-prompt paths | Cited paths that do not exist, with a hint when the history shows a rename. Only a citation with a slash in it is checked for existence. A bare file name or a plain word is never reported |

@@ -1,6 +1,6 @@
 # plab-continue-session
 
-**Version:** 1.8.0
+**Version:** 1.8.1
 **Source:** [`skills/plab-continue-session/`](../../../skills/plab-continue-session/)
 
 Start a session where the last one stopped. The skill finds the session log that [`/plab-wrap-session`](../plab-wrap-session/README.md) wrote, checks it against the repository as it is now, shows what waits on you and what the named next action is, and asks before it does anything. It writes no file and never runs the log's continuation prompt on its own. Every option and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).
