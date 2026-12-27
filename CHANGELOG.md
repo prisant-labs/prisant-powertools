@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`/plab-usage-audit` 1.1.2 prices the current models.** Opus 5.6, Opus 4.5, Sonnet 5.6, Fable 5.2 and Mythos 5.2 had no price, so their use added $0 to every figure. The cache-read price of Sonnet 5.5 goes from 0.20 to the published 0.10 dollars for a million tokens.
 - **The plugin passes Claude Code's strict validator.** `CLAUDE.md` moved to `.claude/CLAUDE.md`, where Claude Code still loads it. The release guide now includes the validator and a price check.
+- **Each core skill has at least three behaviour tests.** Four new cases check that a wrap does not start by itself, that "What's next?" gets a direct answer, and that `/plab-ship` starts when typed and never on a plain request to merge.
 - **Resuming works after a branch is merged and deleted.** `/plab-continue-session` 1.8.1 now says the branch was merged and counts what landed on the default branch since the log. It used to report BROKEN, or, when an old local copy of the branch remained, to say that nothing was new. After a squash merge it still cannot tell, and says so.
 - **A session that deleted a file can be wrapped.** The path check in `/plab-wrap-session` 1.13.1 skips the log's frontmatter, so the list of changed files no longer fails its own check.
 - **Version tags without a `v` are read.** `/plab-wrap-session` 1.13.1 and `/plab-current-status` 1.1.2 see a tag such as `0.5.0` as the latest release.
