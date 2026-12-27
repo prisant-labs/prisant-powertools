@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.2] - 2026-12-27
+
+A patch release. It fixes known gaps in the skills you use most. A wrap now starts only when you ask for one, and its instructions are short enough to survive a long session. Resuming works after a branch is merged and deleted, and `/plab-usage-audit` prices the current models. Update if you use any of these.
+
 ### Changed
 
 - **A wrap starts only when you ask for one.** `/plab-wrap-session` 1.14.0 no longer starts because work looks finished, the task changes or the session is blocked. Say "wrap up" or type its name.

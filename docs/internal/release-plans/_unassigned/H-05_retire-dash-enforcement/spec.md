@@ -2,7 +2,7 @@
 id: H-05
 title: Retire dash enforcement in CI and the wrap self-check
 type: spec
-status: committed
+status: fulfilled
 created: 2026-10-26
 updated: 2026-12-27
 linked-effort: "the maintainer's instruction of 2026-09-14 to remove the dash rule, and the walk ruling of 2026-10-17 that scoped it, both in the maintainer's private decision record"
@@ -19,7 +19,7 @@ priority: P3
 
 ## Task Summary
 
-**Status:** committed
+**Status:** fulfilled. Released in v0.19.2
 **Last updated:** 2026-12-27 by claude, refreshed when the maintainer approved the build
 **Linked plan:** not yet planned
 **Open questions:** none. D1 and D2 are decided (see Open Questions / Decisions)
