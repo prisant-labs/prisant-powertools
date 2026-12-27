@@ -1,7 +1,7 @@
 ---
 human: README.md, CHANGELOG.md, docs/*
 technical: docs/internal/*, docs/status-skills.md, lib/README.md, references/README.md, evals/README.md, skills/*/HISTORY.md
-agentic: AGENTS.md, CLAUDE.md, skills/*/SKILL.md, skills/*/references/*, references/*
+agentic: AGENTS.md, .claude/CLAUDE.md, skills/*/SKILL.md, skills/*/references/*, references/*
 not-docs: evals/*/*, */examples/*, docs/internal/release-plans/*/*, docs/internal/ideas/*
 ---
 

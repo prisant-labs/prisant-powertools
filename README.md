@@ -197,7 +197,7 @@ prisant-powertools/
 ├── evals/                   # trigger and side-effect cases for every skill
 ├── .github/workflows/       # the gate, and the release publisher
 ├── library.json             # the canonical manifest
-├── AGENTS.md                # agent instructions (CLAUDE.md points here)
+├── AGENTS.md                # agent instructions (.claude/CLAUDE.md points here)
 └── CHANGELOG.md             # version history
 ```
 

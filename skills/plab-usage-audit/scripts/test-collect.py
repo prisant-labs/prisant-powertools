@@ -26,6 +26,15 @@ import settings as settings_mod  # noqa: E402
 
 TOL = 1e-3
 
+# The fixtures answer from the models that were newest when they were written, so the drift
+# checks read these lists. A model added to the shipped price file must not fail them.
+FIXTURE_FAMILIES = {
+    "fable": ["claude-fable-5-1", "claude-fable-5"],
+    "opus": ["claude-opus-5-5", "claude-opus-5"],
+    "sonnet": ["claude-sonnet-5-5", "claude-sonnet-5"],
+    "haiku": ["claude-haiku-5-5", "claude-haiku-4-5"],
+}
+
 CHECKS = []
 
 
@@ -39,10 +48,21 @@ def approx(a, b, tol=TOL):
     return a is not None and b is not None and abs(a - b) <= tol
 
 
+def fixture_price_file(out_dir):
+    """The shipped prices, with the family lists the fixtures were written against."""
+    with open(os.path.join(SKILL_ROOT, "references", "pricing.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    data["families"] = FIXTURE_FAMILIES
+    path = os.path.join(out_dir, "fixture-pricing.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    return path
+
+
 def run_tool(base, out_dir, extra_args=None):
     cmd = [sys.executable, "-I", TOOL, "--start", "2026-01-01", "--end", "2026-01-31",
            "--cutoff", "2026-02-01T00:00:00Z", "--tz", "America/New_York", "--base", base, "--out", out_dir]
-    cmd += extra_args or []
+    cmd += ["--price-file", fixture_price_file(out_dir)] + (extra_args or [])
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
@@ -191,7 +211,21 @@ def test_like_for_like_prior():
               "prior_same_cutoff" in g and g.get("prior_same_cutoff") is None, g.get("prior_same_cutoff"))
 
 
+def check_shipped_prices():
+    """The shipped price file: each model in exactly one family, three prices each, a dated page as source."""
+    with open(os.path.join(SKILL_ROOT, "references", "pricing.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    listed = [m for models in data["families"].values() for m in models]
+    check("price file: every priced model is in exactly one family", sorted(listed) == sorted(data["models"]),
+          sorted(set(listed) ^ set(data["models"])))
+    check("price file: every model has an input, output and cache-read price above zero",
+          all(set(p) == {"input", "output", "cache_read"} and min(p.values()) > 0 for p in data["models"].values()))
+    check("price file: the source is a published page and the date is a day",
+          data["source"].startswith("https://") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", data["as_of"]), (data["source"], data["as_of"]))
+
+
 def main():
+    check_shipped_prices()
     with tempfile.TemporaryDirectory() as out_dir:
         r = run_tool(FIXTURES, out_dir)
         # The main fixture tree always carries a finding (fx-unknown's unpriced model, plus

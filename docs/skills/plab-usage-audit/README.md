@@ -1,6 +1,6 @@
 # plab-usage-audit
 
-**Version:** 1.1.1
+**Version:** 1.1.2
 **Source:** [`skills/plab-usage-audit/`](../../../skills/plab-usage-audit/)
 
 Audit one week of your own Claude Code usage against the week before. It shows what the week cost by lane, meaning your main session, its subagents, workflows and the advisor, and by the model that actually ran, whether your routing rules held, whether last week's recommendations happened, what changed in your configuration, and the few changes worth making next. Every number comes from a script, and a verifier checks the bundle before you read it. Every flag, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).

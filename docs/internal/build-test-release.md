@@ -58,13 +58,23 @@ The short way is to type `/plab-ship --release` in Claude Code. It chooses the v
 
 1. Run the skill behaviour suite, as [`evals/README.md`](../../evals/README.md) describes. CI does not run it, because every case is a paid model session.
 
-2. Create a branch, and choose the version. Raise the patch number for fixes, and the minor number for additions or, below 1.0.0, for breaking changes.
+2. Compare `skills/plab-usage-audit/references/pricing.json` with [Anthropic's published prices](https://platform.claude.com/docs/en/about-claude/pricing). Every model the page lists as current needs a row, and each row needs the page's input, output and cache-read price. Put today's date in `as_of`. A model without a row adds $0 to every figure in `/plab-usage-audit`.
 
-3. Set the plugin's version in `library.json` and on the `**Plugin version:**` line of `docs/status-skills.md`.
+3. Run Claude Code's strict validator in a clean clone, because files that git ignores can change its answer. The last line must say `Validation passed`:
 
-4. Give each skill that changed since the last release its own new version, if it does not have one yet. Set it in the skill's `SKILL.md`, in `library.json`, in both places in `docs/status-skills.md`, and in the skill's guide under `docs/skills/`. Add a row to the skill's `HISTORY.md`.
+   ```bash
+   git clone --quiet . ../powertools-validate
+   claude plugin validate ../powertools-validate --strict
+   ```
+   <!-- not run: it writes a clone outside this repository, and needs Claude Code -->
 
-5. Replace `Unreleased` with the new version in the Release column of every `HISTORY.md` that has it. No check catches one that you miss, so search for them. The command lists each one, and prints nothing when none is left:
+4. Create a branch, and choose the version. Raise the patch number for fixes, and the minor number for additions or, below 1.0.0, for breaking changes.
+
+5. Set the plugin's version in `library.json` and on the `**Plugin version:**` line of `docs/status-skills.md`.
+
+6. Give each skill that changed since the last release its own new version, if it does not have one yet. Set it in the skill's `SKILL.md`, in `library.json`, in both places in `docs/status-skills.md`, and in the skill's guide under `docs/skills/`. Add a row to the skill's `HISTORY.md`.
+
+7. Replace `Unreleased` with the new version in the Release column of every `HISTORY.md` that has it. No check catches one that you miss, so search for them. The command lists each one, and prints nothing when none is left:
 
    <!-- expect: no output -->
    ```bash
@@ -72,13 +82,13 @@ The short way is to type `/plab-ship --release` in Claude Code. It chooses the v
    ```
    <!-- ran: exit 0, matched -->
 
-6. In `CHANGELOG.md`, put a `## [<version>] - YYYY-MM-DD` heading under `## [Unreleased]`, above the entries that ship. This section becomes the release notes.
+8. In `CHANGELOG.md`, put a `## [<version>] - YYYY-MM-DD` heading under `## [Unreleased]`, above the entries that ship. This section becomes the release notes.
 
-7. Put the same date in the two `Released YYYY-MM-DD.` sentences in `library.json`.
+9. Put the same date in the two `Released YYYY-MM-DD.` sentences in `library.json`.
 
-8. [Build the manifests](#build-the-manifests), then [test the change](#test-a-change).
+10. [Build the manifests](#build-the-manifests), then [test the change](#test-a-change).
 
-9. Preview the release notes. Use your new version in place of `0.18.0`, and leave out `head` to read all of them:
+11. Preview the release notes. Use your new version in place of `0.18.0`, and leave out `head` to read all of them:
 
    <!-- expect: A minor release. -->
    ```bash
@@ -90,7 +100,7 @@ The short way is to type `/plab-ship --release` in Claude Code. It chooses the v
    ```
    <!-- ran: exit 0, matched -->
 
-10. Open a pull request titled `chore(release): release v<version>`, and merge it when the checks pass.
+12. Open a pull request titled `chore(release): release v<version>`, and merge it when the checks pass.
 
 ### Publish it
 
@@ -130,6 +140,6 @@ The short way is to type `/plab-ship --release` in Claude Code. It chooses the v
 | `claims plugin version 0.18.0, but library.json declares 0.18.1` | One place still has the old version | Change the file that the message names |
 | `CHANGELOG.md has no '## [0.18.1] - YYYY-MM-DD' heading` | The version moved before its changelog section existed | Add the section with its date |
 | `says Released 2026-12-22, but CHANGELOG.md dates version 0.18.0 2026-12-16` | The two dates differ | Use one date in both files, then build again |
-| `changed since v0.18.0 (...) but metadata.version is still 1.3.4` | A skill changed and kept its version. This blocks only once the plugin's version has moved | Raise the skill's version, as in step 4 of the release pull request |
+| `changed since v0.18.0 (...) but metadata.version is still 1.3.4` | A skill changed and kept its version. This blocks only once the plugin's version has moved | Raise the skill's version, as in step 6 of the release pull request |
 | `CHANGELOG.md has no section for 0.18.1. Refusing to publish an empty release.` | The tagged commit has no section for that version | Fix the changelog through a pull request, and release it as the next version |
 | On Windows, `test-collect.py` ends in `FileNotFoundError` | Python has no `tzdata` package | Install `tzdata`, or use a Python that has it |
