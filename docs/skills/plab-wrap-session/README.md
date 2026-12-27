@@ -1,6 +1,6 @@
 # plab-wrap-session
 
-**Version:** 1.13.0
+**Version:** 1.13.1
 **Source:** [`skills/plab-wrap-session/`](../../../skills/plab-wrap-session/)
 
 Close a coding session with a log that the next session can start from. The skill reads git and the session, writes one log of what was done, what is unproven and what waits on you, adds a continuation prompt you can paste into a fresh session, and checks the repository for loose ends. It asks about those loose ends only after the log is written, in one batch. Every option, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).

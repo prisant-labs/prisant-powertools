@@ -1,6 +1,6 @@
 # plab-ship
 
-**Version:** 1.3.0
+**Version:** 1.3.1
 **Source:** [`skills/plab-ship/`](../../../skills/plab-ship/)
 
 Carry finished branches over the line in one pass. For each branch, the skill documents the change in depth, runs your tests, screens the added lines for credentials, merges the branch if your own merge check allows it, cleans up, and writes a plain-English report. It can also publish a new version, and it decides the version number itself. Every option and rule is in the [reference](reference.md), and real output is in the [examples](examples.md).
