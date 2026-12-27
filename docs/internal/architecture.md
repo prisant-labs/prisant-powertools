@@ -68,7 +68,7 @@ Claude Code and Codex load the same `SKILL.md` files. Three things differ:
 
 - **Manifests.** `library.json` is the source. `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `manifest.generated.json` are generated from it and the skills' frontmatter by the separate `agent-skills-toolkit` repository, and are never edited by hand.
 - **Manual-only skills.** Claude Code reads `disable-model-invocation` in `SKILL.md`. Codex reads `policy.allow_implicit_invocation` in the skill's `agents/openai.yaml`. A manual-only skill needs both, and CI fails when only one is present.
-- **Project instructions.** Claude Code reads `CLAUDE.md`, which points to `AGENTS.md`. Codex reads `AGENTS.md` directly and by default stops at 32,768 bytes, which is why that file is kept short.
+- **Project instructions.** Claude Code reads `.claude/CLAUDE.md`, which points to `AGENTS.md`. Codex reads `AGENTS.md` directly and by default stops at 32,768 bytes, which is why that file is kept short.
 
 ## From a change to a user
 

@@ -128,7 +128,7 @@ w(os.path.join(TASKNOTICE, "fx-tasknotice.jsonl"), [
 ])
 
 # ====================================================================== rule 9: model drift
-# families.sonnet in references/pricing.json is ["claude-sonnet-5-5", "claude-sonnet-5", ...] (newest
+# FIXTURE_FAMILIES in test-collect.py lists claude-sonnet-5-5, then claude-sonnet-5 (newest
 # first). "older" has a response only from the older id; "newer" has one from the newest id too.
 DRIFT_OLDER = os.path.join(COLLECT, "drift-older", "fixture-project")
 w(os.path.join(DRIFT_OLDER, "fx-drift.jsonl"), [
