@@ -5,8 +5,8 @@ argument-hint: "[<path>] [--questions <file>]"
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.0.0"
-  updated: 2026-12-15
+  version: "1.0.1"
+  updated: 2026-12-27
 ---
 
 # Docs Plan

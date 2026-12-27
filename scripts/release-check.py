@@ -50,7 +50,7 @@ WHY THE SELF-TEST BUILDS GIT REPOSITORIES
 -----------------------------------------
 Five of the rules read commits. Each is proved on a throwaway repository with a pinned identity, pinned dates and the machine's git configuration switched off, and the rule functions take the pull request as arguments, never from the environment, so the real PR_TITLE of the pull request now running cannot leak into a fixture.
 
-ENCODING IS PINNED. Every subprocess call and every read passes encoding="utf-8"; see `scripts/check-dashes.py` for why.
+ENCODING IS PINNED. Every subprocess call and every read passes encoding="utf-8"; see `docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/CI-01_ci-bootstrap/spec.md` for why.
 """
 
 import argparse

@@ -8,7 +8,7 @@ EXIT-CODE CONTRACT
 1  FINDINGS self-test passed AND --check found the committed INDEX.md out of date, including the case where INDEX.md does not exist yet (a missing index is out of date, not unreadable input)
 2  BROKEN   the self-test could not prove the generator trustworthy, an input file could not be read or parsed, a documented naming or content rule was actually violated (a would-be release or effort folder with the wrong name but real content inside it, an empty required field, an unrecognised boolean spelling), an effort id's series letter is not in the legend map, or any other exception the generator did not anticipate. The top-level dispatcher converts every unanticipated exception to BROKEN rather than let it surface as a bare traceback, which the OS reports as exit 1 and which this contract reserves for "the detector proved itself and found a real problem."
 
-NEVER INTERPRET 2 AS CLEAN. See scripts/check-dashes.py and skills/plab-wrap-session/scripts/path-citation-check.py for the same contract applied elsewhere in this repository.
+NEVER INTERPRET 2 AS CLEAN. See skills/plab-wrap-session/scripts/path-citation-check.py for the same contract applied elsewhere in this repository.
 
 WHY AN UNKNOWN SERIES LETTER IS EXIT 2, NOT A BLANK CELL
 ---------------------------------------------------------
@@ -32,7 +32,7 @@ The precedent in docs/status-skills.md stamps an "As of:" date because a human m
 
 WHY --check NORMALIZES LINE ENDINGS BEFORE COMPARING
 ------------------------------------------------------
-This repository has core.autocrlf=true and no .gitattributes. A file committed with LF checks out as CRLF on this maintainer's Windows machine and stays LF on ubuntu-latest. That is a platform artifact of the checkout, not a content change, and comparing raw bytes would make --check report FINDINGS purely because of which OS last checked the file out, which is the same "detector flags the wrong thing" failure mode the dash-check docstring describes for a different cause. --check reads the committed file with newline="" (so no translation happens twice) and normalizes CRLF to LF on that side only before comparing against the freshly generated text, which this script always writes with newline="\n" so its own output is LF exactly once. A self-test canary proves that content differing only by line ending compares as current.
+This repository has core.autocrlf=true and no .gitattributes. A file committed with LF checks out as CRLF on this maintainer's Windows machine and stays LF on ubuntu-latest. That is a platform artifact of the checkout, not a content change, and comparing raw bytes would make --check report FINDINGS purely because of which OS last checked the file out, which is a detector flagging the wrong thing. --check reads the committed file with newline="" (so no translation happens twice) and normalizes CRLF to LF on that side only before comparing against the freshly generated text, which this script always writes with newline="\n" so its own output is LF exactly once. A self-test canary proves that content differing only by line ending compares as current.
 
 TARGET VERSION COMES FROM plan.md, NOT FROM EACH SPEC
 --------------------------------------------------------

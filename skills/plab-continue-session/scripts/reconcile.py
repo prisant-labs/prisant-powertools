@@ -25,7 +25,7 @@ The implementation plan this effort started from argued that `plab-continue-sess
 no independent execution runtime ... so there is no standalone script for a canary to test
 against," and made the reconciliation mechanism a rung-3 documented convention instead.
 That reasoning no longer holds: `plab-wrap-session` already ships agent-run scripts
-(`organize-logs.py`, `path-citation-check.py`, `dash-check.py`), each with a committed test
+(`organize-logs.py`, `path-citation-check.py`), each with a committed test
 file the agent is expected to run. This file follows that same pattern. It stays out of CI,
 exactly like `test-organize-logs.py`; see `test-reconcile.py` for the fixture suite and
 canary.

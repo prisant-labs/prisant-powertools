@@ -42,7 +42,7 @@ NEVER INTERPRET 2 AS CLEAN. An empty stdout with a zero exit would publish a rel
 notes, which reads as a release that had nothing to say rather than one whose extraction
 broke. That is the fail-open-by-omission the other gates in this directory exist to close.
 
-ENCODING IS PINNED. Every read passes encoding="utf-8". `scripts/check-dashes.py`'s docstring
+ENCODING IS PINNED. Every read passes encoding="utf-8". `docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/CI-01_ci-bootstrap/spec.md`
 records why: Python's text mode defaults to the locale encoding, which is cp1252 on this
 maintainer's machine, and cp1252 cannot represent the same bytes UTF-8 can, so an unpinned
 read can silently see the wrong thing and report a clean result that is really a broken one.

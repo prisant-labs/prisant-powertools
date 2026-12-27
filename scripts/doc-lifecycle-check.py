@@ -8,7 +8,7 @@ EXIT-CODE CONTRACT
   1  FINDINGS self-test passed AND at least one invariant was violated
   2  BROKEN   the detector could not prove itself, a doc could not be parsed, git tag -l failed, git tag -l returned no tags without an explicit opt-in, or any other exception this script did not anticipate reached the top level
 
-NEVER INTERPRET 2 AS CLEAN. See `scripts/check-dashes.py` and `skills/plab-wrap-session/scripts/path-citation-check.py` for the same contract applied to a repo-wide grep and a single-log scan; this script applies it to the relationships between the twenty spec/implementation-plan pairs and the five release plans that no single file's own frontmatter can see.
+NEVER INTERPRET 2 AS CLEAN. See `skills/plab-wrap-session/scripts/path-citation-check.py` for the same contract applied to a single-log scan; this script applies it to the relationships between the twenty spec/implementation-plan pairs and the five release plans that no single file's own frontmatter can see.
 
 Also see `scripts/skill-drift-check.py`, which carries the same contract applied to a different relationship (a skill's own folder against its content at the latest tag). That script does not read `docs/internal/release-plans/` at all, and this one reads only whether a tag exists (`git tag -l`), never a file's content at a past commit, so neither one's silence substitutes for the other's.
 
@@ -24,7 +24,7 @@ The same review (Section 5) measured what happens when a judgment rule gets mech
 
 WHY EVERY SUBPROCESS BOUNDARY PINS encoding="utf-8"
 -----------------------------------------------------
-`scripts/check-dashes.py`'s docstring records the failure this guards against: Python's subprocess text mode defaults to the locale encoding, which is cp1252 on this maintainer's machine, and cp1252 cannot represent the same bytes UTF-8 can, so an unpinned subprocess call can silently see nothing to match and report a clean result that is really a broken one. The `git tag -l` call below pins `encoding="utf-8"` for the same reason, and so does every `open()` call in this file. A file that is not valid UTF-8 is reported as a named, path-specific BROKEN finding rather than an uncaught traceback.
+`docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/CI-01_ci-bootstrap/spec.md` records the failure this guards against: Python's subprocess text mode defaults to the locale encoding, which is cp1252 on this maintainer's machine, and cp1252 cannot represent the same bytes UTF-8 can, so an unpinned subprocess call can silently see nothing to match and report a clean result that is really a broken one. The `git tag -l` call below pins `encoding="utf-8"` for the same reason, and so does every `open()` call in this file. A file that is not valid UTF-8 is reported as a named, path-specific BROKEN finding rather than an uncaught traceback.
 
 WHY AN EMPTY `git tag -l` IS BROKEN, NOT CLEAN
 ---------------------------------------------------

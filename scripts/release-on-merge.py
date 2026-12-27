@@ -49,7 +49,7 @@ When the release workflow is absent, the check reads `document-gates` alone and 
 
 The publish command is never written out in `gate.yml`: the maintainer's merge check reads every workflow that runs on a push to `main` for that literal text and asks before merging one that has it.
 
-ENCODING IS PINNED. Every subprocess call and every read passes encoding="utf-8"; see `scripts/check-dashes.py` for why.
+ENCODING IS PINNED. Every subprocess call and every read passes encoding="utf-8"; see `docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/CI-01_ci-bootstrap/spec.md` for why.
 """
 
 import argparse
@@ -559,7 +559,7 @@ jobs:
       - name: The release test command matches this job
         if: always()
         run: python3 scripts/run-tests.py --check-gate
-  dash-check:
+  another-job:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

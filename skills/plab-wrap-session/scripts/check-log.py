@@ -4,11 +4,11 @@
 Runs every mechanical gate SKILL.md's Log Self-Check section lists, in one
 invocation, instead of the agent running each one as its own call. A clean
 1.8.0 wrap still ran `derive-log-facts.py`, the repository's own validation
-scripts, the write, `--count-decisions`, and then `path-citation-check.py`
-and `dash-check.py` as two more separate calls, plus fixes: six to nine
-calls total. This script collapses the last three (decisions count,
-path-citation, dash) and six more agent-judged rules into this single call,
-run once after the log is written.
+scripts, the write, `--count-decisions`, and then the detectors as separate
+calls, plus fixes: six to nine calls total. This script collapses the count,
+the path-citation detector and six more agent-judged rules into this single
+call, run once after the log is written. A dash detector ran here too until
+2026-12-27, when H-05 (retire dash enforcement) removed it.
 
 EXIT-CODE CONTRACT
 ------------------
@@ -17,11 +17,10 @@ EXIT-CODE CONTRACT
   2  BROKEN   a gate could not prove itself, the log could not be read, or
               `derive-log-facts.py` could not be imported
 
-NEVER INTERPRET 2 AS CLEAN. `scripts/path-citation-check.py` and
-`scripts/dash-check.py` are canary-verified and three-state already; this
-script calls them as they are and keeps their own canaries and contracts
-intact. If either one reports broken (its own self-test failed, or it could
-not read the log), that makes this script's own result broken, because a
+NEVER INTERPRET 2 AS CLEAN. `scripts/path-citation-check.py` is
+canary-verified and three-state already; this script calls it as it is and
+keeps its own canaries and contract intact. If it reports broken (its own
+self-test failed, or it could not read the log), that makes this script's own result broken, because a
 gate built out of a broken gate cannot itself be clean. The remaining checks
 below have no embedded self-test of their own; they are proved instead by
 `test-check-log.py`'s fixture logs and canary, the same split
@@ -87,16 +86,14 @@ italic, and plain forms are all caught.
 
 WHY EVERY SUBPROCESS CALL PINS encoding="utf-8" AND PYTHONIOENCODING
 -------------------------------------------------------------------------
-`dash-check.py` prints the offending line, which by construction contains
-an em-dash or en-dash, to stdout when it finds one. Python's subprocess
-text-mode decoding and the child's own stdout encoding both default to the
-locale encoding absent an override, which is cp1252 on this maintainer's
-machine and cannot represent either character; `doc-lifecycle-check.py`'s
+A detector prints the citation it flags, which may hold any character.
+Python's subprocess text-mode decoding and the child's own stdout encoding
+both default to the locale encoding absent an override, which is cp1252 on
+this maintainer's machine and cannot represent every character; `doc-lifecycle-check.py`'s
 docstring records the same failure mode for a different subprocess call in
 this repository. Both the parent's `subprocess.run(encoding=...)` and the
 child's `PYTHONIOENCODING` environment variable are set to `utf-8` here so
-neither side can silently drop or mis-decode the exact bytes the dash gate
-exists to find.
+neither side can silently drop or mis-decode what the detector found.
 """
 
 from __future__ import annotations
@@ -112,7 +109,6 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PATH_CITATION_SCRIPT = SCRIPT_DIR / "path-citation-check.py"
-DASH_CHECK_SCRIPT = SCRIPT_DIR / "dash-check.py"
 DERIVE_LOG_FACTS_SCRIPT = SCRIPT_DIR / "derive-log-facts.py"
 
 MODES = ("deep", "final", "quick", "blocked")
@@ -188,12 +184,12 @@ def unquote(value: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Detector subprocess wrapper (path-citation-check.py, dash-check.py)
+# Detector subprocess wrapper (path-citation-check.py)
 # ---------------------------------------------------------------------------
 
 def run_detector_script(script: Path, args: list[str]) -> dict:
     """Run a sibling canary-verified detector script and classify its exit
-    code into the three-state contract the two scripts already share.
+    code into the three-state contract that script already follows.
     Never raises; a launch failure (missing interpreter, missing file) is
     reported as broken rather than propagated."""
     try:
@@ -440,7 +436,6 @@ def run_all_checks(log_path: Path, repo_root: str, mode: str) -> dict:
     results["path-citations"] = run_detector_script(
         PATH_CITATION_SCRIPT, [str(log_path), "--repo-root", repo_root]
     )
-    results["dashes"] = run_detector_script(DASH_CHECK_SCRIPT, [str(log_path)])
     results["decisions-count"] = check_decisions_count(text, frontmatter, mode, dlf)
     results["summary-length"] = check_summary_length(frontmatter)
     results["tier1-frontmatter"] = check_tier1_frontmatter(frontmatter)

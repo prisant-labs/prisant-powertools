@@ -2,7 +2,7 @@
 id: H-05
 title: Retire dash enforcement in CI and the wrap self-check
 type: spec
-status: draft
+status: committed
 created: 2026-10-26
 updated: 2026-12-27
 linked-effort: "the maintainer's instruction of 2026-09-14 to remove the dash rule, and the walk ruling of 2026-10-17 that scoped it, both in the maintainer's private decision record"
@@ -19,7 +19,7 @@ priority: P3
 
 ## Task Summary
 
-**Status:** draft
+**Status:** committed
 **Last updated:** 2026-12-27 by claude, refreshed when the maintainer approved the build
 **Linked plan:** not yet planned
 **Open questions:** none. D1 and D2 are decided (see Open Questions / Decisions)
@@ -27,15 +27,15 @@ priority: P3
 
 ### Acceptance Criteria Fulfillment
 
-- [ ] AC-1: `scripts/check-dashes.py` and the CI job that runs it are gone, and the other CI jobs are unchanged
-- [ ] AC-2: The repository's required status checks are unchanged
-- [ ] AC-3: `AGENTS.md` no longer states the dash rule or says CI enforces it
-- [ ] AC-4: `dash-check.py` is gone, and the wrap self-check neither runs nor reports a dash check
-- [ ] AC-5: `test-check-log.py` still proves that a broken detector breaks the whole self-check
-- [ ] AC-6: No live instruction names either deleted script
-- [ ] AC-7: `plab-guide` is unchanged, so its G-11 dash cleanup still applies
-- [ ] AC-8: The user and technical documents describe the dash rule as it now stands
-- [ ] AC-9: Every changed skill carries a version bump and a `HISTORY.md` row, and the CHANGELOG records the removal
+- [x] AC-1: `scripts/check-dashes.py` and the CI job that runs it are gone, and the other CI jobs are unchanged
+- [x] AC-2: The repository's required status checks are unchanged
+- [x] AC-3: `AGENTS.md` no longer states the dash rule or says CI enforces it
+- [x] AC-4: `dash-check.py` is gone, and the wrap self-check neither runs nor reports a dash check
+- [x] AC-5: `test-check-log.py` still proves that a broken detector breaks the whole self-check
+- [x] AC-6: No live instruction names either deleted script
+- [x] AC-7: `plab-guide` is unchanged, so its G-11 dash cleanup still applies
+- [x] AC-8: The user and technical documents describe the dash rule as it now stands
+- [x] AC-9: Every changed skill carries a version bump and a `HISTORY.md` row, and the CHANGELOG records the removal
 
 ### Currently In Progress
 
@@ -66,8 +66,9 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 1. **Layer 3.** `plab-guide`'s G-11 stays exactly as it is, by the maintainer's ruling [S2].
 2. **Rewriting existing text.** No document is swept to add or remove dashes in either direction. The maintainer's global instructions say not to sweep existing text for them [S3].
 3. **Historical records.** `CHANGELOG.md`, every `HISTORY.md`, and the specs and implementation plans of earlier efforts keep their text. They record what was built under the rule at the time.
-4. **Data that names a deleted script.** The committed samples (`skills/plab-audit/examples/` and `skills/plab-docs-refresh/examples/`), the eval prompts (`evals/`) and the command strings in `test-derive-log-facts.py` are left alone. Each uses the script name as data, and none needs the file to exist.
-5. **Release plan 04's D2 (dash rule promotion to CI).** This effort reverses that decision's outcome, but its record stays as written [S5].
+4. **Data that names a deleted script.** The committed audit sample (`skills/plab-audit/examples/`), the eval prompts (`evals/`) and the command strings in `test-derive-log-facts.py` are left alone. Each uses the script name as data, and none needs the file to exist.
+5. **`plab-docs-write`'s page check.** Its `D1-dashes` rule still refuses a page that holds a long dash. The ruling did not name it, so it is left for the maintainer [model-inference].
+6. **Release plan 04's D2 (dash rule promotion to CI).** This effort reverses that decision's outcome, but its record stays as written [S5].
 
 ## Users / Actors
 
@@ -89,6 +90,8 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 8. `docs/status-skills.md` and `docs/skills/plab-wrap-session/README.md` stop listing either deleted script as part of the repository. The status page's "Dash rule" row stops saying that CI and a local hook enforce the rule; the hook was already removed on 2026-08-28 [S3, S11].
 9. Every skill whose folder changes bumps its own `metadata.version` and adds a `HISTORY.md` row for that version. On today's inventory that is `plab-wrap-session`, `plab-continue-session` (one docstring) and `plab-audit` (one type-pack reference). The CHANGELOG's `[Unreleased]` section gains a Removed entry naming both scripts and the CI job [S9].
 
+10. `lib/docs-check.py` loses its `dash-excluded` rule, whose only input was the list of files that `check-dashes.py` skips. Its documentation and the committed `plab-docs-refresh` sample follow [model-inference].
+
 ## Acceptance Criteria
 
 **AC-1:** `scripts/check-dashes.py` does not exist, and `.github/workflows/gate.yml` contains no job that runs it and no ripgrep install step. Every other job in the workflow keeps the same steps, and `python scripts/run-tests.py --check-gate` exits 0. [S4, S8]
@@ -104,7 +107,7 @@ This spec defines what retiring layers 1 and 2 means, and how to tell that it is
 **AC-6:** This command returns no file:
 
 ```
-git grep -l -e check-dashes -e dash-check -- . ':!CHANGELOG.md' ':!**/HISTORY.md' ':!docs/internal/release-plans/*/*/**' ':!skills/plab-audit/examples/**' ':!skills/plab-docs-refresh/examples/**' ':!evals/**' ':!skills/plab-wrap-session/scripts/test-derive-log-facts.py'
+git grep -l -e check-dashes -e dash-check -- . ':!CHANGELOG.md' ':!**/HISTORY.md' ':!docs/internal/release-plans/*/*/**' ':!skills/plab-audit/examples/**' ':!evals/**' ':!skills/plab-wrap-session/scripts/test-derive-log-facts.py'
 ```
 
 Before this effort it returned 17 files on 2026-10-26 and 24 on 2026-12-27. [model-inference: the exclusion list is this spec's own reading of Non-Goals 3 and 4]
@@ -138,7 +141,7 @@ Before this effort, `check-log.py` reports the `dashes` check as findings, and t
 | Date | Author | Type | Description |
 |------|--------|------|-------------|
 | 2026-10-26 | claude | added | Initial spec, written on the maintainer's go-ahead of 2026-10-26 to write the dash-retirement spec the 2026-10-17 walk ruled on. |
-| 2026-12-27 | claude | changed | The maintainer approved the build for v0.19.2. Requirement 1 and AC-1 now cover `scripts/run-tests.py`, which did not exist when this was written, and AC-6 also leaves out the documentation-refresh sample. |
+| 2026-12-27 | claude | changed | The maintainer approved the build for v0.19.2. Requirement 1 and AC-1 now cover `scripts/run-tests.py`, which did not exist when this was written, and Requirement 10 removes the documentation check's `dash-excluded` rule. |
 
 ## Sources & Evidence
 
@@ -156,6 +159,7 @@ Before this effort, `check-log.py` reports the `dashes` check as findings, and t
 
 ### Unverified Claims
 
+- Requirement 10 and Non-Goal 5, which cover two dash rules that the ruling did not name. Marked `[model-inference]`.
 - Requirement 3, that `AGENTS.md` should carry no replacement preference line. This is this spec's reading of the duplication risk, marked `[model-inference]`.
 - Requirement 6 and AC-6, which name the live instructions and the exclusion list. The ruling names the layers, not every file, so the boundary is this spec's reading, marked `[model-inference]`.
 - The sequencing requirement, which rests on the citation-checker fix being built first. Marked `[model-inference]`.

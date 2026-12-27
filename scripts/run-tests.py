@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 The repository's one test command. Runs every check the Gate workflow's
-`dash-check` and `document-gates` jobs run, and with `--check-gate` proves
-that this script's list and those jobs still name the same commands.
+`document-gates` job runs, and with `--check-gate` proves that this script's
+list and that job still name the same commands.
 
 USAGE
 -----
@@ -35,8 +35,8 @@ WHAT IS LEFT OUT, AND WHY
   `product-on-purpose/agent-skills-toolkit` action, which the release workflow
   must not call (RL-01 AC-12), and the Gate workflow still runs it on every
   push to `main`, which includes the merge commit itself.
-- Setup steps. A `run:` that does not begin with `python3 ` (installing
-  ripgrep) is setup, not a test, by rule rather than by list.
+- Setup steps. A `run:` that does not begin with `python3 ` is setup, not a
+  test, by rule rather than by list.
 - This script's own `--check-gate` step.
 
 WHY NO SHELL
@@ -65,13 +65,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "gate.yml"
-JOBS = ("dash-check", "document-gates")
+JOBS = ("document-gates",)
 SELF = "python3 scripts/run-tests.py"
 
-# The exact `run:` strings of the python3 steps in the dash-check and
-# document-gates jobs of .github/workflows/gate.yml, in job order.
+# The exact `run:` strings of the python3 steps in the document-gates job of
+# .github/workflows/gate.yml, in job order.
 COMMANDS = [
-    "python3 scripts/check-dashes.py",
     "python3 scripts/frontmatter-check.py",
     "python3 scripts/doc-lifecycle-check.py",
     "python3 scripts/gen-release-index.py --check",
@@ -165,7 +164,7 @@ def job_runs(text: str, job: str) -> list:
 
 
 def gate_tests(text: str) -> list:
-    """The test commands the two jobs run: python3 steps, minus this script."""
+    """The test commands the job runs: python3 steps, minus this script."""
     tests = []
     for job in JOBS:
         for run in job_runs(text, job):
@@ -255,14 +254,12 @@ jobs:
   standard-gate:
     steps:
       - run: python3 ignored/because/wrong-job.py
-  dash-check:
-    steps:
-      - name: Install ripgrep
-        run: sudo apt-get install -y ripgrep
-      - name: Dash
-        run: python3 a.py
   document-gates:
     steps:
+      - name: Setup
+        run: sudo apt-get install -y something
+      - name: A
+        run: python3 a.py
       # a comment at step indent
       - name: B
         if: always()
@@ -283,7 +280,7 @@ def self_test() -> list:
 
     tests = gate_tests(FIXTURE)
     if tests != ["python3 a.py", "python3 b.py --flag", "python3 c.py"]:
-        fails.append("parser: expected a, b and c from the two jobs only; got %r" % tests)
+        fails.append("parser: expected a, b and c from the one job only; got %r" % tests)
 
     if drift(["python3 a.py", "python3 b.py --flag", "python3 c.py"], tests):
         fails.append("drift: an identical list reported drift")
@@ -296,7 +293,7 @@ def self_test() -> list:
         fails.append("drift: a duplicate entry went unreported")
 
     unreadable = (
-        "jobs:\n  dash-check:\n    steps:\n      - run: |\n          python3 x.py\n  document-gates:\n    steps: []\n",
+        "jobs:\n  document-gates:\n    steps:\n      - run: |\n          python3 x.py\n",
         "jobs:\n  other:\n    steps: []\n",
     )
     for bad in unreadable:

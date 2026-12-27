@@ -12,7 +12,7 @@ A short agent document for the tests of the agent cold reader. Each section answ
 
 ## Conventions
 
-Generated artifacts go to `_output/<skill-name>/`, which git ignores. Never write an em-dash (U+2014) or an en-dash (U+2013). `plab-ship` writes its run record into `_local/_shipped/`.
+Generated artifacts go to `_output/<skill-name>/`, which git ignores. Do not hard-wrap prose: one paragraph is one line. `plab-ship` writes its run record into `_local/_shipped/`.
 
 ## Working on a change
 

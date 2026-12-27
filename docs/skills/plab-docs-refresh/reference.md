@@ -26,7 +26,6 @@ The skill is manual-only. Claude Code reads that from `disable-model-invocation:
 | `count-stale` | A stated number of skills that is wrong |
 | `ignored-cite` | A cited file that git ignores, so that nobody who clones the repository can open it |
 | `version-claim` | A skill version in prose that differs from the skill |
-| `dash-excluded` | A long dash in a file that `scripts/check-dashes.py`, the repository's own check for long dashes, skips by name |
 | `budget-over` | An agent document over its size limit |
 | `fence-unclosed` | A code block that never closes, so that the page shows the text after it as code. Only the first one on a page is reported, because the markers after it can no longer be told apart. In a file under `skills/` it is `unverified`, because templates there nest code blocks on purpose |
 

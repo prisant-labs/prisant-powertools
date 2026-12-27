@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.1.3 | 2026-12-27 | Unreleased | changed | The agent-plugin type pack no longer describes this repository's dash check, which is gone. No behaviour change. |
 | 1.1.2 | 2026-12-15 | v0.18.0 | changed | The documentation lens names `lib/docs-check.py` as the owner of each mechanical staleness check, and the audit reads its report instead of finding them by eye. |
 | 1.1.1 | 2026-10-30 | v0.11.0 | fixed | Codex now honors manual-only too: `agents/openai.yaml` sets `policy.allow_implicit_invocation: false`, which Codex reads in place of `disable-model-invocation`. |
 | 1.1.0 | 2026-10-06 | v0.7.0 | added | Every appraisal now ends with a big-picture section, "Standing back", by maintainer ruling. `bundle-check.py` gains rule R8 to enforce its structure, and the committed sample is rewritten to the seven sections the skill writes. |

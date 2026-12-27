@@ -193,7 +193,7 @@ prisant-powertools/
 │   └── internal/            # architecture overview, decision records, specs and plans
 ├── references/              # shared authoring guidance the skills load, such as the documentation guide
 ├── lib/                     # shared executable helpers
-├── scripts/                 # CI gates: dashes, version parity, skill drift, doc lifecycle
+├── scripts/                 # CI gates: version parity, skill drift, doc lifecycle
 ├── evals/                   # trigger and side-effect cases for every skill
 ├── .github/workflows/       # the gate, and the release publisher
 ├── library.json             # the canonical manifest

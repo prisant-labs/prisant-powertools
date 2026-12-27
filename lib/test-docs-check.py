@@ -61,7 +61,7 @@ def mutations(tmp):
         return run("--self-test", script=mutant)
 
     rules = re.findall(r'^    \("([a-z-]+)", rule_[a-z_]+\),$', source, re.M)
-    check("the script has nine rules", len(rules) == 9, rules)
+    check("the script has eight rules", len(rules) == 8, rules)
     for rule in rules:
         code, out = blind('    ("%s", rule_%s),\n' % (rule, rule.replace("-", "_")), "")
         check("without %s the self-test is broken and names it" % rule, code == 2 and "BROKEN" in out and rule in out, (code, out))
@@ -77,7 +77,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
         code, out = run("--self-test")
-        check("the self-test proves every rule", code == 0 and out.startswith("CLEAN: canary proved, 9 rules"), (code, out))
+        check("the self-test proves every rule", code == 0 and out.startswith("CLEAN: canary proved, 8 rules"), (code, out))
         mutations(tmp)
 
         repo = tmp / "repo"

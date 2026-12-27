@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "sample",
-  "head": "6a95a3927f1b714fc317dbd0a8206867d9946d36",
+  "head": "8ae8bb29ebebd50879fcd4e885574c4bed391c05",
   "map": {
     "source": "detected"
   },
@@ -86,22 +86,6 @@
       "fix": null,
       "proposal": "Close the block before line 8. If the inner block is only being shown, give the outer one a longer fence.",
       "gate": null
-    },
-    {
-      "id": "dash-excluded:docs/dash.md:3:1b93795b",
-      "rule": "dash-excluded",
-      "status": "unverified",
-      "file": "docs/dash.md",
-      "line": 3,
-      "claim": "An em-dash -- here.",
-      "span": "--",
-      "evidence": "1 line(s) hold an em-dash or an en-dash, and the dash gate excludes this file by name",
-      "fix": null,
-      "proposal": "Keep the exclusion if the dashes are the subject of the page; otherwise remove it.",
-      "gate": {
-        "name": "scripts/check-dashes.py",
-        "reason": "the file is in its EXCLUSIONS set"
-      }
     },
     {
       "id": "flag-missing:docs/notes.md:3:02bccc8d",
@@ -197,7 +181,6 @@
     }
   ],
   "gate_gaps": [
-    "dash-excluded:docs/dash.md:3:1b93795b",
     "version-claim:docs/notes.md:7:c07b8ffc"
   ],
   "judge_scope": {
@@ -223,7 +206,7 @@
     ]
   },
   "checked": {
-    "documents": 16,
+    "documents": 14,
     "rules": [
       "path-missing",
       "name-missing",
@@ -231,7 +214,6 @@
       "count-stale",
       "ignored-cite",
       "version-claim",
-      "dash-excluded",
       "budget-over",
       "fence-unclosed"
     ],
@@ -258,10 +240,10 @@
       }
     ],
     "applied": {
-      "count-stale:AGENTS.md:3:16e018ec": "1f4829fb0a44f2c68cb47997cd783d0a668db05f",
-      "version-claim:docs/notes.md:7:c07b8ffc": "1f4829fb0a44f2c68cb47997cd783d0a668db05f",
-      "path-missing:README.md:3:3b2226b2": "77b277bfbac405e8325c74014d907070dea98855",
-      "name-missing:README.md:5:ebd1200f": "77b277bfbac405e8325c74014d907070dea98855"
+      "count-stale:AGENTS.md:3:16e018ec": "6bb54bdda40cc7552f062ba723a182e5fcd5984b",
+      "version-claim:docs/notes.md:7:c07b8ffc": "6bb54bdda40cc7552f062ba723a182e5fcd5984b",
+      "path-missing:README.md:3:3b2226b2": "f2ea169102d76f27cbf541a3051ef42b969e21d7",
+      "name-missing:README.md:5:ebd1200f": "f2ea169102d76f27cbf541a3051ef42b969e21d7"
     },
     "held": {
       "judged-self-promise:docs/log.md:3:bd06475a": "the line has changed since the report"

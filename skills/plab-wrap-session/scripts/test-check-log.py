@@ -6,7 +6,7 @@ Run: python skills/plab-wrap-session/scripts/test-check-log.py
 Every case writes a throwaway log file and a throwaway --repo-root into a
 temp directory, matching the precedent set by test-organize-logs.py and
 test-derive-log-facts.py in this same directory. Most cases run check-log.py
-against this skill's own real path-citation-check.py, dash-check.py, and
+against this skill's own real path-citation-check.py and
 derive-log-facts.py, which is deliberate integration coverage; two cases
 (missing-siblings, stub-detector-broken) run it from a scratch copy of the
 scripts directory instead, so they can exercise a missing or broken sibling
@@ -476,7 +476,8 @@ def main() -> int:
         )
 
         # ------------------------------------------------------------------
-        # 2. Dash violation in the body is caught by the dash-check pass-through.
+        # 2. A long dash in a log is not a finding, and no dash check runs
+        #    (H-05, retire dash enforcement).
         # ------------------------------------------------------------------
         repo2 = root / "repo2"
         repo2.mkdir()
@@ -487,8 +488,8 @@ def main() -> int:
         log2 = write(repo2 / "log.md", build_log(make_frontmatter(), dashed_decisions, WAITING_OK, LEDGER_OK, WYMNR_OK))
         proc = run_check(log2, repo2, mode="deep")
         data = json.loads(proc.stdout)
-        check("dash violation exits 1", proc.returncode == 1, proc.stdout)
-        check("dash violation: dashes check reports findings", data["checks"]["dashes"]["state"] == "findings", str(data["checks"]["dashes"]))
+        check("a log with an em-dash is clean", proc.returncode == 0 and data["overall"] == "clean", proc.stdout)
+        check("no dashes check is reported", "dashes" not in data["checks"], str(sorted(data["checks"])))
 
         # ------------------------------------------------------------------
         # 3. A missing path citation is caught by the path-citation pass-through.
@@ -820,11 +821,11 @@ def main() -> int:
         scratch_plugin = root / "scratch-plugin"
         scratch = scratch_plugin / "skills" / "plab-wrap-session" / "scripts"
         scratch.mkdir(parents=True)
-        for name in ("check-log.py", "dash-check.py", "path-citation-check.py", "derive-log-facts.py"):
+        for name in ("check-log.py", "path-citation-check.py", "derive-log-facts.py"):
             shutil.copy2(SCRIPT_DIR / name, scratch / name)
         (scratch_plugin / "lib").mkdir()
         shutil.copy2(SCRIPT_DIR.parents[2] / "lib" / "session-logs.py", scratch_plugin / "lib" / "session-logs.py")
-        (scratch / "dash-check.py").write_text(
+        (scratch / "path-citation-check.py").write_text(
             "import sys\nprint('BROKEN: stub detector', file=sys.stderr)\nsys.exit(2)\n",
             encoding="utf-8",
         )
@@ -837,7 +838,7 @@ def main() -> int:
         )
         check("a broken sibling detector exits 2 overall", proc.returncode == 2, proc.stdout + proc.stderr)
         data = json.loads(proc.stdout)
-        check("the broken detector's own check is reported broken", data["checks"]["dashes"]["state"] == "broken", str(data["checks"]["dashes"]))
+        check("the broken detector's own check is reported broken", data["checks"]["path-citations"]["state"] == "broken", str(data["checks"]["path-citations"]))
         check(
             "other checks still ran rather than being short-circuited",
             data["checks"]["tier1-frontmatter"]["state"] == "clean"

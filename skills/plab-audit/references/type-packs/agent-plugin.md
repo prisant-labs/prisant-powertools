@@ -120,7 +120,7 @@ This validator is first-party and is installed wherever Claude Code is, so unlik
 
 Recorded because the alternative is a future extender re-adding them.
 
-**`prisant-utilities`' own Python gates do not apply to other repositories.** `frontmatter-check.py`, `doc-lifecycle-check.py`, `version-parity-check.py` and `gen-release-index.py` validate against schemas, a release-plan corpus and a series legend specific to that repository. Run against any other agent-plugin repo they report the absence of a structure it never claimed to have. `check-dashes.py` is repo-wide but enforces a house style other repositories have not adopted.
+**`prisant-utilities`' own Python gates do not apply to other repositories.** `frontmatter-check.py`, `doc-lifecycle-check.py`, `version-parity-check.py` and `gen-release-index.py` validate against schemas, a release-plan corpus and a series legend specific to that repository. Run against any other agent-plugin repo they report the absence of a structure it never claimed to have.
 
 **`path-citation-check.py` is never invoked.** It false-positives on every markdown inline link and its fix is an open item awaiting maintainer approval. Note it in the coverage statement as unavailable-pending-fix rather than running it and recording noise.
 

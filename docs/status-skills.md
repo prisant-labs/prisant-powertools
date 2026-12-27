@@ -13,7 +13,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | Skill | Version | Invocation | Argument hint | Output lands in |
 |---|---|---|---|---|
 | `plab-ai-review` | 1.3.0 | Auto + explicit | `<doc.md> [--reviewer codex\|gpt\|gemini] [--dispatch] [--respond] [--collect] [--close]` | Beside the source doc, plus `_archive/` on `--close` |
-| `plab-audit` | 1.1.2 | **Explicit only** | `<path> [--appraise\|--audit\|--roadmap] [--type ...] [--lens=docs] [--out <path>]` | `_output/plab-audit/<repo>_<YYYY-MM-DD>/` |
+| `plab-audit` | 1.1.3 | **Explicit only** | `<path> [--appraise\|--audit\|--roadmap] [--type ...] [--lens=docs] [--out <path>]` | `_output/plab-audit/<repo>_<YYYY-MM-DD>/` |
 | `plab-current-status` | 1.1.2 | **Explicit only** | `[<byline>] [--no-fetch]` | `_local/_status/YYYY-MM-DD_<model>_<byline>.md` (gitignored) |
 | `plab-project-pulse` | 1.1.1 | **Explicit only** | `[--quick\|--week] [--date YYYY-MM-DD] [--config <path>] [--digest <file>] [--out <dir>]` | `<output_dir>/YYYY-MM-DD/`, private, outside any repository or ignored by it |
 | `plab-usage-audit` | 1.1.1 | **Explicit only** | `[--date YYYY-MM-DD] [--config <path>] [--digest <file>] [--out <dir>]` | `<output_dir>/YYYY-MM-DD_claude-usage/`; a tracked folder only when the settings allow it |
@@ -24,11 +24,11 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-resolve-open-items` | 1.2.0 | Auto + explicit | `[--backlog \| <document>]` | Each item's home document; the walk record and any backlog file in `_local/decisions/` |
 | `plab-spec` | 1.3.4 | Auto + explicit | `--effort <id> [--target-release vX.Y.Z] [--revise] [--dry-run]` | `docs/internal/release-plans/_unassigned/` by default |
 | `plab-strategy-brief` | 1.1.1 | Auto + explicit | `[paste raw thinking]` | `_output/plab-strategy-brief/` |
-| `plab-wrap-session` | 1.13.1 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
+| `plab-wrap-session` | 1.13.2 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
 | `plab-ship` | 1.3.1 | **Explicit only** | `[<branch\|PR> ...] [--release] [--no-fetch]` | `_local/_shipped/YYYY-MM-DD_<byline>.md` (gitignored), plus merges and any release |
 | `plab-org-profile-readme` | 1.1.0 | **Explicit only** | `<org> [--setup] ["<instructions>"]` | A branch and one pull request in `<org>/.github`; nothing local |
-| `plab-docs-refresh` | 1.1.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
-| `plab-docs-plan` | 1.0.0 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
+| `plab-docs-refresh` | 1.1.1 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
+| `plab-docs-plan` | 1.0.1 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
 | `plab-docs-write` | 1.0.0 | **Explicit only** | `--plan <plan.md> --gap gap-NN`, or `--cell <cell> --kind <kind> --path <path>` | Commits on the current branch, and `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` (gitignored) |
 
 **Explicit only** means the skill carries `disable-model-invocation: true` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. It never fires on its own and is absent from the auto-loaded skill listing. It runs when you type its name and only then. **`plab-init-project`, `plab-audit`, `plab-release-plan`, `plab-current-status`, `plab-usage-audit`, `plab-project-pulse`, `plab-ship` and `plab-org-profile-readme` carry it now.** `plab-release-plan` carried it through 1.3.0, was auto-discoverable from 1.4.0 to 1.5.1, and carries it again from 1.6.0, provisionally. `plab-spec` carried it through 1.2.1 and is now auto-discoverable, using an explicit do-NOT-fire clause in its description instead of the binary flag.
@@ -37,7 +37,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 
 ## Per-skill detail
 
-### `plab-wrap-session` 1.13.1
+### `plab-wrap-session` 1.13.2
 
 The most-used skill in the plugin. Writes a structured session log and hands off to `plab-continue-session`.
 
@@ -46,12 +46,12 @@ The most-used skill in the plugin. Writes a structured session log and hands off
 | Default mode | **deep**. Every wrap produces the full template unless the agent records a specific objection in the log justifying a lighter mode |
 | Modes | `deep` (default), `quick`, `final`, `blocked`, plus `--organize` |
 | Output | `_local/_session-logs/`, flat, archived into `YYYY-MM/` folders by `--organize`. From a linked worktree, the main checkout's store |
-| Scripts | `derive-log-facts.py`, `check-log.py`, `dash-check.py`, `organize-logs.py`, `path-citation-check.py`, plus `test-derive-log-facts.py`, `test-check-log.py`, and `test-organize-logs.py` |
-| Setup required | Python 3 on PATH. No other dependency; the dash gate is pure-Python regex, with no `ripgrep` requirement (that applies only to the repository-wide `scripts/check-dashes.py`, a different script) |
+| Scripts | `derive-log-facts.py`, `check-log.py`, `organize-logs.py`, `path-citation-check.py`, plus `test-derive-log-facts.py`, `test-check-log.py`, and `test-organize-logs.py` |
+| Setup required | Python 3 on PATH. No other dependency |
 | References | 4 files |
 | Paired with | `plab-continue-session`; the pairing contract is in the root README, under "How the skills fit together". Both load the session-log rules from the plugin's shared `lib/session-logs.py`, and `references/frontmatter-schema.md` is the one list of log fields |
 
-One call to `derive-log-facts.py` gathers the frontmatter facts, this session's id and start, the Waiting on You items of the log it carries from (the resumed log, or else the newest), the logs another session wrote while this one ran, and the detection results of a pre-wrap hygiene sweep across five checks (remote divergence, working tree, release state, documentation drift, session-log store). The agent judges that output and drafts numbered proposals, runs four auto actions (a pruning fetch first), writes the log, and runs one call to `check-log.py` as the Log Self-Check, which since 1.11.1 also fails a log whose date or file name carries the session's start time instead of the wrap's, and since 1.12.0 a log that carries `resumed-from` and `resumed-from-outcome` apart, or an outcome other than `fulfilled`, `superseded` or `ignored`. It then sends a closing summary in the conversation, copied from the log: what was accomplished and what comes next in priority order. In the same message it asks every proposal in one batch, amends the log with the answers, and runs `check-log.py` again. It runs the two existing canary-proven detector gates (path citations, dashes) exactly as before, plus the decisions-count comparison, summary length, Tier 1 frontmatter completeness, and the Waiting on You rules, and in deep mode the Uncertainty Ledger and What You May Not Realize presence checks. It reports the same three states as the detectors it calls: `clean`, `findings`, `broken`, where `broken` blocks exactly as `findings` does.
+One call to `derive-log-facts.py` gathers the frontmatter facts, this session's id and start, the Waiting on You items of the log it carries from (the resumed log, or else the newest), the logs another session wrote while this one ran, and the detection results of a pre-wrap hygiene sweep across five checks (remote divergence, working tree, release state, documentation drift, session-log store). The agent judges that output and drafts numbered proposals, runs four auto actions (a pruning fetch first), writes the log, and runs one call to `check-log.py` as the Log Self-Check, which since 1.11.1 also fails a log whose date or file name carries the session's start time instead of the wrap's, and since 1.12.0 a log that carries `resumed-from` and `resumed-from-outcome` apart, or an outcome other than `fulfilled`, `superseded` or `ignored`. It then sends a closing summary in the conversation, copied from the log: what was accomplished and what comes next in priority order. In the same message it asks every proposal in one batch, amends the log with the answers, and runs `check-log.py` again. It runs the canary-proven path-citation detector exactly as before, plus the decisions-count comparison, summary length, Tier 1 frontmatter completeness, and the Waiting on You rules, and in deep mode the Uncertainty Ledger and What You May Not Realize presence checks. It reports the same three states as the detectors it calls: `clean`, `findings`, `broken`, where `broken` blocks exactly as `findings` does.
 
 ### `plab-continue-session` 1.8.1
 
@@ -181,7 +181,7 @@ Pairs with `plab-wrap-session` and `plab-continue-session`, which write and read
 
 ---
 
-### `plab-audit` 1.1.2, explicit only
+### `plab-audit` 1.1.3, explicit only
 
 Audits a repository into a five-file bundle: what it is worth, what is wrong with it, and what to do next.
 
@@ -288,7 +288,7 @@ Keeps a GitHub organization's profile README to a standard and true to its publi
 
 ---
 
-### `plab-docs-refresh` 1.1.0, explicit only
+### `plab-docs-refresh` 1.1.1, explicit only
 
 Finds documentation that is no longer true, corrects what a script can prove, and asks about the rest.
 
@@ -305,7 +305,7 @@ Finds documentation that is no longer true, corrects what a script can prove, an
 
 ---
 
-### `plab-docs-plan` 1.0.0, explicit only
+### `plab-docs-plan` 1.0.1, explicit only
 
 Finds what documentation a repository is missing, and ranks it.
 
@@ -380,7 +380,6 @@ Used by skills rather than duplicated inside them:
 | `lib/render-mermaid.py` | `plab-guide` | Mermaid diagram rendering |
 | `references/diagrams.md` | `plab-guide` | Diagram conventions |
 | `references/decisions-section.md` | `plab-spec`, `plab-strategy-brief`, `plab-resolve-open-items`, `plab-release-plan` | Shared decisions-section format. Resolves at plugin root, not skill root |
-| `scripts/check-dashes.py` | CI | Canary-proven dash detector, invoked by `.github/workflows/gate.yml` |
 
 ---
 
@@ -394,7 +393,7 @@ Used by skills rather than duplicated inside them:
 | Conformance | Checked in CI by agent-skills-toolkit, 0 errors. House rules S1, S3 and S6 are kept, and U4 is an error. Standard 0.18 |
 | Agent targets | `claude`, `codex` |
 | License | MIT, on the plugin and every skill |
-| Dash rule | No em-dashes or en-dashes anywhere. Enforced in CI and by a local PreToolUse hook |
+| Dash rule | None for this repository. `plab-guide`'s G-11 (dash cleanup) still applies to the guides it writes, and `plab-docs-write` still refuses a page that holds a long dash |
 
 Every skill carries a `HISTORY.md` and a usage README at `docs/skills/<name>/README.md`. Every usage README states the same version as its skill, and `scripts/version-parity-check.py` fails when one does not.
 

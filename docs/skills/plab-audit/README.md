@@ -1,6 +1,6 @@
 # plab-audit
 
-**Version:** 1.1.2
+**Version:** 1.1.3
 **Source:** [`skills/plab-audit/`](../../../skills/plab-audit/)
 
 Audit a repository, and get back a folder of five files that tell you what the repository is and is worth, what is wrong with it, and what to do next, in order. Every problem it reports names a file, and every item on the list of what to do cites a problem. Every option and rule is in the [reference](reference.md), real runs are in the [examples](examples.md), and the reason for its main rule is in [how the audit works](how-it-works.md).

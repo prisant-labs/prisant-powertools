@@ -125,8 +125,6 @@ python skills/plab-wrap-session/scripts/check-log.py demo-log/2026-12-16_09-00_c
 ```
 
 ```text
-CLEAN     dashes: gate self-test: PASS (2 canaries matched, 3 anti-canaries correctly ignored)
-CLEAN: canary proved, no banned characters in demo-log\2026-12-16_09-00_claude_demo.md
 SKIPPED   decisions-count: no Decisions Made section in quick mode
 CLEAN     path-citations: gate self-test: PASS (16 canaries flagged, 44 anti-canaries correctly ignored)
 CLEAN: canary proved, every in-scope citation in demo-log\2026-12-16_09-00_claude_demo.md resolves
@@ -155,8 +153,6 @@ python skills/plab-wrap-session/scripts/check-log.py demo-log/2026-12-16_09-00_c
 
 ```text
 FINDINGS: 4 issue(s) across the Log Self-Check gates.
-CLEAN     dashes: gate self-test: PASS (2 canaries matched, 3 anti-canaries correctly ignored)
-CLEAN: canary proved, no banned characters in demo-log\2026-12-16_09-00_claude_demo.md
 SKIPPED   decisions-count: no Decisions Made section in quick mode
 CLEAN     path-citations: gate self-test: PASS (16 canaries flagged, 44 anti-canaries correctly ignored)
 CLEAN: canary proved, every in-scope citation in demo-log\2026-12-16_09-00_claude_demo.md resolves

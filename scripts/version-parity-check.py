@@ -8,7 +8,7 @@ EXIT-CODE CONTRACT
   1  FINDINGS self-test passed AND at least one document claims a version that disagrees with the source
   2  BROKEN   the detector could not prove itself, a file could not be parsed, a location this script is supposed to read yielded no claims at all, or any other exception reached the top level
 
-NEVER INTERPRET 2 AS CLEAN. `scripts/doc-lifecycle-check.py` and `scripts/check-dashes.py` carry the same contract; this script applies it to the one thing neither of them can see, which is whether the prose agrees with `library.json` and with each `skills/*/SKILL.md`.
+NEVER INTERPRET 2 AS CLEAN. `scripts/doc-lifecycle-check.py` carries the same contract; this script applies it to the one thing that script cannot see, which is whether the prose agrees with `library.json` and with each `skills/*/SKILL.md`.
 
 WHY THIS SCRIPT EXISTS
 ----------------------
