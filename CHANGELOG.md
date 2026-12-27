@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Resuming works after a branch is merged and deleted.** `/plab-continue-session` 1.8.1 now says the branch was merged and counts what landed on the default branch since the log. It used to report BROKEN, or, when an old local copy of the branch remained, to say that nothing was new. After a squash merge it still cannot tell, and says so.
+- **A session that deleted a file can be wrapped.** The path check in `/plab-wrap-session` 1.13.1 skips the log's frontmatter, so the list of changed files no longer fails its own check.
+- **Version tags without a `v` are read.** `/plab-wrap-session` 1.13.1 and `/plab-current-status` 1.1.2 see a tag such as `0.5.0` as the latest release.
+- **A ship record may explain its undo point.** `/plab-ship` 1.3.1 accepts a note after the commit or tag.
+
 ## [0.19.1] - 2026-12-25
 
 A patch release. The plugin no longer carries a quality tier, because agent-skills-toolkit, the tool that checks how it is built, is retiring its tiers. CI still checks every change. All 18 skills behave as they did in 0.19.0, so there is no hurry to update.

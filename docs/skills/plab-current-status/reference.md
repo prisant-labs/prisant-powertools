@@ -132,7 +132,7 @@ The level tells the skill which sections it can fill from evidence.
 
 A snapshot covers the time since the one before it. With none before it, accomplishments start at the date of the nearest release tag, and decisions start 14 days before today.
 
-The nearest release tag is the nearest tag shaped like `v1.2.3`. A `pre-merge/` backup tag never counts, and neither does a floating major tag such as `v1`. A repository with no such tag has no release tag, and the missing tag is a gap.
+The nearest release tag is the nearest tag shaped like `v1.2.3` or `1.2.3`. A `pre-merge/` backup tag never counts, and neither does a floating major tag such as `v1` or `1`. A repository with no such tag has no release tag, and the missing tag is a gap.
 
 ### Pull request checks
 

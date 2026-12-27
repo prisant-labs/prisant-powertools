@@ -1193,6 +1193,19 @@ def main() -> int:
               any("plab-demo" in f and "metadata.version" in f for f in drift.get("findings", [])),
               str(drift))
 
+        # H-08 AC-3: a project may tag 0.5.0 with no "v" (O-38, wrap facts miss bare
+        # version tags). A nearer backup tag and nearer floating tags still lose.
+        bare = init_repo(root / "bare-tag")
+        git(bare, "tag", "0.5.0")
+        (bare / "after.md").write_text("after\n", encoding="utf-8")
+        git(bare, "add", "-A")
+        git(bare, "commit", "-m", "after the release")
+        for nearer in ("pre-merge/2026-12-01-x", "v1", "1"):
+            git(bare, "tag", nearer)
+        bare_data = json.loads(run_script(str(bare), "--json", no_session_env=True).stdout)
+        check("a version tag without a v is the latest-tag",
+              bare_data.get("latest-tag") == "0.5.0", str(bare_data.get("latest-tag")))
+
         only_backup = init_repo(root / "only-backup-tag")
         git(only_backup, "tag", "pre-merge/2026-11-09-demo")
         proc = run_script(str(only_backup), "--json", no_session_env=True)

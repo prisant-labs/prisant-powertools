@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.1.2 | 2026-12-27 | Unreleased | fixed | The facts read a release tag with no `v`, such as `0.5.0`. |
 | 1.1.1 | 2026-11-11 | v0.14.0 | fixed | `derive-status-facts.py` takes the nearest release tag, so a `pre-merge/*` backup tag or a floating `v1` is never the `latest_tag`, the base for `commits_since_tag`, or the start of the accomplishments window. |
 | 1.1.0 | 2026-11-02 | v0.12.0 | added | Each open pull request in the facts carries its check state, reduced from `gh pr list --json statusCheckRollup` in the same call, so the snapshot can name a failing pull request. Decided as CS-01 D6 (CI status for open pull requests) in the 2026-11-01 walk. |
 | 1.0.1 | 2026-10-30 | v0.11.0 | fixed | Codex now honors manual-only too: `agents/openai.yaml` sets `policy.allow_implicit_invocation: false`, which Codex reads in place of `disable-model-invocation`. |

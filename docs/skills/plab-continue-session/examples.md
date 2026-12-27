@@ -54,7 +54,7 @@ Notice the order. What is waiting on you comes before what was outstanding, and 
 
 <!-- outcome: failed -->
 
-Three lines of that display looked worse than the situation was. The branch had never been pushed, so there was no copy of it on the remote to compare with. This is the script's output on the Tally copy, before and after the branch was pushed:
+Three lines of that display looked worse than the situation was. The branch had never been pushed, so there was no copy of it on the remote to compare with. This is the script's output in the same situation, before and after the branch was pushed. It was run again on 2026-12-27 with version 1.8.1, on a small project built the same way, so its commit and the wording of one line differ from the display above:
 
 <!-- expect: BROKEN -->
 ```bash
@@ -67,7 +67,7 @@ Reconciliation incomplete; one or more checks could not complete.
 - Remote fetch: [ok] fetched origin
 - Ahead/behind upstream: [ok] no upstream configured for the current branch
 - Remote branches without a local counterpart: [ok] every remote branch has a local counterpart (1 checked).
-- Commits since the log: [BROKEN] no commits landed on the local branch since commit-range end `74fbf69` on `feature/min-length`; remote commits could not be verified: no remote-tracking ref `origin/feature/min-length` exists; cannot verify commits on the remote.
+- Commits since the log: [BROKEN] no commits landed on the local branch since commit-range end `f10486a` on `feature/min-length`; remote commits could not be verified: branch `feature/min-length` is not on origin, and origin/main does not hold the log's commit; cannot tell whether it was squash-merged or never merged.
 - Release cut since the log: [ok] no tag cut since the log's date
 - Log's branch, locally: [ok] branch `feature/min-length` still exists locally
 - Log's branch, on origin: [FINDING] branch `feature/min-length` no longer exists on origin
@@ -82,7 +82,7 @@ Exit code 2 means a check could not finish. It is never a clean result, and the 
 - Remote fetch: [ok] fetched origin
 - Ahead/behind upstream: [ok] up to date with upstream (## feature/min-length...origin/feature/min-length)
 - Remote branches without a local counterpart: [ok] every remote branch has a local counterpart (2 checked).
-- Commits since the log: [ok] no commits landed on the local branch since commit-range end `74fbf69` on `feature/min-length`; no additional commits on origin/feature/min-length.
+- Commits since the log: [ok] no commits landed on the local branch since commit-range end `f10486a` on `feature/min-length`; no additional commits on origin/feature/min-length.
 - Release cut since the log: [ok] no tag cut since the log's date
 - Log's branch, locally: [ok] branch `feature/min-length` still exists locally
 - Log's branch, on origin: [ok] branch `feature/min-length` still exists on origin
@@ -91,7 +91,7 @@ Exit code 2 means a check could not finish. It is never a clean result, and the 
 exit code: 0
 ```
 
-Exit code 1 would mean every check finished and at least one found drift, such as a commit that landed since the log.
+Exit code 1 would mean every check finished and at least one found drift, such as a commit that landed since the log. A branch that was merged and then deleted also ends this way, and not as `BROKEN`: the script says the branch was merged, and counts the newer commits on the default branch.
 
 ## How to choose between two sessions
 

@@ -9,8 +9,8 @@ description: "Resume an interrupted work session by replaying its recorded hando
 argument-hint: "[--log <path>]"
 license: MIT
 metadata:
-  version: "1.8.0"
-  updated: 2026-11-30
+  version: "1.8.1"
+  updated: 2026-12-27
 ---
 
 # Continue Session

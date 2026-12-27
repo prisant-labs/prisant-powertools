@@ -25,7 +25,8 @@ THE RULES (SH-01, the ship skill)
       releases on merge), and version (`none`, or a version only when release
       is `approved` or `on merge`)
   R3  the level-2 sections are exactly SECTIONS, in order
-  R4  every row under Merged names a branch, a commit and an undo point
+  R4  every row under Merged names a branch, a commit and an undo point. A note may
+      follow the undo point in its cell
   R5  every merged branch has a level-3 block under Documents holding all twelve
       layer and depth cells; `updated` and `correct` name a backticked path, and
       `n/a` gives a reason of at least three words
@@ -147,13 +148,21 @@ def table_rows(lines):
     return rows
 
 
+def undo_point(cell):
+    """The commit or ref an undo cell names: a leading backticked span, or else its first
+    word. A note after it, such as "(main before the merge)", is for the reader."""
+    m = re.match(r"\s*`([^`]*)`", cell)
+    words = (m.group(1) if m else cell).split()
+    return words[0].rstrip(",;:") if words else ""
+
+
 def merged_rows(text):
     _, secs = section_map(text)
     out = []
     for cells in table_rows(secs.get("Merged", [])):
         cells = cells + [""] * (4 - len(cells))
         out.append({"branch": cells[0].strip("`"), "pr": cells[1], "commit": cells[2].strip("`"),
-                    "undo": cells[3].strip("`")})
+                    "undo": undo_point(cells[3])})
     return out
 
 
@@ -537,13 +546,28 @@ def self_test():
         if not [f for f in check(path, mutated, None) if f.startswith(rule_id + ":")]:
             raise Broken("self-test: rule %s did not fail its mutation, so it cannot be trusted" % rule_id)
 
+    # H-08 AC-4: a note beside the undo point is allowed, and the cell must still name one.
+    sample_undo = merged_rows(text)[0]["undo"]
+    for cell in ("`%s` (main before the merge)", "%s (main before the merge)", "`%s`, the backup tag", "%s"):
+        cell = cell % sample_undo
+        if undo_point(cell) != sample_undo:
+            raise Broken("self-test: undo cell %r read as %r" % (cell, undo_point(cell)))
+    for cell in ("", "``", "` `"):
+        if undo_point(cell):
+            raise Broken("self-test: empty undo cell %r read as %r" % (cell, undo_point(cell)))
+
     with tempfile.TemporaryDirectory() as tmp:
         undo, good, stripped = _build_fixture(tmp)
         real = text.replace("pre-merge/2026-11-05-feat-example-flag", undo).replace("| 0123abc |", "| %s |" % good)
         findings = check(logical, real, tmp)
         if findings:
             raise Broken("the sample does not match its fixture repository: %s" % "; ".join(findings))
+        noted = _replace_once(real, "| %s |" % undo, "| `%s` (main before the merge) |" % undo)
+        findings = check(logical, noted, tmp)
+        if findings:
+            raise Broken("self-test: a note beside the undo point must pass: %s" % "; ".join(findings))
         repo_mutations = [
+            ("R8", _replace_once(real, "| %s |" % undo, "| nosuchref |")),
             ("R8", _replace_once(real, "| Human | Use | updated | `docs/guide.md` |", "| Human | Use | updated | `docs/index.md` |")),
             ("R9", real.replace("| %s |" % good, "| %s |" % stripped)),
             ("R10", _replace_once(_replace_once(real, "\nversion: v1.1.0", "\nversion: v9.9.9"),

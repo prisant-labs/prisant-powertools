@@ -69,6 +69,8 @@ version against it, and check 4 diffed against a recent backup and missed skills
 changed since the release without a version bump. get_latest_tag passes the same
 glob as `scripts/skill-drift-check.py` (PR #85), which also drops a floating major
 tag such as `v1`. The base-resolution fallback uses it too; resolve_base says why.
+The second glob, `[0-9]*.[0-9]*` (2026-12-27, H-08), reads a project that tags `0.5.0`
+with no `v`. Both globs match from the start of the name, so `pre-merge/*` still loses.
 
 EXIT CODES
 ----------
@@ -131,7 +133,8 @@ MAX_VERIFICATION_FACTS = 50
 # Same glob as scripts/skill-drift-check.py: a `v` and a dotted number, so the
 # merge check's pre-merge/* backups and a floating major tag such as v1 never
 # count as the latest tag.
-RELEASE_TAG_GLOB = "v[0-9]*.[0-9]*"
+RELEASE_TAG_GLOBS = ("v[0-9]*.[0-9]*", "[0-9]*.[0-9]*")
+RELEASE_TAG_MATCH = [arg for glob in RELEASE_TAG_GLOBS for arg in ("--match", glob)]
 
 
 # ---------------------------------------------------------------------------
@@ -289,9 +292,9 @@ def get_commit_range(project_root: Path, base: str | None) -> str | None:
 
 def get_latest_tag(project_root: Path) -> str | None:
     """The nearest release tag reachable from HEAD, or None. See the module
-    docstring section on release tags for why RELEASE_TAG_GLOB filters it."""
+    docstring section on release tags for why RELEASE_TAG_GLOBS filters it."""
     rc, out, _ = run_git(
-        ["describe", "--tags", "--abbrev=0", "--match", RELEASE_TAG_GLOB], project_root
+        ["describe", "--tags", "--abbrev=0", *RELEASE_TAG_MATCH], project_root
     )
     return out if rc == 0 and out else None
 

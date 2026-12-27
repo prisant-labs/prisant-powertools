@@ -28,7 +28,7 @@ The level-2 sections are exactly these, in this order. A section with nothing to
 | Section | Holds |
 |---|---|
 | `## In Plain English` | A `**End-user value:**` line and a `**Technical value:**` line, covering everything the session accomplished and the ship delivered. No file names, flags, reference ids, commit hashes or backticks |
-| `## Merged` | One table row per merge: branch, pull request with a short handle, commit, undo point, what the merge check said |
+| `## Merged` | One table row per merge: branch, pull request with a short handle, commit, undo point, what the merge check said. The undo point is the first word of its cell or a backticked name, and a note may follow it |
 | `## Left Open` | Each branch that did not merge, why, and the next action |
 | `## Needs Your Decision` | Each decision a person must make, with its id, a short handle and its home document |
 | `## Documents` | One `### <branch>` block per merged branch, described below |

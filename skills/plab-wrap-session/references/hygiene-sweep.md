@@ -65,7 +65,7 @@ because a backup sits nearer HEAD than the release and a diff since it misses
 skills changed since the release without a version bump.
 
 ```bash
-LAST_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*' 2>/dev/null)
+LAST_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*' --match '[0-9]*.[0-9]*' 2>/dev/null)
 if [ -z "$LAST_TAG" ]; then
   echo "No release tags yet; version-drift comparison has nothing to compare against, skipped."
 else
