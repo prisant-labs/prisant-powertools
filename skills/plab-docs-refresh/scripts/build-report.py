@@ -36,7 +36,6 @@ RULES = {
     "count-stale": "a count that is out of date",
     "ignored-cite": "a citation of a file git ignores",
     "version-claim": "a version that is out of date",
-    "dash-excluded": "a dash the gate does not see",
     "budget-over": "an agent document over its size limit",
     "fence-unclosed": "a code block that never closes",
     "judged-self-promise": "a promise the document does not keep",

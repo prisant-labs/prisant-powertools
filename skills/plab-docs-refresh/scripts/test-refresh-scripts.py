@@ -191,8 +191,7 @@ def test_chain(tmp, br, keep_sample):
     if keep_sample:
         SAMPLE.mkdir(parents=True, exist_ok=True)
         data = read_json(out)
-        # This repository allows no em-dash, so the sample shows the planted one as two hyphens.
-        data = json.loads(json.dumps(dict(data, repo="sample"), ensure_ascii=False).replace(chr(0x2014), "--"))
+        data = dict(data, repo="sample")
         write(SAMPLE / "run.json", json.dumps(data, indent=2, ensure_ascii=False) + "\n")
         write(SAMPLE / "words.json", words.read_text(encoding="utf-8"))
         write(SAMPLE / "report.md", br.build(data, read_json(words))[0])

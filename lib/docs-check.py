@@ -22,7 +22,6 @@ THE RULES
   count-stale    a stated number of skills that is wrong
   ignored-cite   a cited file that git ignores, so nobody who clones can open it
   version-claim  a skill version in prose, where the version gate does not look
-  dash-excluded  a dash in a file the dash gate excludes by name
   budget-over    an always-loaded agent document over its size limit
   fence-unclosed a code block that never closes, which hides the text after it
 
@@ -659,21 +658,6 @@ def rule_version_claim(repo, lines):
                           "Replace %s with %s." % (m.group(2), skill["version"]), gate)
 
 
-def rule_dash_excluded(repo, lines):
-    gate_path = "scripts/check-dashes.py"
-    if not lines or gate_path not in repo.files:
-        return
-    m = re.search(r"^EXCLUSIONS\s*=\s*\{(.*?)\}", read(repo.root / gate_path), re.S | re.M)
-    if not m or lines[0].doc not in re.findall(r"[\"']([^\"']+)[\"']", m.group(1)):
-        return
-    hits = [line for line in lines if chr(0x2014) in line.text or chr(0x2013) in line.text]
-    if hits:
-        yield finding("dash-excluded", "unverified", hits[0], chr(0x2014) if chr(0x2014) in hits[0].text else chr(0x2013),
-                      "%d line(s) hold an em-dash or an en-dash, and the dash gate excludes this file by name" % len(hits), None,
-                      "Keep the exclusion if the dashes are the subject of the page; otherwise remove it.",
-                      {"name": gate_path, "reason": "the file is in its EXCLUSIONS set"})
-
-
 def document_size(text):
     """Bytes with LF line endings plus one per line: the size in a Windows checkout, where Codex counts."""
     return len(text.encode("utf-8")) + text.count("\n")
@@ -749,7 +733,6 @@ RULES = [
     ("count-stale", rule_count_stale),
     ("ignored-cite", rule_ignored_cite),
     ("version-claim", rule_version_claim),
-    ("dash-excluded", rule_dash_excluded),
     ("budget-over", rule_budget_over),
     ("fence-unclosed", rule_fence_unclosed),
 ]
@@ -896,7 +879,6 @@ PLANTED = [
     ("count-stale", "AGENTS.md", "false", "Two"),
     ("ignored-cite", "README.md", "false", "private/notes.md"),
     ("version-claim", "docs/notes.md", "false", "plab-a 1.0.0"),
-    ("dash-excluded", "docs/dash.md", "unverified", chr(0x2014)),
     ("budget-over", "AGENTS.md", "false", "AGENTS.md"),
     ("fence-unclosed", "docs/blocks.md", "false", "```text"),
     ("fence-unclosed", "skills/plab-a/references/template.md", "unverified", "```markdown"),
@@ -910,7 +892,6 @@ LOOKALIKES = [
     ("CHANGELOG.md", "Two general-purpose agent skills", "the history guard"),
     ("README.md", "private/run.md", "the output-location guard"),
     ("docs/notes.md", "was the first version", "the history guard"),
-    ("docs/dash2.md", "not excluded", "the dash gate, which reads this file itself"),
     ("README.md", "`package.json`", "the rule that a bare file name is not a path"),
     ("README.md", "Four manual-only cases", "the count shape, which counts skills only"),
     ("docs/notes.md", "needs `plab-a` 1.0.0+", "the rule that a minimum version is not a current one"),
@@ -936,8 +917,6 @@ def build_fixture(repo):
         raise Broken("the committed sample is missing: %s" % SAMPLE)
     repo = Path(repo)
     shutil.copytree(SAMPLE, repo, dirs_exist_ok=True)
-    (repo / "docs" / "dash.md").write_text("# Dashes\n\nAn em-dash %s here.\n" % chr(0x2014), encoding="utf-8", newline="\n")
-    (repo / "docs" / "dash2.md").write_text("# Dashes\n\nThis one is not excluded %s here.\n" % chr(0x2014), encoding="utf-8", newline="\n")
     fixture_git(repo, "init", "-q")
     fixture_git(repo, "add", "-A")
     fixture_git(repo, "commit", "-q", "-m", "one")

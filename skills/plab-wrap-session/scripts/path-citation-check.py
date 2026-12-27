@@ -9,7 +9,7 @@ EXIT-CODE CONTRACT
   2  BROKEN   the detector could not prove itself, or the log could not be
               read, or anything else unanticipated went wrong
 
-NEVER INTERPRET 2 AS CLEAN. See the sibling `dash-check.py` docstring and
+NEVER INTERPRET 2 AS CLEAN. See
 `docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/D-11_three-state-gate-canaries/spec.md`.
 
 Exit 1 means, and only means, that the detector ran to completion and proved
@@ -87,7 +87,7 @@ this gate against a real session log and reading every flag by hand:
 
   3. Possessives not stripped. STRIP_CHARS strips a trailing apostrophe, but
      the plain "s" that follows a possessive is not punctuation, so it
-     blocked the strip and `scripts/check-dashes.py's` never resolved. The
+     blocked the strip and a possessive such as `scripts/x.py's` never resolved. The
      fix strips a trailing `'s` (ASCII or the typographic right single
      quote) as its own step before the general punctuation strip runs.
 
@@ -362,7 +362,7 @@ def clean_token(tok):
     a comma, a closing paren). Only then is a trailing line anchor checked,
     because `made-up.md:42,` has a real sentence comma after the digits
     that would otherwise block LINE_ANCHOR's end anchor. Only then is a
-    trailing possessive checked, because `check-dashes.py's.` has a real
+    trailing possessive checked, because `some-script.py's.` has a real
     sentence period after the "s" that would otherwise block
     POSSESSIVE_SUFFIX's end anchor. Leading punctuation comes off next, and
     never a leading dot: `(.github/foo.yml)` must lose the parenthesis and

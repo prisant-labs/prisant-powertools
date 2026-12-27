@@ -81,7 +81,7 @@ An agent read `AGENTS.md` and nothing else, and then answered these questions.
 | rq-01 | Which skill writes a feature specification? | fail | the expected answer is not in AGENTS.md |
 | rq-02 | Where do generated artifacts go? | pass | - |
 | rq-03 | Which skill closes a session and writes its log? | pass | - |
-| rq-04 | Which two dash characters must never be written? | pass | - |
+| rq-04 | How many lines does one paragraph of prose take? | pass | - |
 | rq-05 | How does a change reach main? | pass | - |
 | rq-06 | What one command runs every test the gate runs? | pass | - |
 | rq-07 | Where does plab-ship write its run record? | pass | - |

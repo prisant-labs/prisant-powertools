@@ -39,7 +39,7 @@ The hygiene-sweep recipe in `skills/plab-wrap-session/references/hygiene-sweep.m
 
 WHY EVERY SUBPROCESS BOUNDARY PINS encoding="utf-8"
 -----------------------------------------------------
-Same failure this repository has already been bitten by twice (`scripts/check-dashes.py`, `scripts/doc-lifecycle-check.py`): Python's subprocess text mode defaults to the locale encoding, cp1252 on this maintainer's machine, which can silently fail to decode what git actually wrote. Every subprocess call below pins `encoding="utf-8"` explicitly.
+Same failure this repository has already been bitten by twice (`docs/internal/release-plans/plan_04_gates-that-cannot-fail-open/CI-01_ci-bootstrap/spec.md` and `scripts/doc-lifecycle-check.py` record it): Python's subprocess text mode defaults to the locale encoding, cp1252 on this maintainer's machine, which can silently fail to decode what git actually wrote. Every subprocess call below pins `encoding="utf-8"` explicitly.
 
 WHY THE SELF-TEST BUILDS REAL GIT REPOSITORIES
 -------------------------------------------------

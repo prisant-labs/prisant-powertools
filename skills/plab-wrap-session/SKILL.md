@@ -13,7 +13,7 @@ description: "Document and close agentic coding sessions with structured session
 argument-hint: "[mode: quick|final|deep|blocked] [--organize]"
 license: MIT
 metadata:
-  version: "1.13.1"
+  version: "1.13.2"
   updated: 2026-12-27
 ---
 
@@ -261,12 +261,11 @@ Write the log, then run one command, and fix every finding before the wrap count
 python <skill-dir>/scripts/check-log.py <log-path> --repo-root <project-root> --mode <quick|final|deep|blocked>
 ```
 
-It runs every mechanical gate this section used to list as separate steps, in one invocation: the two detector-backed gates below exactly as they are, each still proving its own canary corpus before it scans and still reporting clean, findings, or broken, where a broken detector makes this script's own result broken too; `decisions-count` compared against a mechanical count of the Decisions Made section (skipped, not failed, in quick and blocked modes, whose templates carry neither); summary length (120 characters or fewer); Tier 1 frontmatter completeness, including `machine:`; the W-07 session fields, which are optional but must be well formed when present (`session-start` an ISO 8601 timestamp, `carried-from` a bare session-log file name) and must agree with the log's own times (`date` later than `session-start`, and the file name's time no earlier than the `carried-from` log's); the Waiting on You rules (section present, "Nothing pending." counting, no item beginning "Optional", every item carrying `(blocked since YYYY-MM-DD)`); and, in deep mode only, that the Uncertainty Ledger and What You May Not Realize sections are present ("Nothing material." and "Nothing surfaced." counting; absence does not). Exit 0 clean, 1 findings, 2 broken; `--json` for machine-readable output. Re-run after every fix until clean.
+It runs every mechanical gate this section used to list as separate steps, in one invocation: the detector-backed gate below exactly as it is, still proving its own canary corpus before it scans and still reporting clean, findings, or broken, where a broken detector makes this script's own result broken too; `decisions-count` compared against a mechanical count of the Decisions Made section (skipped, not failed, in quick and blocked modes, whose templates carry neither); summary length (120 characters or fewer); Tier 1 frontmatter completeness, including `machine:`; the W-07 session fields, which are optional but must be well formed when present (`session-start` an ISO 8601 timestamp, `carried-from` a bare session-log file name) and must agree with the log's own times (`date` later than `session-start`, and the file name's time no earlier than the `carried-from` log's); the Waiting on You rules (section present, "Nothing pending." counting, no item beginning "Optional", every item carrying `(blocked since YYYY-MM-DD)`); and, in deep mode only, that the Uncertainty Ledger and What You May Not Realize sections are present ("Nothing material." and "Nothing surfaced." counting; absence does not). Exit 0 clean, 1 findings, 2 broken; `--json` for machine-readable output. Re-run after every fix until clean.
 
-The two detector scripts it calls:
+The detector script it calls:
 
 - Path citations resolve, detector-backed, three-state: `python scripts/path-citation-check.py <log-path> --repo-root <project-root>`. Checks only citations that assert a location: one containing a path separator must exist as written, and a backtick-wrapped citation with no separator is resolved against the repo root and passes silently if it does not resolve. A bare word with a file extension and neither signal is prose, not a path claim, and is not checked. Separator-bearing tokens that are URIs, drive-letter, home-relative (`~/`) or POSIX absolute paths, globs, template placeholders, single-segment slash commands, git ranges, names ending in a version number, or extensionless are excluded too. A backtick span with whitespace is read as a command, and each of its words is checked on its own; see the script docstring for the canary corpus. Exit 0 clean, 1 findings, 2 broken; broken blocks exactly like findings
-- No em-dash or en-dash characters anywhere in the log, detector-backed, three-state: `python scripts/dash-check.py <log-path>`. Exit 0 clean, 1 findings, 2 broken; broken blocks exactly like findings
 
 The following gates are judgment calls no script can make and stay the agent's own check:
 

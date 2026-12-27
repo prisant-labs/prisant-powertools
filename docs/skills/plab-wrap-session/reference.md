@@ -196,7 +196,6 @@ All are in the skill's `scripts/` folder. Run each with the skill's own folder, 
 |---|---|---|---|---|
 | `derive-log-facts.py` | Prints the facts of a wrap: the frontmatter fields, the carry-forward, the five checks and the verification facts | Printed | Not used | The folder is not a directory, `lib/session-logs.py` is missing, or the file given to `--count-decisions` does not exist |
 | `check-log.py` | Runs every gate of the log self-check in one call | Every gate passed | A gate found a real problem | A gate could not prove itself, or the log could not be read |
-| `dash-check.py` | Looks for an em-dash or en-dash. Proves its own detector first | Clean | A dash was found | The detector failed its proof, or the log could not be read |
 | `path-citation-check.py` | Checks that the paths cited in a log's body exist. Skips the frontmatter, because `files-changed` may list a deleted file. Proves its own detector first | Clean | A path does not exist | The detector failed its proof, or the log could not be read |
 | `organize-logs.py` | Files logs into month folders. A dry run unless `--apply` | Done, or nothing to do | A target name already exists | Not used |
 
@@ -216,7 +215,7 @@ All are in the skill's `scripts/` folder. Run each with the skill's own folder, 
 | | `--repo-root <folder>` | The project being wrapped. The default is the current folder |
 | | `--mode quick\|final\|deep\|blocked` | Which mode's gates apply. The default is `deep` |
 | | `--json` | Prints JSON |
-| `dash-check.py`, `path-citation-check.py` | `--self-test-only` | Proves the detector and scans nothing |
+| `path-citation-check.py` | `--self-test-only` | Proves the detector and scans nothing |
 | `path-citation-check.py` | `--repo-root <folder>` | The project being wrapped |
 | `organize-logs.py` | `[store]` | The store. The default is `_local/_session-logs` |
 | | `--apply` | Performs the moves |
@@ -229,7 +228,6 @@ The digest of `derive-log-facts.py` is meant to be read once, whole. It prints e
 
 | Gate | Fails when |
 |---|---|
-| `dashes` | The log holds an em-dash or an en-dash |
 | `path-citations` | A citation that asserts a place does not exist. A citation with a path separator must exist as written. A backticked name with no separator is resolved from the repository root, and passes silently when it does not resolve. A bare word with an extension is prose. URIs, drive letters, home-relative and absolute paths, globs, placeholders, slash commands, git ranges and names ending in a version number are left out |
 | `decisions-count` | The frontmatter count differs from the count of entries in Decisions Made. Skipped in quick and blocked modes |
 | `summary-length` | The summary is missing or over 120 characters |

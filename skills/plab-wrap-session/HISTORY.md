@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.13.2 | 2026-12-27 | Unreleased | removed | The Log Self-Check no longer looks for long dashes: `dash-check.py` and its `dashes` result are gone (H-05, retire dash enforcement). |
 | 1.13.1 | 2026-12-27 | Unreleased | fixed | The facts read a release tag with no `v`, such as `0.5.0`, so a project that tags that way gets a `latest-tag` and a version-drift check. The path check skips the log's frontmatter, so a session that deleted a file no longer fails on its own `files-changed` list. |
 | 1.13.0 | 2026-12-15 | v0.18.0 | added | The hygiene sweep's documentation-drift check runs `lib/docs-check.py` read-only, in a project with a documentation map, and turns findings in changed documents into numbered proposals. |
 | 1.12.0 | 2026-11-17 | v0.16.0 | added | `references/frontmatter-schema.md` is the one list of log fields, and a CI test holds every other copy to it (D-10, log-format contract); the template's frontmatter blocks gain the two Tier 1 fields they lacked. A log that resumed records `resumed-from-outcome`, and `check-log.py` holds it to `resumed-from` (C-04, consumption disposition). |

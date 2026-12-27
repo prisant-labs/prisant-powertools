@@ -15,8 +15,8 @@ argument-hint: "<path> [--appraise|--audit|--roadmap] [--type=agent-plugin|tauri
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.1.2"
-  updated: 2026-12-15
+  version: "1.1.3"
+  updated: 2026-12-27
 ---
 
 # Audit

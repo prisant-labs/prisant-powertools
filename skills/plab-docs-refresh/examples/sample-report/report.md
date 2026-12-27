@@ -4,7 +4,7 @@
 
 The skill count in the README was out of date and is corrected. One page promises a record of its changes and keeps none.
 
-Checked 16 documents: 4 applied, 3 to ask about, 1 judged by a model, 1 declined, 3 unverified.
+Checked 14 documents: 4 applied, 3 to ask about, 1 judged by a model, 1 declined, 2 unverified.
 
 ## Applied
 
@@ -18,7 +18,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** `Two general-purpose agent skills for the sample repository.`
 - **Evidence:** the text says Two and the repository has 3 skills
 - **Proposed fix:** replace the line with `Three general-purpose agent skills for the sample repository.`
-- **Commit:** `1f4829fb0`
+- **Commit:** `6bb54bdda`
 - **Decided by:** the script, which computed the new text from the repository
 
 ### A path that does not exist in `README.md`, line 3
@@ -29,7 +29,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** ``The file `skills/plab-x/missing.md` holds the rules. The guide is `docs/guide.md`.``
 - **Evidence:** path does not exist: `skills/plab-x/missing.md` is not in the repository
 - **Proposed fix:** replace the line with ``The guide is `docs/guide.md`. It holds the rules. Read it first.``
-- **Commit:** `77b277bfb`
+- **Commit:** `f2ea16910`
 - **Decided by:** the maintainer
 
 ### A skill that does not exist in `README.md`, line 5
@@ -40,7 +40,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** ``Run `plab-ghost` first.``
 - **Evidence:** there is no `skills/plab-ghost/` folder
 - **Proposed fix:** delete the line
-- **Commit:** `77b277bfb`
+- **Commit:** `f2ea16910`
 - **Decided by:** the maintainer
 
 ### A version that is out of date in `docs/notes.md`, line 7
@@ -51,7 +51,7 @@ Each of these is corrected, in the commit it names.
 - **Claim:** `` `plab-a` 1.0.0 is the current version. ``
 - **Evidence:** `plab-a` is at 1.1.0, and the text says 1.0.0
 - **Proposed fix:** replace the line with `` `plab-a` 1.1.0 is the current version. ``
-- **Commit:** `1f4829fb0`
+- **Commit:** `6bb54bdda`
 - **Decided by:** the script, which computed the new text from the repository
 
 ## Asked
@@ -120,15 +120,6 @@ The maintainer chose to leave each of these as it is.
 
 A script noticed each of these and could not tell whether it is wrong. Most are fine. None is a claim that the document is false.
 
-### A dash the gate does not see in `docs/dash.md`, line 3
-
-- **Id:** `dash-excluded:docs/dash.md:3:1b93795b`
-- **File:** `docs/dash.md`
-- **Line:** 3
-- **Claim:** `An em-dash -- here.`
-- **Evidence:** 1 line(s) hold an em-dash or an en-dash, and the dash gate excludes this file by name
-- **Proposed fix:** Keep the exclusion if the dashes are the subject of the page; otherwise remove it.
-
 ### A path that does not exist in `docs/notes.md`, line 11
 
 - **Id:** `path-missing:docs/notes.md:11:dd347782`
@@ -151,7 +142,6 @@ A script noticed each of these and could not tell whether it is wrong. Most are 
 
 An existing check should have caught each of these, so the check needs a fix as well as the document.
 
-- `dash-excluded:docs/dash.md:3:1b93795b`: `scripts/check-dashes.py`, because the file is in its EXCLUSIONS set
 - `version-claim:docs/notes.md:7:c07b8ffc`: `scripts/version-parity-check.py`, because docs/notes.md:7 is not one of the places that gate reads
 
 ## Size limits
@@ -171,8 +161,8 @@ The repository sets no size limits for its agent documents.
 
 ## Coverage
 
-- **Repository:** `sample` at `6a95a3927`, on branch `docs/refresh`
-- **Rules run on every document:** path-missing, name-missing, flag-missing, count-stale, ignored-cite, version-claim, dash-excluded, budget-over, fence-unclosed
+- **Repository:** `sample` at `8ae8bb29e`, on branch `docs/refresh`
+- **Rules run on every document:** path-missing, name-missing, flag-missing, count-stale, ignored-cite, version-claim, budget-over, fence-unclosed
 - **Documentation map:** detected, so a finding here is less certain
 - **Documents the judge read:** 1 of 4 in scope (changed since `v1.0.0`, or citing a file that did)
 - **In scope and not judged:** `README.md`, `docs/guide.md`, `skills/plab-c/SKILL.md`
