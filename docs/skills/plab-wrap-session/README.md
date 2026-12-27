@@ -1,11 +1,11 @@
 # plab-wrap-session
 
-**Version:** 1.13.2
+**Version:** 1.14.0
 **Source:** [`skills/plab-wrap-session/`](../../../skills/plab-wrap-session/)
 
 Close a coding session with a log that the next session can start from. The skill reads git and the session, writes one log of what was done, what is unproven and what waits on you, adds a continuation prompt you can paste into a fresh session, and checks the repository for loose ends. It asks about those loose ends only after the log is written, in one batch. Every option, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).
 
-You can type the skill's name, or say "wrap up", "end of session", "session log" or "close out". It never commits, pushes or edits a project file until you approve that proposal by its number. The one exception is four small, undoable actions that change only your own checkout, and the log records each one.
+It starts only when you ask: type the skill's name, or say "wrap up", "end of session", "session log" or "close out". Finishing a task or saying thanks does not start it. It never commits, pushes or edits a project file until you approve that proposal by its number. The one exception is four small, undoable actions that change only your own checkout, and the log records each one.
 
 ## Quick start
 

@@ -91,7 +91,7 @@
     {
       "name": "plab-wrap-session",
       "path": "skills/plab-wrap-session/SKILL.md",
-      "description": "Document and close agentic coding sessions with structured session logs. Use at the end of any coding session, when wrapping up work, when switching tasks, or when blocked. Defaults to a deep log with a verbose copy-paste-ready continuation prompt, runs a hygiene sweep (remote divergence, release state, doc drift, working-tree reconciliation), writes the log first and then asks its numbered hygiene proposals in one batch, and always lists what it is waiting on from the maintainer with links. Triggers on 'wrap up', 'wrap session', 'end of session', 'session log', 'close out', or 'document this session'. Also use when the session is blocked and needs to capture blocker details for the next session."
+      "description": "Close out a coding session with a structured session log and a copy-paste-ready continuation prompt. Use ONLY when the user asks to wrap up or to write a session log: 'wrap up', 'wrap session', 'end of session', 'session log', 'close out', 'document this session'. Do NOT fire because the work looks finished, the user says thanks or goodbye, the task changes, or the session is blocked: finish the reply, and at most offer a wrap in one line. Runs a hygiene sweep (remote divergence, release state, doc drift, working tree), writes the log first, then asks its numbered proposals in one batch, and lists what it is waiting on from the maintainer with links. Companion to plab-continue-session, which reads the log."
     }
   ],
   "commands": []
