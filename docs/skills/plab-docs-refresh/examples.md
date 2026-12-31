@@ -100,7 +100,7 @@ Read the Coverage section as well. The model read 29 of the 75 pages in its scop
 
 <!-- outcome: refused -->
 
-The same sample repository, without `.claude/plab-ship.local.md`:
+The same sample repository, without its documentation map. This run used an earlier version, which kept the map in `.claude/`. The skill now offers `docs/internal/docs-map.md`:
 
 ```text
 I stopped after step 1 because this repository has no documentation map of its own, and the

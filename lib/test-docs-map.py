@@ -2,8 +2,9 @@
 """Tests for lib/docs-map.py, against a throwaway repository.
 
 Exit 0 when every check passes, 1 when one fails, and 2 when the test itself could not run.
-Two mutations prove that the order rule and the planning-files rule are guarded: each changes
-the module's source, and the check that covers the rule must then fail.
+Mutations prove that the order rule, the planning-files rule, the older location and the rule that
+the map is not a page are guarded: each changes the module's source, and the check that covers the
+rule must then fail.
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ results = []
 SPEC = "docs/internal/release-plans/_unassigned/X-01_x/spec.md"
 INDEX = "docs/internal/release-plans/INDEX.md"
 IDEA = "docs/internal/ideas/note.md"
+MAP = "docs/internal/docs-map.md"
+OLD_MAP = ".claude/plab-ship.local.md"
 EXPECTED = {
     "README.md": "human",
     "docs/guide.md": "human",
@@ -78,6 +81,17 @@ def planning_holds(module):
     return layers == ["not-docs", "not-docs"], layers
 
 
+def old_location_holds(module, repo):
+    """Reads the older location. The caller has written a map there and none at the new one."""
+    data = module.doc_map(repo)
+    return (data["source"], data["settings_file"], data["globs"]["human"]) == ("settings", OLD_MAP, ["README.md"]), data
+
+
+def map_is_no_page_holds(module):
+    globs = dict(module.DEFAULT_MAP, **{"not-docs": []})
+    return module.layer_of(MAP, globs) == "not-docs", module.layer_of(MAP, globs)
+
+
 def mutate(source, old, new):
     if source.count(old) != 1:
         raise RuntimeError("the mutation anchor %r is in the module %d times, expected 1" % (old, source.count(old)))
@@ -108,6 +122,7 @@ def main():
 
             data = module.doc_map(repo)
             check("with no settings file the map is detected", data["source"] == "detected", data["source"])
+            check("with no settings file, the place to save one is named", data["settings_file"] == MAP, data["settings_file"])
             check("the counts include the schema and leave planning files out",
                   data["tracked_counts"] == {"technical": 3, "agentic": 2, "human": 3}, data["tracked_counts"])
 
@@ -116,7 +131,25 @@ def main():
             rc, out = cli(repo)
             check("the plain form names each document", rc == 0 and INDEX in out and SPEC not in out, out[:200])
 
-            write(repo, ".claude/plab-ship.local.md", "---\nhuman: README.md\n---\n")
+            write(repo, OLD_MAP, "---\nhuman: README.md\n---\n")
+            check("a map at the older location is still read", *old_location_holds(module, repo))
+            forgetful = mutate(source, 'SETTINGS_FILES = ("%s", "%s")' % (MAP, OLD_MAP), 'SETTINGS_FILES = ("%s",)' % MAP)
+            check("canary: without the older location, that check fails", not old_location_holds(forgetful, repo)[0])
+
+            write(repo, MAP, "# A page with no settings lines\n")
+            check("a page there with no settings lines does not hide the older map", *old_location_holds(module, repo))
+
+            write(repo, MAP, "---\nhuman: README.md, docs/guide.md\nnot-docs: evals/*\n---\n\n# Documentation map\n")
+            git(repo, "add", "-A")
+            data = module.doc_map(repo)
+            check("when both exist the new location wins", data["settings_file"] == MAP
+                  and data["globs"]["human"] == ["README.md", "docs/guide.md"], data)
+            check("the map is a setting and never one of the pages it lists",
+                  MAP not in [r["path"] for r in module.mapped_files(repo)] and map_is_no_page_holds(module)[0])
+            counted = mutate(source, "    if path in SETTINGS_FILES:\n        return \"not-docs\"\n", "")
+            check("canary: without that rule, the map counts as a page", not map_is_no_page_holds(counted)[0])
+
+            write(repo, MAP, "---\nhuman: README.md\n---\n")
             data = module.doc_map(repo)
             check("a settings file changes the source", data["source"] == "settings", data["source"])
             check("a settings line replaces its layer", data["globs"]["human"] == ["README.md"]

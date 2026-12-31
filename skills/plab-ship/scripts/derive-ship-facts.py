@@ -26,8 +26,9 @@ floating major-version tag, is deliberately not a version here.
 
 THE DOCUMENTATION MAP
 ---------------------
-`.claude/plab-ship.local.md` may carry `human:`, `technical:`, `agentic:` and
-`not-docs:` frontmatter lines, each a comma-separated list of globs. Without it
+`docs/internal/docs-map.md` may carry `human:`, `technical:`, `agentic:` and
+`not-docs:` frontmatter lines, each a comma-separated list of globs. A map at the
+older location, `.claude/plab-ship.local.md`, is still read. Without either
 the script detects a map from the tracked files, and reports `source: detected`
 so the skill can propose the map in its record. The rules live in
 `lib/docs-map.py`, which the documentation check shares, and this script loads

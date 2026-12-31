@@ -1,6 +1,6 @@
 # plab-docs-plan
 
-**Version:** 1.0.1
+**Version:** 1.1.0
 **Source:** [`skills/plab-docs-plan/`](../../../skills/plab-docs-plan/)
 
 Find out what documentation your repository is missing, and what to write first. Every option, rule and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).

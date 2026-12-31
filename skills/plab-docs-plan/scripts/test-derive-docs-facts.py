@@ -135,9 +135,12 @@ def main(tmp):
 
     # AC-7: no map means a proposed one, and nothing is written.
     check("without a map, one is proposed", f["map"]["source"] == "detected" and f["map"]["proposed_text"].startswith("---\nhuman: ") and "\nnot-docs: " in f["map"]["proposed_text"], f["map"])
-    check("the proposed map is not written", not (mixed / ".claude").exists())
-    own = make(tmp, "own", {"docs/a.md": "# A\n\n" + W, ".claude/plab-ship.local.md": f["map"]["proposed_text"]})
+    check("the proposed map is not written", not (mixed / ".claude").exists() and not (mixed / "docs" / "internal").exists())
+    map_gap = [g for g in f["gap_candidates"] if g["cell"] == "technical/discover" and "documentation map" in g["evidence"]]
+    check("the gap names the same place as the map reader", [g["proposed_path"] for g in map_gap] == ["docs/internal/docs-map.md"] == [f["map"]["file"]], map_gap)
+    own = make(tmp, "own", {"docs/a.md": "# A\n\n" + W, "docs/internal/docs-map.md": f["map"]["proposed_text"]})
     f = facts(own)
+    check("the cell names the map that was read", "docs/internal/docs-map.md" in json.dumps(cell(f, "technical/discover")["files"]), cell(f, "technical/discover"))
     check("the proposed text is a map that the tools can read", f["map"]["source"] == "settings" and f["map"]["proposed_text"] is None and len(f["inventory"]) == 1, f["map"])
 
     # AC-8: version numbers and stale claims belong to other tools.
@@ -205,6 +208,7 @@ def main(tmp):
     (private / ".claude" / "plab-ship.local.md").write_text("---\nhuman: README.md\n---\n", encoding="utf-8")
     f = facts(private)
     check("a map that git ignores is still a map", f["map"]["source"] == "settings" and passed(f, "technical/discover", "map"), cell(f, "technical/discover"))
+    check("a map at the older location is named by its own path", ".claude/plab-ship.local.md" in json.dumps(cell(f, "technical/discover")["files"]), cell(f, "technical/discover"))
     code, said = run(private)
     check("the summary counts each page to write once", "%d gaps" % len({g["key"] for g in f["gap_candidates"]}) in said and len({g["key"] for g in f["gap_candidates"]}) < len(f["gap_candidates"]), said)
     git(private, "remote", "add", "origin", "https://example.invalid/o/\u65e5\u672c.git")
@@ -221,6 +225,8 @@ def main(tmp):
     check("the newest earlier plan for this repository gives its gap ids", f["previous"] == plan.name and f["previous_gaps"] == {"human/discover|CHANGELOG.md": "gap-07"}, f["previous_gaps"])
     plan.write_text("| gap-08 | agentic/use | agent-instructions | `AGENTS.md` | agentic | question `a \\| b` failed | 4 |\n", encoding="utf-8")
     check("a gap whose evidence holds a bar keeps its id", facts(full, "--plans", plan.parent)["previous_gaps"] == {"agentic/use|AGENTS.md": "gap-08"})
+    plan.write_text("| gap-01 | technical/discover | reference | `.claude/plab-ship.local.md` | technical | none | 2 |\n", encoding="utf-8")
+    check("a map gap from a plan that proposed the older location keeps its id", facts(full, "--plans", plan.parent)["previous_gaps"] == {"technical/discover|docs/internal/docs-map.md": "gap-01"})
     loose = Path(tmp) / "loose"
     loose.mkdir()
     code, said = run(loose, env=dict(ENV, GIT_CEILING_DIRECTORIES=str(tmp)))

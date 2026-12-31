@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The documentation map has a clearer home: `docs/internal/docs-map.md`.** The map is the short file that says which files are documentation, and for which reader. It was `.claude/plab-ship.local.md`, a name that looked private and belonged to one tool, in a folder that many repositories tell git to ignore. The three docs skills, `/plab-ship` and `/plab-wrap-session` read the new place first. **Your existing maps keep working**, because the old place is still read. `/plab-docs-plan` and `/plab-docs-refresh` now offer the new place, and tell you to commit the file.
+
 ## [0.19.2] - 2026-12-27
 
 A patch release. It fixes known gaps in the skills you use most. A wrap now starts only when you ask for one, and its instructions are short enough to survive a long session. Resuming works after a branch is merged and deleted, and `/plab-usage-audit` prices the current models. Update if you use any of these.

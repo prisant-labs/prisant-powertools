@@ -5,7 +5,7 @@ argument-hint: "[--all]"
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   updated: 2026-12-27
 ---
 
@@ -38,7 +38,7 @@ python <skill>/../../lib/docs-check.py --repo <project root> --json > <temp>/fac
 
 Add `--all` when the maintainer passed it. Exit 1 means there are findings, and is normal. On exit 2, report the cause and stop. Never call a document checked after exit 2.
 
-When `map.source` is not `settings`, stop and say so before going on. Without a documentation map of its own, a repository gets many false claims. Offer to write `.claude/plab-ship.local.md`, in the format `lib/docs-map.py` describes, and continue only if the maintainer says to.
+When `map.source` is not `settings`, stop and say so before going on. Without a documentation map of its own, a repository gets many false claims. Offer to write `docs/internal/docs-map.md`, to be committed, in the format `lib/docs-map.py` describes, and continue only if the maintainer says to.
 
 ### 2. Judge
 

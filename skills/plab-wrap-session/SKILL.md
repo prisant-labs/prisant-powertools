@@ -11,7 +11,7 @@ description: "Close out a coding session with a structured session log and a cop
 argument-hint: "[mode: quick|final|deep|blocked] [--organize]"
 license: MIT
 metadata:
-  version: "1.14.0"
+  version: "1.15.0"
   updated: 2026-12-27
 ---
 
@@ -87,7 +87,7 @@ Judge from the facts the script already gathered, before writing the log; resolv
 1. **Remote** (`check1-remote`): ahead or behind, unpushed commits, remote branches, tags.
 2. **Working tree** (`check2-worktree`): uncommitted changes, untracked files, stashes, worktrees.
 3. **Release** (`check3-release`): un-released CHANGELOG content, and version fields vs the latest tag. Also run the repository's own validation scripts, chained into one shell command, and report their results; never fix them silently.
-4. **Documentation drift** (`check4-doc-drift`): docs this session made stale, and skills changed with no version bump or `HISTORY.md` entry. When the project has `.claude/plab-ship.local.md`, run `python <skill-dir>/../../lib/docs-check.py --repo <project-root> --json` once, read-only. A finding in a document the session changed, or citing a file it changed, becomes one proposal; any other is one line in the section. Exit 2 is a named gap, never clean.
+4. **Documentation drift** (`check4-doc-drift`): docs this session made stale, and skills changed with no version bump or `HISTORY.md` entry. When the project has a documentation map (`docs/internal/docs-map.md`, or the older `.claude/plab-ship.local.md`), run `python <skill-dir>/../../lib/docs-check.py --repo <project-root> --json` once, read-only. A finding in a document the session changed, or citing a file it changed, becomes one proposal; any other is one line in the section. Exit 2 is a named gap, never clean.
 5. **Log store** (`check5-log-store`): logs from closed months sitting unfiled. Silent when there is nothing to file.
 
 **Proposals.** Each finding gets one concrete proposal, `H1`, `H2` and so on, and runs only when the maintainer approves its number. Unanswered and declined proposals stay in the log and in the continuation prompt.

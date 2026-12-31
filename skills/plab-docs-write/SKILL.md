@@ -5,7 +5,7 @@ argument-hint: "--plan <plan.md> --gap gap-NN | --cell <cell> --kind <kind> --pa
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   updated: 2026-12-15
 ---
 

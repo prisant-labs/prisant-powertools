@@ -100,7 +100,7 @@ The skill never pushes, and never edits `CHANGELOG.md`.
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `.claude/plab-ship.local.md` | The documentation map: which files are documentation, and for which reader | The default map applies, and the skill stops to ask first |
+| `docs/internal/docs-map.md` | The documentation map: which files are documentation, and for which reader | The default map applies, and the skill stops to ask first |
 | `.github/docs-budgets.json` | Size limits for agent documents, in bytes | No size is checked |
 | `skills/*/SKILL.md` | The skills, flags and versions that pages are compared with | Those rules find nothing |
 
@@ -116,6 +116,10 @@ Frontmatter with up to four lines, each a list of patterns separated by commas. 
 | `not-docs:` | Files that are not documentation and are never checked |
 
 In a pattern, `*` also matches `/`. By default, specs, plans, release plans and idea notes are not documentation, because they record what was intended and are supposed to age.
+
+Commit the map, because it is a fact about the repository and not about your computer. It is a setting, so the skills never treat it as one of the pages it lists.
+
+Earlier versions kept the map in `.claude/plab-ship.local.md`. A map there is still read when `docs/internal/docs-map.md` does not exist or sets no lines. To move one, run `git mv`, or move the file and commit it if git ignored the old place.
 
 ### The size limits
 

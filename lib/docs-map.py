@@ -6,11 +6,14 @@ Shared by `plab-ship`'s facts script and by the documentation check,
 
 THE SETTINGS FILE
 -----------------
-`.claude/plab-ship.local.md` may carry `human:`, `technical:`, `agentic:` and
+`docs/internal/docs-map.md` may carry `human:`, `technical:`, `agentic:` and
 `not-docs:` frontmatter lines, each a comma-separated list of globs. A line
-replaces that layer's default whole. It is the one settings file for the map, and
-it keeps its name so that existing settings keep working. Without it, DEFAULT_MAP
-applies and the map reports `source: detected`.
+replaces that layer's default whole. The older location,
+`.claude/plab-ship.local.md`, is read when the new one has no such line, so a map
+saved before the move keeps working. Without either, DEFAULT_MAP applies and the
+map reports `source: detected`. `settings_file` names the file that was read, or
+the place to save one. The map is a setting, so it is never one of the pages it
+sorts, whatever its own globs say.
 
 In these globs `*` also matches `/`, because Python's `fnmatch` is used.
 
@@ -43,7 +46,8 @@ import sys
 from pathlib import Path
 
 GIT_ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0", LC_ALL="C")
-SETTINGS = ".claude/plab-ship.local.md"
+# Where a repository keeps its map: the first is the place to save one, the second is the older location.
+SETTINGS_FILES = ("docs/internal/docs-map.md", ".claude/plab-ship.local.md")
 
 # Order matters: docs/internal/* also matches the human docs/* glob.
 LAYER_ORDER = ("technical", "agentic", "human")
@@ -75,8 +79,8 @@ def tracked_files(repo):
     return [line for line in r.stdout.splitlines() if line.strip()]
 
 
-def settings_map(repo):
-    path = Path(repo) / SETTINGS
+def read_settings(path):
+    """The layers one settings file sets, or None when it is missing or sets none."""
     if not path.is_file():
         return None
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -92,12 +96,23 @@ def settings_map(repo):
     return found or None
 
 
+def settings_map(repo):
+    """The first settings file that sets a layer, and what it sets. (None, None) when there is none."""
+    for name in SETTINGS_FILES:
+        found = read_settings(Path(repo) / name)
+        if found:
+            return name, found
+    return None, None
+
+
 def matches(path, globs):
     return any(fnmatch.fnmatch(path, g) for g in globs)
 
 
 def layer_of(path, globs):
     """`not-docs`, the one layer the path belongs to, or None when nothing matches."""
+    if path in SETTINGS_FILES:
+        return "not-docs"
     if matches(path, globs["not-docs"]):
         return "not-docs"
     for layer in LAYER_ORDER:
@@ -107,14 +122,14 @@ def layer_of(path, globs):
 
 
 def doc_map(repo):
-    configured = settings_map(repo)
+    name, configured = settings_map(repo)
     globs = dict(DEFAULT_MAP, **(configured or {}))
     counts = {layer: 0 for layer in LAYER_ORDER}
     for path in tracked_files(repo) or []:
         layer = layer_of(path, globs)
         if layer in counts:
             counts[layer] += 1
-    return {"source": "settings" if configured else "detected", "settings_file": SETTINGS,
+    return {"source": "settings" if configured else "detected", "settings_file": name or SETTINGS_FILES[0],
             "globs": globs, "tracked_counts": counts}
 
 
