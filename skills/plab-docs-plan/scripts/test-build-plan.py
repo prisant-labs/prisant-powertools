@@ -149,6 +149,12 @@ def main(tmp):
     folder = Path(tmp) / "plans"
     said = [run("build", "--facts", base, "--repo", repo, "--date", DAY, "--out-dir", folder) for _ in range(3)]
     names = sorted(p.name for p in folder.glob("*")) if folder.is_dir() else []
+    bad = dict(facts["map"], file="docs/internal/docs-map.md", exists=True, problems=[{"file": "docs/internal/docs-map.md", "line": 2, "what": "`Human` is not a name"}])
+    bad_code, bad_out, bad_text = build("mapproblem", {"map": bad})
+    check("a plan never offers to save over a map that is there", bad_code == 0 and "Do not save this over it" in bad_text and "To keep them, save this" not in bad_text, bad_out)
+    check("a plan names each problem in the map", "`docs/internal/docs-map.md`, line 2: `Human` is not a name" in bad_text, bad_out)
+    bad_found = pc.check(bad_text, pc.SAMPLE_NAME, dict(facts, map=bad))
+    check("a plan about a map with a problem passes the checker", not bad_found, bad_found)
     check("a plan is named by the script, after the repository", names == ["2026-12-15_sample-repo_docs-plan%s.md" % n for n in ("-2", "-3", "")], (names, said[0]))
     newest = facts_test.facts(repo, "--plans", folder)["previous"] if names else None
     check("the next run finds that plan by its name", newest == "2026-12-15_sample-repo_docs-plan-3.md", newest)

@@ -108,7 +108,7 @@ Each skill name links to its usage guide. ✋ marks the eleven skills that run o
 - [**plab-docs-plan**](docs/skills/plab-docs-plan/README.md) ✋ - Find what documentation a repository is missing: one ranked list of pages to write, who needs each one and why. It writes no documentation.
 - [**plab-docs-write**](docs/skills/plab-docs-write/README.md) ✋ - Write the pages for one gap. Commands are run and their real output goes on the page, or the page says why one was not run. An agent that has never seen the project tries the pages that new users read.
 
-To learn the three docs skills together, follow the tutorial, [Document your first repository](docs/tutorials/document-a-repository.md). It takes about 20 minutes, on a sample project.
+To learn the three docs skills together, follow the tutorial, [Document your first repository](docs/tutorials/document-a-repository.md). It takes about 20 minutes, on a sample project. To tell them which files in your own repository are documentation, [write a documentation map](docs/documentation-map/README.md).
 
 ### Shipping and publishing
 

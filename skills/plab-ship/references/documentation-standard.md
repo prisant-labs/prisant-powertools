@@ -73,17 +73,8 @@ For a change where a second opinion is worth its cost, `/plab-ai-review --dispat
 
 ## The documentation map
 
-Each repository may keep a map in `docs/internal/docs-map.md`, committed, so the skill does not have to guess which files belong to which layer:
+Each repository may keep a map in `docs/internal/docs-map.md`, committed, so the skill does not have to guess which files belong to which layer. It has up to four lines, `human:`, `technical:`, `agentic:` and `not-docs:`, each a list of patterns with commas between them. The format is in `docs/documentation-map/reference.md` at the plugin root, and `lib/docs-map.py` holds the rules.
 
-```markdown
----
-human: README.md, CHANGELOG.md, docs/skills/*
-technical: docs/internal/*, docs/status-skills.md
-agentic: AGENTS.md, CLAUDE.md, skills/*/SKILL.md, skills/*/references/*
-not-docs: evals/*, */examples/*, docs/internal/release-plans/*/*, docs/internal/ideas/*
----
-```
+`derive-ship-facts.py` reports the map as `doc_map`. When `doc_map.source` is `detected`, propose a map in the record's Unverified section, drafted as `references/write-a-documentation-map.md` at the plugin root says. When `doc_map.problems` is not empty, name each one there too.
 
-Each line is a comma-separated list of globs. Without the file, `derive-ship-facts.py` detects a map and reports `source: detected`. Propose the map in the record's Unverified section in that case, so it can be kept.
-
-The detected map leaves out specs, implementation plans, release plans and idea notes: everything in a subfolder of `docs/internal/release-plans/`, and everything under `docs/internal/ideas/`. They record what was intended and are supposed to age, so they are not documentation to keep current. A `not-docs` line replaces the detected one whole, so repeat those globs when you write one. `*` also matches `/`. The rules live in `lib/docs-map.py` at the plugin root, which also reads a map at the older `.claude/plab-ship.local.md`.
+Specs, implementation plans, release plans and idea notes are not documentation to keep current. They record what was intended, and are supposed to age. The built-in patterns leave them out, and a repository's own `not-docs:` line replaces those patterns, so it has to name them again.

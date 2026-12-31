@@ -1,0 +1,12 @@
+.claude/CLAUDE.md
+AGENTS.md
+CHANGELOG.md
+README.md
+docs/internal/architecture.md
+docs/internal/docs-map.md
+site/README.md
+site/src/content/docs/blog/2026-05-launch.md
+site/src/content/docs/guides/colours.mdx
+site/src/content/docs/guides/first-run.md
+site/src/content/docs/index.md
+site/vendor/theme/README.md

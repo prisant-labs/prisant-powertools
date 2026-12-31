@@ -1,0 +1,7 @@
+source: settings, from `docs/internal/docs-map.md`
+agentic    .claude/CLAUDE.md
+agentic    AGENTS.md
+human      CHANGELOG.md
+technical  CONTRIBUTING.md
+human      README.md
+CLEAN: `docs/internal/docs-map.md` sorts 5 documents: 2 human, 1 technical, 2 agentic

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -92,6 +93,43 @@ def map_is_no_page_holds(module):
     return module.layer_of(MAP, globs) == "not-docs", module.layer_of(MAP, globs)
 
 
+# What a person writes by mistake, and words the problem must contain. None means the map is fine.
+WRITTEN = {
+    "a plain map": ("---\nhuman: README.md\n---\n", None),
+    "comments, blank lines and an empty line for a reader": ("---\n# who reads what\n\nhuman: README.md\nagentic:\n---\n", None),
+    "a name with an apostrophe that exists": ("---\nhuman: docs/what's new.md\n---\n", None),
+    "a hidden byte-order mark, as Notepad can write": ("\ufeff---\nhuman: README.md\n---\n", None),
+    "a pattern that matches nothing yet": ("---\nhuman: README.md, FAQ*\n---\n", None),
+    "a capital letter in a name": ("---\nHuman: README.md\n---\n", "`Human`"),
+    "a misspelled name": ("---\nhumans: README.md\ntechnical: docs/internal/*\n---\n", "`humans`"),
+    "an underscore in not-docs": ("---\nnot_docs: a/*\nhuman: README.md\n---\n", "`not_docs`"),
+    "an indented name": ("---\n  human: README.md\n---\n", "start of the line"),
+    "a YAML list under a name": ("---\nhuman:\n  - README.md\n---\n", "one line"),
+    "a YAML list in brackets": ("---\nhuman: [README.md, docs/*]\n---\n", "`[README.md`"),
+    "quotes around a pattern": ("---\nhuman: \"README.md\"\n---\n", "quotes"),
+    "a comment after a pattern": ("---\nhuman: README.md  # people\n---\n", "comment"),
+    "a backslash": ("---\nhuman: docs\\*\n---\n", "`/`"),
+    "a leading ./": ("---\nhuman: ./docs/*\n---\n", "repository's root"),
+    "a folder with no star": ("---\nhuman: docs/\n---\n", "`docs/*`"),
+    "a bare folder name": ("---\nhuman: docs\n---\n", "`docs/*`"),
+    "one name twice": ("---\nhuman: README.md\nhuman: docs/*\n---\n", "twice"),
+    "no closing line": ("---\nhuman: README.md\n\n# Map\n\nSome words.\n", "closing"),
+    "no opening line": ("# Map\n\nhuman: README.md\n", "first line"),
+    "the map inside a code block": ("```markdown\n---\nhuman: README.md\n---\n```\n", "first line"),
+}
+
+
+def problems_hold(module, repo):
+    """The names of the written maps whose problems are not the expected ones."""
+    wrong = []
+    for name, (text, words) in WRITTEN.items():
+        write(repo, MAP, text)
+        said = [p["what"] for p in module.doc_map(repo)["problems"]]
+        if (words is None and said) or (words is not None and not any(words in s for s in said)):
+            wrong.append((name, said))
+    return wrong
+
+
 def mutate(source, old, new):
     if source.count(old) != 1:
         raise RuntimeError("the mutation anchor %r is in the module %d times, expected 1" % (old, source.count(old)))
@@ -159,9 +197,75 @@ def main():
             check("a layer the settings file omits keeps its default",
                   data["globs"]["not-docs"] == module.DEFAULT_MAP["not-docs"], data["globs"]["not-docs"])
 
+            # A mistake in the map must be said, because the skills would otherwise trust the wrong list.
+            write(repo, "docs/what's new.md", "# x\n")
+            git(repo, "add", "-A")
+            (repo / OLD_MAP).unlink()
+            wrong = problems_hold(module, repo)
+            check("each mistake in a map is named, and a good map is not accused", not wrong, wrong)
+            silent = mutate(source, '        problems.append({"file": name, "line": line, "what": what})', "        pass")
+            check("canary: a reader that says nothing fails that check", len(problems_hold(silent, repo)) == sum(1 for _, w in WRITTEN.values() if w))
+
+            write(repo, MAP, "---\nHuman: README.md\n---\n")
+            data = module.doc_map(repo)
+            check("a map that sets nothing is detected, and the file is still named",
+                  data["source"] == "detected" and data["settings_file"] == MAP and data["exists"] is True, data)
+            rc, out = cli(repo, "--check")
+            check("--check exits 1 and prints the line and the problem", rc == 1 and "%s:2" % MAP in out and "`Human`" in out, out)
+            write(repo, OLD_MAP, "---\nhuman: docs/guide.md\n---\n")
+            said = [p["what"] for p in module.doc_map(repo)["problems"]]
+            check("falling back past a broken map to an older one is said", any(OLD_MAP in s and "in its place" in s for s in said), said)
+            write(repo, MAP, "---\nhuman: README.md\n---\n")
+            said = [(p["file"], p["what"]) for p in module.doc_map(repo)["problems"]]
+            check("an older map that is ignored is said", len(said) == 1 and said[0][0] == OLD_MAP and "not read" in said[0][1], said)
+            (repo / OLD_MAP).unlink()
+            rc, out = cli(repo, "--check")
+            check("--check exits 0 on a good map", rc == 0 and out.startswith("CLEAN"), out)
+            (repo / MAP).unlink()
+            write(repo, "docs/internal/Docs-Map.md", "---\nhuman: README.md\n---\n")
+            data = module.doc_map(repo)
+            found_here = (repo / MAP).is_file()  # true on Windows and on most Macs, false on Linux
+            check("a map named with other capitals is said where the computer finds it", bool(data["problems"]) == found_here
+                  and all("capitals" in p["what"] for p in data["problems"]), data["problems"])
+            (repo / "docs/internal/Docs-Map.md").unlink()
+            rc, out = cli(repo, "--check")
+            check("--check exits 1 when there is no map, and says where to save one", rc == 1 and MAP in out, out)
+            check("a pattern means the same on Windows and on Linux", not module.matches("Docs/a.md", ["docs/*"]) and not module.matches("docs/a.md", ["docs\\*"]))
+
         with tempfile.TemporaryDirectory() as tmp:
             rc, out = cli(tmp, "--json")
             check("a folder that is not a repository exits 2", rc == 2 and "BROKEN" in out, out[:200])
+
+        # The example maps, which the examples page shows: each one does what its committed output says.
+        page = (HERE.parent / "docs" / "documentation-map" / "examples.md").read_text(encoding="utf-8")
+        shapes = sorted(p for p in (HERE / "examples" / "docs-maps").iterdir() if p.is_dir())
+        check("there are example maps to run", len(shapes) >= 6, len(shapes))
+        for shape in shapes:
+            text = {n: (shape / n).read_text(encoding="utf-8") for n in ("docs-map.md", "tree.txt", "output.txt")}
+            with tempfile.TemporaryDirectory() as tmp:
+                git(tmp, "init", "-q")
+                for rel in text["tree.txt"].split():
+                    write(tmp, rel, text["docs-map.md"] if rel == MAP else "# x\n")
+                git(tmp, "add", "-A")
+                said = cli(tmp)[1] + cli(tmp, "--check")[1]
+            check("the %s example prints what its output.txt says" % shape.name, said == text["output.txt"], said)
+            settings = text["docs-map.md"].split("\n---\n")[0]
+            check("the examples page shows the %s map and its output" % shape.name, settings in page and all(line in page for line in text["output.txt"].splitlines()))
+
+        # The reference page is the one description of the format, so its tables are run against the code.
+        reference = (HERE.parent / "docs" / "documentation-map" / "reference.md").read_text(encoding="utf-8")
+        rows = [[c.strip() for c in line.strip("|").split("|")] for line in reference.splitlines() if line.startswith("| `")]
+        ticked = lambda cell: re.findall(r"`([^`]+)`", cell)
+        section = lambda title: reference.split("\n## %s\n" % title)[1].split("\n## ")[0]
+        patterns = [r for r in rows if len(r) == 3 and "| %s |" % " | ".join(r) in section("Patterns")]
+        wrong = [r for r in patterns for pat in ticked(r[0])
+                 if not all(module.matches(p, [pat]) for p in ticked(r[1])) or any(module.matches(p, [pat]) for p in ticked(r[2]))]
+        check("each pattern on the reference page matches what the page says", len(patterns) >= 7 and not wrong, wrong)
+        built_in = {ticked(r[0])[0].rstrip(":"): ticked(r[1])[0].split(", ") for r in rows if len(r) == 2 and "| %s |" % " | ".join(r) in section("The built-in patterns")}
+        check("the reference page lists the built-in patterns", built_in == module.DEFAULT_MAP, built_in)
+        messages = [line.split(" | ")[0].strip("| ").strip("`").strip() for line in section("Problems").splitlines() if line.startswith("| `")]
+        unknown = [m for m in messages if m not in source]
+        check("each problem on the reference page is one the reader can report", len(messages) >= 15 and not unknown, unknown)
 
         swapped = mutate(source, '("technical", "agentic", "human")', '("human", "agentic", "technical")')
         check("canary: with the order swapped, the order check fails", not order_holds(swapped)[0], order_holds(swapped)[1])

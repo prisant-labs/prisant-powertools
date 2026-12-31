@@ -1,0 +1,10 @@
+.claude/CLAUDE.md
+AGENTS.md
+CHANGELOG.md
+CONTRIBUTING.md
+LICENSE
+README.md
+docs/internal/docs-map.md
+src/tally.py
+tests/samples/README.md
+tests/test_tally.py

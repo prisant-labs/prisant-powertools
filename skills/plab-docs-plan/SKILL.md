@@ -71,7 +71,7 @@ Open the plan and reply with:
 - Any gap that looks wrong to you, with the reason. A script matches headings, so a page can do the job under a heading it does not know. Say so, and do not remove the gap.
 - The plan's path.
 
-When the repository has no documentation map, offer to save the one the plan proposes as `docs/internal/docs-map.md`. Write it only on a yes, and then say to commit it: the map is a fact about the repository. Do not offer to add it to `.gitignore`.
+When `map.source` in the facts is `detected` and `map.exists` is false, offer to save the map the plan proposes as `docs/internal/docs-map.md`. When the facts command printed a `PROBLEM` line, show it and offer to correct that line instead: the file is there, so never write over it. For either, follow `../../references/write-a-documentation-map.md`. Write only on a yes, and then say to commit it. Do not offer to add it to `.gitignore`.
 
 ## What this does not do
 

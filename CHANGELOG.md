@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Mistakes in a documentation map are reported.** The map is not YAML, so a YAML list, quotes around a name, or `Human:` with a capital used to be ignored without a word, and the skills then checked the wrong pages. Now each mistake is named with its line and what to write. `/plab-docs-refresh` stops when it finds one. To check a map yourself, run `python <plugin folder>/lib/docs-map.py --check` in your repository.
+- **A guide to the documentation map.** [How to write a documentation map](docs/documentation-map/README.md) shows how to write, check and move one. The [examples](docs/documentation-map/examples.md) have a map for five kinds of repository, and the [reference](docs/documentation-map/reference.md) has every rule.
+
 ### Changed
 
+- **Patterns in a documentation map mean the same on every computer.** On Windows, `docs/*` also matched `Docs/`, and a backslash worked. Neither did on Linux, and now neither does anywhere.
 - **The documentation map has a clearer home: `docs/internal/docs-map.md`.** The map is the short file that says which files are documentation, and for which reader. It was `.claude/plab-ship.local.md`, a name that looked private and belonged to one tool, in a folder that many repositories tell git to ignore. The three docs skills, `/plab-ship` and `/plab-wrap-session` read the new place first. **Your existing maps keep working**, because the old place is still read. `/plab-docs-plan` and `/plab-docs-refresh` now offer the new place, and tell you to commit the file.
 
 ## [0.19.2] - 2026-12-27

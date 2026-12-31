@@ -54,25 +54,7 @@ If you do not have the plugin yet, [install it](../../../README.md#-quick-start)
 
 The skill needs to know which files are documentation. Without a map of its own, a repository gets the default one, and pages that describe some other project can then be reported as false. The skill stops and tells you when there is no map.
 
-Create `docs/internal/docs-map.md` in the repository. Each line lists the files for one kind of reader, and a line you leave out keeps its default:
-
-```markdown
----
-human: README.md, docs/*.md, CHANGELOG.md
-technical: docs/internal/architecture.md
-agentic: AGENTS.md, CLAUDE.md
-not-docs: docs/archive/*
----
-```
-
-To see which files it selects, run the plugin's map script in that repository. The [README](../../../README.md#-quick-start) says where the plugin's folder is:
-
-```bash
-python <plugin folder>/lib/docs-map.py --repo .
-```
-<!-- not run: it holds a placeholder that the reader replaces -->
-
-The first line reads `source: settings` when the file was found, and each line after it names a reader and a page. Commit the map, so that everyone who works on the repository gets it.
+Follow [How to write a documentation map](../../documentation-map/README.md). It takes a few minutes, and the [examples](../../documentation-map/examples.md) have a map for most kinds of repository. Leave out plans and archived pages with special care, because this skill can correct any page that the map names.
 
 ## How to tell it worked
 

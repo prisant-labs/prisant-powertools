@@ -106,20 +106,9 @@ The skill never pushes, and never edits `CHANGELOG.md`.
 
 ### The documentation map
 
-Frontmatter with up to four lines, each a list of patterns separated by commas. A line replaces the default for that reader.
+`docs/internal/docs-map.md` has up to four lines, `human:`, `technical:`, `agentic:` and `not-docs:`. Each is a list of patterns separated by commas. The [documentation map reference](../../documentation-map/reference.md) has the whole format, the older place that is still read, and every message about a mistake.
 
-| Line | Reader |
-|---|---|
-| `human:` | People who use the project |
-| `technical:` | People who change the project |
-| `agentic:` | Coding agents |
-| `not-docs:` | Files that are not documentation and are never checked |
-
-In a pattern, `*` also matches `/`. By default, specs, plans, release plans and idea notes are not documentation, because they record what was intended and are supposed to age.
-
-Commit the map, because it is a fact about the repository and not about your computer. At this path it is a setting, so the three docs skills never treat it as one of the pages it lists.
-
-Earlier versions kept the map in `.claude/plab-ship.local.md`. A map there is still read when `docs/internal/docs-map.md` does not exist or sets no lines. To move one, run `git mv`, or move the file and commit it if git ignored the old place.
+The skill stops and asks when there is no map, and when the map has a mistake.
 
 ### The size limits
 

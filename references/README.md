@@ -12,6 +12,7 @@ This folder is a **plugin utility**, not a skill.
 | `decisions-section.md` | Shared decisions-section format: the seven statuses, the three surfaces a write-back may touch, and the `Follow-up` line | `plab-spec`, `plab-strategy-brief`, `plab-resolve-open-items`, `plab-release-plan` |
 | `documentation-guide.md` | The eight types of documentation page, how to choose, structure and write each one, best practices, and a checklist | People and agents writing documentation here, and `plab-docs-write` before it writes a page |
 | `documentation-templates.md` | A starting outline for each type, for a skill's three pages and for a repository README | The same |
+| `write-a-documentation-map.md` | How an agent drafts, corrects, proves and moves a documentation map | `plab-docs-plan`, `plab-docs-refresh` and `plab-ship` |
 
 ## When to add a file here
 

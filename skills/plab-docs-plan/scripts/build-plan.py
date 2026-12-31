@@ -228,9 +228,13 @@ def build(facts, confirmations, scored, unasked, day):
     lines += ["- `%s`: %s" % (p["path"], "; ".join("%s in %s" % (k["kind"], ", ".join('"%s"' % h for h in k["headings"])) if k["headings"] else "%s, as an entrance page" % k["kind"] for k in p["kinds_found"])) for p in facts["mixed"]["pages"]] or [NO_MIXED % facts["mixed"]["clean"]]
     lines += ["", "## Inventory", ""] + table(["Path", "Layer", "Kind", "Source", "Notes"], inventory)
     if facts["map"]["proposed_text"]:
-        lines += ["", "## Proposed Documentation Map", "", "This repository has no map, so the layers above were detected. To keep them, save this as `%s` and commit it." % facts["map"]["file"], "", "```markdown", facts["map"]["proposed_text"].rstrip(), "```"]
+        here = facts["map"]["file"]
+        why = ("`%s` is there, but no line in it could be used, so the layers above were detected. Correct that file. Do not save this over it: the text below is only what was detected." % here if facts["map"]["exists"]
+               else "This repository has no map, so the layers above were detected. To keep them, save this as `%s` and commit it." % here)
+        lines += ["", "## Proposed Documentation Map", "", why, "", "```markdown", facts["map"]["proposed_text"].rstrip(), "```"]
     lines += ["", "## Out of Scope", "", OUT_OF_SCOPE, "", "## What I Don't Know", ""]
     unknown.append("Whether a page that counts as present is any good. A cell is graded by headings and files, not by reading the prose.")
+    unknown += ["Whether every page went to the right reader, because the documentation map has a mistake. `%s`, line %d: %s." % (p["file"], p["line"], p["what"].rstrip(".")) for p in facts["map"]["problems"]]
     if kinds_unsettled:
         unknown.append("The kind of %s, marked uncertain in the inventory." % plural(len(kinds_unsettled), "page"))
     unknown += ["What `%s` says: it could not be read (%s)." % (u["source"], u["reason"]) for u in facts["unreadable"]]

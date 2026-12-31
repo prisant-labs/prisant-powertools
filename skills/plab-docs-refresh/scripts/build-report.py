@@ -179,6 +179,7 @@ def build(run, words):
             "- **Documentation map:** %s" % {"settings": "the repository's own"}.get(run["map"]["source"], "detected, so a finding here is less certain"),
             "- **Documents the judge read:** %d of %d in scope (%s)" % (len(state["judged_read"]), len(scope["documents"]),
              "every document" if scope["mode"] != "since-tag" else "changed since `%s`, or citing a file that did" % scope["tag"])]
+    out += ["- **A mistake in the documentation map:** `%s`, line %d. %s" % (p["file"], p["line"], p["what"]) for p in run["map"].get("problems", [])]
     if state["judged_missing"]:
         out.append("- **In scope and not judged:** %s" % ", ".join("`%s`" % f for f in state["judged_missing"]))
     for d in state["dropped"]:

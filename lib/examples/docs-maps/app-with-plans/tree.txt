@@ -1,0 +1,14 @@
+.claude/CLAUDE.md
+AGENTS.md
+CHANGELOG.md
+CONTRIBUTING.md
+README.md
+docs/archive/v1/install.md
+docs/guides/export.md
+docs/install.md
+docs/internal/architecture.md
+docs/internal/decisions/0001-use-sqlite.md
+docs/internal/docs-map.md
+docs/internal/plans/2026-q3.md
+src/main.ts
+tests/README.md
