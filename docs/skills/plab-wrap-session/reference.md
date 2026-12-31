@@ -131,7 +131,7 @@ Detection is read-only. The five checks all read fields of the one `derive-log-f
 | 1. Remote | `check1-remote` | Ahead and behind counts, unpushed commits, remote branches, and tags that appeared without a local release. Parallel work from another checkout |
 | 2. Working tree | `check2-worktree` | Uncommitted and untracked files, stashes and worktrees |
 | 3. Release | `check3-release` | CHANGELOG content above the last released version, and version fields against the latest tag. The repository's own validation scripts are run separately, and a failure is reported, never fixed |
-| 4. Documentation drift | `check4-doc-drift` | A skill that changed since the last release tag with no version bump, or with no `HISTORY.md` entry. With a documentation map in `.claude/plab-ship.local.md`, `lib/docs-check.py` also runs read-only, and a finding in a document the session changed becomes a proposal |
+| 4. Documentation drift | `check4-doc-drift` | A skill that changed since the last release tag with no version bump, or with no `HISTORY.md` entry. With a documentation map in `docs/internal/docs-map.md`, `lib/docs-check.py` also runs read-only, and a finding in a document the session changed becomes a proposal |
 | 5. Log store | `check5-log-store` | Logs of closed months that are not filed. Nothing is said when there are none. A name collision goes to Waiting on You |
 
 Quick and blocked modes run check 2 only, and the log says what was skipped.
@@ -184,7 +184,7 @@ A second run does nothing. `/plab-continue-session` 1.3.0 and later reads month 
 | The session's transcript, in Claude Code's projects folder | The session id, its start time and what was verified | `session-id` and `session-start` are null. The log has no session fields |
 | The previous logs in the store | The carry-forward of Waiting on You and Parked items, and the logs another session wrote meanwhile | Nothing is carried, and the log starts fresh |
 | `lib/session-logs.py` | The shared rules for the store, the carry-forward and concurrent logs | `derive-log-facts.py` stops with exit 2 and names the path |
-| `.claude/plab-ship.local.md` | The documentation map that turns on `docs-check.py` in check 4 | The documentation check does not run |
+| `docs/internal/docs-map.md` | The documentation map that turns on `docs-check.py` in check 4 | The documentation check does not run |
 | `CHANGELOG.md`, `library.json`, `skills/*/SKILL.md`, `skills/*/HISTORY.md` | Checks 3 and 4 | Those checks report what is absent |
 | `_local/_session-logs/_capture/*.jsonl` | Records of sessions that ended without a wrap, when a capture hook wrote them | Not used |
 

@@ -155,6 +155,11 @@ def test_facts():
         check("a settings file overrides the detected map",
               data["doc_map"]["source"] == "settings" and data["doc_map"]["globs"]["human"] == ["README.md"],
               data["doc_map"]["globs"])
+        write(repo, "docs/internal/docs-map.md", "---\nhuman: docs/*\n---\n")
+        data = json.loads(facts(repo)[1])
+        check("a map in docs/internal/ wins over one in .claude/",
+              data["doc_map"]["settings_file"] == "docs/internal/docs-map.md" and data["doc_map"]["globs"]["human"] == ["docs/*"],
+              data["doc_map"])
 
     with tempfile.TemporaryDirectory() as tmp:
         rc, out = facts(tmp)

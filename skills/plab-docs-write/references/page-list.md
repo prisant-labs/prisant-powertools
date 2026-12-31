@@ -54,5 +54,5 @@ Nothing has been written when a list is refused, so change the list and check it
 | `kind-changes` | Keep the page's kind, and move the new content to a page of its own with `split_from` |
 | `split-from` | The page belongs to another gap. Leave it out, and name it in the report |
 | `no-link`, `link` | Choose a file from the list in the message, and copy the `after` line exactly |
-| `wrong-reader`, `not-documentation` | The documentation map in `.claude/plab-ship.local.md` puts this path elsewhere. Choose another path, or ask the maintainer about the map |
+| `wrong-reader`, `not-documentation` | The documentation map in `docs/internal/docs-map.md` puts this path elsewhere. Choose another path, or ask the maintainer about the map |
 | `page-has-changes` | Someone has uncommitted work there. Ask, and never discard it |

@@ -1,6 +1,6 @@
 # plab-docs-write
 
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Source:** [`skills/plab-docs-write/`](../../../skills/plab-docs-write/)
 
 Write a documentation page that is true. The skill runs the commands on the page and puts their real output there, or says why one was not run. It asks an agent that has never seen the project to follow the pages that new users read, and it commits each page on your branch. Every option, rule and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).

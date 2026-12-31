@@ -5,7 +5,7 @@ argument-hint: "[<path>] [--questions <file>]"
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   updated: 2026-12-27
 ---
 
@@ -71,7 +71,7 @@ Open the plan and reply with:
 - Any gap that looks wrong to you, with the reason. A script matches headings, so a page can do the job under a heading it does not know. Say so, and do not remove the gap.
 - The plan's path.
 
-When the repository has no documentation map, offer to save the one the plan proposes as `.claude/plab-ship.local.md`. Write it only on a yes.
+When the repository has no documentation map, offer to save the one the plan proposes as `docs/internal/docs-map.md`. Write it only on a yes, and then say to commit it: the map is a fact about the repository. Do not offer to add it to `.gitignore`.
 
 ## What this does not do
 

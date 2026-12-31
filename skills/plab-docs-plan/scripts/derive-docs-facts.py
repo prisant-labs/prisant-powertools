@@ -135,7 +135,7 @@ def glob_files(tracked, glob):
     return [t for t in tracked if fnmatch.fnmatchcase(t, glob) and t.count("/") == glob.count("/")]
 
 
-def run_probe(p, pages, tracked, has_map):
+def run_probe(p, pages, tracked, map_file):
     """(passed, the files it relied on, a note when the probe does not apply)."""
     if "only_with" in p and not any(glob_files(tracked, g) for g in p["only_with"]):
         return False, [], "not-applicable: %s" % p["otherwise"]
@@ -143,7 +143,7 @@ def run_probe(p, pages, tracked, has_map):
     if test == "tracked_glob":
         hit = [(t, "tracked file") for t in tracked if match(t, p["globs"])]
     elif test == "map_found":  # the map is a setting, and a repository may keep it out of git
-        hit = [(t, "documentation map") for t in p["globs"] if has_map]
+        hit = [(map_file, "documentation map")] if map_file else []
     elif test == "skills_described":
         skills = glob_files(tracked, "skills/*/SKILL.md")
         text = {x.path: x.text for x in pages}
@@ -174,12 +174,12 @@ def gap(cell, kind, path, reader, evidence, rank):
     return {"cell": cell, "kind_needed": kind, "proposed_path": path, "reader": reader, "evidence": evidence, "evidence_rank": rank, "key": "%s|%s" % (cell, path)}
 
 
-def grade(cells, pages, tracked, has_map):
+def grade(cells, pages, tracked, map_file):
     rows, gaps = [], []
     for name, cell in cells.items():
         files, missing, notes, passed, needed = [], [], [], 0, 0
         for p in cell["probes"]:
-            ok, found, note = run_probe(p, pages, tracked, has_map)
+            ok, found, note = run_probe(p, pages, tracked, map_file)
             files += found
             if note:
                 notes.append({"probe": p["id"], "note": note})
@@ -215,13 +215,14 @@ def surfaces(sources, pages, tracked):
     return {"count": count, "pages": documented, "missing": missing}, gaps
 
 
-def previous_gaps(path):
-    """The ids of an earlier plan's gap table, by cell and proposed path, and the highest number it knows was ever given."""
+def previous_gaps(path, moved):
+    """The ids of an earlier plan's gap table, by cell and proposed path, and the highest number it knows was ever given.
+    `moved` maps a path an earlier version proposed to the one proposed now, so the gap keeps its id."""
     out, text = {}, Path(path).read_text(encoding="utf-8")
     for line in text.splitlines():
         cells = [c.strip().replace("\\|", "|").strip("`") for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
         if len(cells) == 7 and re.fullmatch(r"gap-\d{2,}", cells[0]):
-            out["%s|%s" % (cells[1], cells[3])] = cells[0]
+            out["%s|%s" % (cells[1], moved.get(cells[3], cells[3]))] = cells[0]
     last = re.search(r"^last-gap: (\d+)$", text, re.M)
     return out, max([int(last.group(1)) if last else 0] + [int(i[4:]) for i in out.values()])
 
@@ -250,7 +251,7 @@ def derive(repo, previous=None, plans=None):
         raise Broken("%s: %s" % (type(exc).__name__, exc))
     unreadable = []
     pages = [Page(repo, m["path"], m["layer"], kinds, signals, unreadable) for m in mapped]
-    rows, gaps = grade(cells, pages, tracked, found_map["source"] == "settings")
+    rows, gaps = grade(cells, pages, tracked, found_map["settings_file"] if found_map["source"] == "settings" else None)
     surface, more = surfaces(sources, pages, tracked)
     gaps += more
 
@@ -266,12 +267,13 @@ def derive(repo, previous=None, plans=None):
         proposed = "---\n" + "".join("%s: %s\n" % (k, ", ".join(globs[k])) for k in ("human", "technical", "agentic", "not-docs")) + "---\n"
     if previous is None and plans:
         previous = newest_plan(plans, repo_name(repo))
-    earlier, last = previous_gaps(previous) if previous else ({}, 0)
+    moved = {old: docs_map.SETTINGS_FILES[0] for old in docs_map.SETTINGS_FILES[1:]}
+    earlier, last = previous_gaps(previous, moved) if previous else ({}, 0)
     agents = next((x for x in pages if x.path == "AGENTS.md"), None)
     return {
         "schema": 1, "repo": repo_name(repo), "commit": commit, "branch": git(repo, "branch", "--show-current").strip() or None,
         "dirty": bool(git(repo, "status", "--porcelain").strip()),
-        "map": {"source": found_map["source"], "globs": globs, "proposed_text": proposed},
+        "map": {"source": found_map["source"], "file": found_map["settings_file"], "globs": globs, "proposed_text": proposed},
         "inventory": [x.row() for x in pages], "cells": rows, "surfaces": surface,
         "mixed": {"pages": [{"path": x.path, "kinds_found": x.kind["kinds_found"]} for x in pages if x.kind["mixed"]],
                   "clean": sum(1 for x in pages if x.kind["kind"] != "unclassified" and not x.kind["mixed"])},

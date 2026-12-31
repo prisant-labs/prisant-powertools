@@ -161,7 +161,7 @@ A held page stays in your folder, uncommitted. Its link is not added, and a list
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `.claude/plab-ship.local.md` | The [documentation map](../plab-docs-refresh/reference.md#the-documentation-map): which files are documentation, and for which reader | The layers are detected |
+| `docs/internal/docs-map.md` | The [documentation map](../plab-docs-refresh/reference.md#the-documentation-map): which files are documentation, and for which reader | The layers are detected |
 | `references/documentation-guide.md`, in the plugin | What each kind of page is for, and its best practices | The plugin is damaged. Install it again |
 | `references/documentation-templates.md`, in the plugin | The outline for each kind | As above |
 

@@ -163,7 +163,7 @@ The twelve cells, and what each one asks of a change, are in [`references/docume
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `.claude/plab-ship.local.md` | The documentation map: which files belong to which layer | The skill detects a map, reports `source: detected`, and proposes the map in the record's Unverified section |
+| `docs/internal/docs-map.md` | The documentation map: which files belong to which layer | The skill detects a map, reports `source: detected`, and proposes the map in the record's Unverified section |
 | Your merge rule, in your agent's instructions | The command that runs the merge check | The skill does not merge |
 | `RELEASING.md` and `.github/release-on-merge.json` | Whether the repository releases on merge | The repository keeps the `--release` path |
 | `CHANGELOG.md`, `library.json`, `package.json`, `pyproject.toml`, `Cargo.toml`, `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `manifest.json` | The version files and the unreleased changes | Not reported |
@@ -175,7 +175,7 @@ The twelve cells, and what each one asks of a change, are in [`references/docume
 
 ### The documentation map
 
-A map at `.claude/plab-ship.local.md` has up to four lines of comma-separated globs between two `---` lines. A line that you leave out keeps its default. In a glob, `*` also matches `/`.
+A map at `docs/internal/docs-map.md`, or at the older `.claude/plab-ship.local.md`, has up to four lines of comma-separated globs between two `---` lines. A line that you leave out keeps its default. In a glob, `*` also matches `/`.
 
 ```markdown
 ---

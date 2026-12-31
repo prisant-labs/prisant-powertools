@@ -96,4 +96,4 @@ These locations are in the repository a skill is working on, which is usually no
 
 ## What this page does not cover
 
-Specs and plans record what was intended when they were written, and they are not kept current. Where one disagrees with this page or with the code, the code is right. The documentation map in `.claude/plab-ship.local.md` leaves them out for the same reason.
+Specs and plans record what was intended when they were written, and they are not kept current. Where one disagrees with this page or with the code, the code is right. The documentation map in `docs/internal/docs-map.md` leaves them out for the same reason.

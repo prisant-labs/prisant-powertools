@@ -10,7 +10,7 @@ Eleven of the eighteen ship with `disable-model-invocation: true` and run only w
 
 The reason each of the eleven is manual-only, and why `plab-spec` no longer is, is recorded in `docs/status-skills.md` under "Why the manual-only skills are manual-only". Read it before changing a skill's invocation.
 
-How the parts fit together, and which skills share code, is in `docs/internal/architecture.md`. Which files count as documentation is in `.claude/plab-ship.local.md`.
+How the parts fit together, and which skills share code, is in `docs/internal/architecture.md`. Which files count as documentation is in `docs/internal/docs-map.md`.
 
 ## Design frame
 

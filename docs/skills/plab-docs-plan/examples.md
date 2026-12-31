@@ -1,6 +1,6 @@
 # plab-docs-plan examples
 
-Real runs with their real output, from 2026-12-15. Two used a small sample repository, one used an older version of this repository, and one used a folder that is not a repository. Long output is trimmed and wrapped, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
+Real runs with their real output, from 2026-12-15. Two used a small sample repository, one used an older version of this repository, and one used a folder that is not a repository. They show the map's earlier place, `.claude/plab-ship.local.md`. The skill now proposes `docs/internal/docs-map.md`. Long output is trimmed and wrapped, and `[...]` marks each cut. To use the skill, start with [the guide](README.md). For every option, see the [reference](reference.md).
 
 ## How to plan for a small repository
 

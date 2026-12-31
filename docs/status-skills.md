@@ -24,12 +24,12 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 | `plab-resolve-open-items` | 1.2.0 | Auto + explicit | `[--backlog \| <document>]` | Each item's home document; the walk record and any backlog file in `_local/decisions/` |
 | `plab-spec` | 1.3.4 | Auto + explicit | `--effort <id> [--target-release vX.Y.Z] [--revise] [--dry-run]` | `docs/internal/release-plans/_unassigned/` by default |
 | `plab-strategy-brief` | 1.1.1 | Auto + explicit | `[paste raw thinking]` | `_output/plab-strategy-brief/` |
-| `plab-wrap-session` | 1.14.0 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
-| `plab-ship` | 1.3.1 | **Explicit only** | `[<branch\|PR> ...] [--release] [--no-fetch]` | `_local/_shipped/YYYY-MM-DD_<byline>.md` (gitignored), plus merges and any release |
+| `plab-wrap-session` | 1.15.0 | Auto + explicit | `[mode: quick\|final\|deep\|blocked] [--organize]` | `_local/_session-logs/` (gitignored) |
+| `plab-ship` | 1.4.0 | **Explicit only** | `[<branch\|PR> ...] [--release] [--no-fetch]` | `_local/_shipped/YYYY-MM-DD_<byline>.md` (gitignored), plus merges and any release |
 | `plab-org-profile-readme` | 1.1.0 | **Explicit only** | `<org> [--setup] ["<instructions>"]` | A branch and one pull request in `<org>/.github`; nothing local |
-| `plab-docs-refresh` | 1.1.1 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
-| `plab-docs-plan` | 1.0.1 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
-| `plab-docs-write` | 1.0.0 | **Explicit only** | `--plan <plan.md> --gap gap-NN`, or `--cell <cell> --kind <kind> --path <path>` | Commits on the current branch, and `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` (gitignored) |
+| `plab-docs-refresh` | 1.2.0 | **Explicit only** | `[--all]` | `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`, and commits of corrections on the current branch |
+| `plab-docs-plan` | 1.1.0 | **Explicit only** | `[<path>] [--questions <file>]` | `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md` (gitignored) |
+| `plab-docs-write` | 1.0.1 | **Explicit only** | `--plan <plan.md> --gap gap-NN`, or `--cell <cell> --kind <kind> --path <path>` | Commits on the current branch, and `_output/plab-docs-write/YYYY-MM-DD_<byline>.md` (gitignored) |
 
 **Explicit only** means the skill carries `disable-model-invocation: true` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. It never fires on its own and is absent from the auto-loaded skill listing. It runs when you type its name and only then. **`plab-init-project`, `plab-audit`, `plab-release-plan`, `plab-current-status`, `plab-usage-audit`, `plab-project-pulse`, `plab-ship` and `plab-org-profile-readme` carry it now.** `plab-release-plan` carried it through 1.3.0, was auto-discoverable from 1.4.0 to 1.5.1, and carries it again from 1.6.0, provisionally. `plab-spec` carried it through 1.2.1 and is now auto-discoverable, using an explicit do-NOT-fire clause in its description instead of the binary flag.
 
@@ -37,7 +37,7 @@ The current configuration of every skill in `prisant-powertools`, as declared in
 
 ## Per-skill detail
 
-### `plab-wrap-session` 1.14.0
+### `plab-wrap-session` 1.15.0
 
 The most-used skill in the plugin. Writes a structured session log and hands off to `plab-continue-session`.
 
@@ -254,7 +254,7 @@ Rolls every repository under the configured roots into one private weekly pulse.
 
 ---
 
-### `plab-ship` 1.3.1, explicit only
+### `plab-ship` 1.4.0, explicit only
 
 Documents, verifies, screens and merges finished branches in one pass, with an optional release, and writes a checked run record.
 
@@ -263,7 +263,7 @@ Documents, verifies, screens and merges finished branches in one pass, with an o
 | Invocation | `disable-model-invocation: true`, from 1.0.0 |
 | Output | `_local/_shipped/YYYY-MM-DD_<byline>.md`, appended as each merge lands; merges; a version only with `--release`, except in a repository that releases on merge, where the version travels in the pull request and the release workflow tags it |
 | Scripts | `derive-ship-facts.py`; `screen-branch.py`; `ship-check.py`, its own output gate, which proves eleven rules against the committed sample on every run; `test-ship-scripts.py` |
-| Setup required | Python 3 and git. `gh` for pull requests, without which they are a named gap. A merge rule with its check in the agent's instructions, without which the skill never merges. Optional documentation map at `.claude/plab-ship.local.md` |
+| Setup required | Python 3 and git. `gh` for pull requests, without which they are a named gap. A merge rule with its check in the agent's instructions, without which the skill never merges. Optional documentation map at `docs/internal/docs-map.md` |
 | References | 2 files |
 
 **It decides the version, not the merge.** The merge check decides each merge. With `--release`, the model decides patch, minor or major from what the changes do, and only a repository with no version tag stops to ask. From 1.2.0, in a repository that carries `RELEASING.md` and `.github/release-on-merge.json`, it needs no flag: it decides per branch whether to bump, carries the bump in the branch's own pull request, and pushes no tag, because the repository's release workflow tags and publishes after the merge.
@@ -288,7 +288,7 @@ Keeps a GitHub organization's profile README to a standard and true to its publi
 
 ---
 
-### `plab-docs-refresh` 1.1.1, explicit only
+### `plab-docs-refresh` 1.2.0, explicit only
 
 Finds documentation that is no longer true, corrects what a script can prove, and asks about the rest.
 
@@ -298,14 +298,14 @@ Finds documentation that is no longer true, corrects what a script can prove, an
 | Output | A report at `_output/plab-docs-refresh/YYYY-MM-DD_<branch>.md`; one commit of computed corrections on the current branch, and one for each round of accepted answers |
 | Scripts | `lib/docs-check.py` and `lib/docs-map.py`, shared; `apply-fixes.py`; `build-report.py`; `report-check.py`, its own output gate, which proves nine rules against the committed sample on every run; `test-refresh-scripts.py` |
 | Agents | One Sonnet judge for each group of at most 12 pages and 120,000 bytes; above four groups it asks first |
-| Setup required | Python 3 and git. A documentation map at `.claude/plab-ship.local.md`; without one the skill stops and asks |
+| Setup required | Python 3 and git. A documentation map at `docs/internal/docs-map.md`; without one the skill stops and asks |
 | References | 2 files |
 
 **The script decides what is false, and the model only suggests.** A correction is applied without asking only when a script found the statement and computed the new text from the repository. What the judge finds is always asked.
 
 ---
 
-### `plab-docs-plan` 1.0.1, explicit only
+### `plab-docs-plan` 1.1.0, explicit only
 
 Finds what documentation a repository is missing, and ranks it.
 
@@ -322,7 +322,7 @@ Finds what documentation a repository is missing, and ranks it.
 
 ---
 
-### `plab-docs-write` 1.0.0, explicit only
+### `plab-docs-write` 1.0.1, explicit only
 
 Writes or expands the pages for one target, and commits only what it has proved.
 

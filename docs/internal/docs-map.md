@@ -13,4 +13,4 @@ Which files in this repository are documentation, and for which reader. `/plab-s
 
 Individual specs, plans, release plans and idea notes are left out, because they record what was intended at the time and are supposed to age. The maintainer decided this on 2026-12-15, as DS-01 D8 (whether planning files are documentation). The release index, the plan template and the README directly under `docs/internal/release-plans/` stay in.
 
-Despite `.local` in its name, this file is tracked, because the map is a fact about the repository.
+This file is tracked, because the map is a fact about the repository. Until 2026-12-31 it was `.claude/plab-ship.local.md`.

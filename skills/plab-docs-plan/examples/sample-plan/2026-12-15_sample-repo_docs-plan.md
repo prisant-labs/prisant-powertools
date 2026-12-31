@@ -23,8 +23,8 @@ This repository has 16 gaps in its documentation, and 3 of its 12 cells are comp
 | ID | Cell | Kind needed | Proposed path | Reader | Evidence | Evidence rank |
 |---|---|---|---|---|---|---|
 | gap-01 | agentic/discover | agent-instructions | `AGENTS.md` | agentic | question rq-01 `Which skill writes a feature specification?` failed: the expected answer is not in AGENTS.md | 4 |
-| gap-02 | technical/discover | reference | `.claude/plab-ship.local.md` | technical | the repository does not have a documentation map, which tells tools which files are documentation | 2 |
-| gap-03 | technical/discover | explanation | `docs/internal/architecture.md` | technical | no page gives an architecture overview | 2 |
+| gap-02 | technical/discover | explanation | `docs/internal/architecture.md` | technical | no page gives an architecture overview | 2 |
+| gap-03 | technical/discover | reference | `docs/internal/docs-map.md` | technical | the repository does not have a documentation map, which tells tools which files are documentation | 2 |
 | gap-04 | technical/discover | reference | `docs/status.md` | technical | no page gives an index or a status page | 2 |
 | gap-05 | human/use | how-to | `docs/skills/two/README.md` | human | the skill `two` has no page with real content | 3 |
 | gap-06 | technical/use | how-to | `docs/internal/build-test-release.md` | technical | no page gives the build, test and release commands | 2 |
@@ -106,7 +106,7 @@ An agent read `AGENTS.md` and nothing else, and then answered these questions.
 
 ## Proposed Documentation Map
 
-This repository has no map, so the layers above were detected. To keep them, save this as `.claude/plab-ship.local.md`.
+This repository has no map, so the layers above were detected. To keep them, save this as `docs/internal/docs-map.md` and commit it.
 
 ```markdown
 ---

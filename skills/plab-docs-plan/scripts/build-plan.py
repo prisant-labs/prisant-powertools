@@ -228,7 +228,7 @@ def build(facts, confirmations, scored, unasked, day):
     lines += ["- `%s`: %s" % (p["path"], "; ".join("%s in %s" % (k["kind"], ", ".join('"%s"' % h for h in k["headings"])) if k["headings"] else "%s, as an entrance page" % k["kind"] for k in p["kinds_found"])) for p in facts["mixed"]["pages"]] or [NO_MIXED % facts["mixed"]["clean"]]
     lines += ["", "## Inventory", ""] + table(["Path", "Layer", "Kind", "Source", "Notes"], inventory)
     if facts["map"]["proposed_text"]:
-        lines += ["", "## Proposed Documentation Map", "", "This repository has no map, so the layers above were detected. To keep them, save this as `.claude/plab-ship.local.md`.", "", "```markdown", facts["map"]["proposed_text"].rstrip(), "```"]
+        lines += ["", "## Proposed Documentation Map", "", "This repository has no map, so the layers above were detected. To keep them, save this as `%s` and commit it." % facts["map"]["file"], "", "```markdown", facts["map"]["proposed_text"].rstrip(), "```"]
     lines += ["", "## Out of Scope", "", OUT_OF_SCOPE, "", "## What I Don't Know", ""]
     unknown.append("Whether a page that counts as present is any good. A cell is graded by headings and files, not by reading the prose.")
     if kinds_unsettled:

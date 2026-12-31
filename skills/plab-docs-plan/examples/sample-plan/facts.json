@@ -6,6 +6,7 @@
   "dirty": false,
   "map": {
     "source": "detected",
+    "file": "docs/internal/docs-map.md",
     "globs": {
       "human": [
         "README*",
@@ -526,11 +527,11 @@
     {
       "cell": "technical/discover",
       "kind_needed": "reference",
-      "proposed_path": ".claude/plab-ship.local.md",
+      "proposed_path": "docs/internal/docs-map.md",
       "reader": "technical",
       "evidence": "the repository does not have a documentation map, which tells tools which files are documentation",
       "evidence_rank": 2,
-      "key": "technical/discover|.claude/plab-ship.local.md"
+      "key": "technical/discover|docs/internal/docs-map.md"
     },
     {
       "cell": "technical/use",

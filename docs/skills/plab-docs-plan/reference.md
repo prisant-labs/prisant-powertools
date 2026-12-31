@@ -93,7 +93,7 @@ One file, `_output/plab-docs-plan/YYYY-MM-DD_<repo>_docs-plan.md`, in the projec
 
 | File | Purpose | When it is missing |
 |---|---|---|
-| `.claude/plab-ship.local.md` | The documentation map: which files are documentation, and for which reader. The [refresh reference](../plab-docs-refresh/reference.md#the-documentation-map) describes it | The skill guesses which files each reader needs, the plan proposes a map, and the missing map is a gap. A map that git ignores still counts |
+| `docs/internal/docs-map.md` | The documentation map: which files are documentation, and for which reader. The [refresh reference](../plab-docs-refresh/reference.md#the-documentation-map) describes it | The skill guesses which files each reader needs, the plan proposes a map, and the missing map is a gap. A map that git ignores still counts, but nobody else gets it |
 | `AGENTS.md` | The cold reader's only source | It is a gap, and no question is asked. The same holds for one that cannot be read |
 | Earlier plans in `_output/plab-docs-plan/` | The gap ids | Gaps are numbered from `gap-01` |
 

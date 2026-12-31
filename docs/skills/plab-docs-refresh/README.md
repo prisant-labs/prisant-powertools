@@ -1,6 +1,6 @@
 # plab-docs-refresh
 
-**Version:** 1.1.1
+**Version:** 1.2.0
 **Source:** [`skills/plab-docs-refresh/`](../../../skills/plab-docs-refresh/)
 
 Find the statements in your documentation that are no longer true, and correct the ones a script can prove. Every flag, file and limit is in the [reference](reference.md), and real runs are in the [examples](examples.md).
@@ -54,7 +54,7 @@ If you do not have the plugin yet, [install it](../../../README.md#-quick-start)
 
 The skill needs to know which files are documentation. Without a map of its own, a repository gets the default one, and pages that describe some other project can then be reported as false. The skill stops and tells you when there is no map.
 
-Create `.claude/plab-ship.local.md` in the repository. Each line lists the files for one kind of reader, and a line you leave out keeps its default:
+Create `docs/internal/docs-map.md` in the repository. Each line lists the files for one kind of reader, and a line you leave out keeps its default:
 
 ```markdown
 ---
@@ -72,7 +72,7 @@ python <plugin folder>/lib/docs-map.py --repo .
 ```
 <!-- not run: it holds a placeholder that the reader replaces -->
 
-The first line reads `source: settings` when the file was found, and each line after it names a reader and a page.
+The first line reads `source: settings` when the file was found, and each line after it names a reader and a page. Commit the map, so that everyone who works on the repository gets it.
 
 ## How to tell it worked
 

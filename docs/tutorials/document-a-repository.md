@@ -78,7 +78,7 @@ Start Claude Code in the `tally` folder, and type:
 After a minute or two, the reply says that the plan has 18 gaps and where the plan is. The reply can be long. Look for a question in words like these:
 
 ```text
-The repository has no documentation map. Do you want me to save the map the plan proposes as `.claude/plab-ship.local.md`?
+The repository has no documentation map. Do you want me to save the map the plan proposes as `docs/internal/docs-map.md`?
 ```
 
 The words will differ a little each time, because Claude writes them. The map is a short file that says which files are documentation, and for whom. Answer:
@@ -97,10 +97,10 @@ Open the plan. It is the only file in `_output/plab-docs-plan/`, and its name st
 
 This is the gap you met in step 1. The plan lists 17 other gaps. A project this small does not need them all filled, and choosing is your job and not the skill's. We will fill this one. If its number is not `gap-07` in your plan, use your number from here on.
 
-Claude then says that the map is saved. It may also ask whether to commit the map or to ignore it. You do not need to answer, because you will commit it yourself. Claude Code is using your terminal, so open a second one in the `tally` folder and run this there:
+Claude then says that the map is saved. It may also offer to commit the map. You do not need to answer, because you will commit it yourself. Claude Code is using your terminal, so open a second one in the `tally` folder and run this there:
 
 ```bash
-git add .claude
+git add docs/internal/docs-map.md
 git commit -m "Add a documentation map"
 ```
 <!-- not run: the map is made by Claude, so it exists only when you follow the tutorial -->
