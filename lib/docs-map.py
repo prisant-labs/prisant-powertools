@@ -12,8 +12,9 @@ replaces that layer's default whole. The older location,
 `.claude/plab-ship.local.md`, is read when the new one has no such line, so a map
 saved before the move keeps working. Without either, DEFAULT_MAP applies and the
 map reports `source: detected`. `settings_file` names the file that was read, or
-the place to save one. The map is a setting, so it is never one of the pages it
-sorts, whatever its own globs say.
+the place to save one. The map is a setting, so at `docs/internal/docs-map.md` it
+is never one of the pages it sorts, although `docs/internal/*` matches it. A map
+at the older location goes where its own globs put it, as it always did.
 
 In these globs `*` also matches `/`, because Python's `fnmatch` is used.
 
@@ -111,7 +112,7 @@ def matches(path, globs):
 
 def layer_of(path, globs):
     """`not-docs`, the one layer the path belongs to, or None when nothing matches."""
-    if path in SETTINGS_FILES:
+    if path == SETTINGS_FILES[0]:
         return "not-docs"
     if matches(path, globs["not-docs"]):
         return "not-docs"

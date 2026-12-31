@@ -146,7 +146,9 @@ def main():
                   and data["globs"]["human"] == ["README.md", "docs/guide.md"], data)
             check("the map is a setting and never one of the pages it lists",
                   MAP not in [r["path"] for r in module.mapped_files(repo)] and map_is_no_page_holds(module)[0])
-            counted = mutate(source, "    if path in SETTINGS_FILES:\n        return \"not-docs\"\n", "")
+            counted = mutate(source, "    if path == SETTINGS_FILES[0]:\n        return \"not-docs\"\n", "")
+            check("a map at the older location goes where its own globs put it",
+                  module.layer_of(OLD_MAP, dict(module.DEFAULT_MAP, agentic=[OLD_MAP])) == "agentic")
             check("canary: without that rule, the map counts as a page", not map_is_no_page_holds(counted)[0])
 
             write(repo, MAP, "---\nhuman: README.md\n---\n")
