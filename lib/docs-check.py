@@ -825,7 +825,7 @@ def analyse(root, budgets=None, everything=False, only=None):
     scope = judge_scope(repo, parsed, everything)
     return {"schema": SCHEMA, "repo": repo.root.name,
             "head": git(repo.root, "rev-parse", "-q", "--verify", "HEAD", ok=(0, 1)).strip() or None,
-            "map": {"source": repo.map["source"]}, "latest_version_tag": scope["tag"], "findings": found,
+            "map": {"source": repo.map["source"], "file": repo.map["settings_file"], "problems": repo.map["problems"]}, "latest_version_tag": scope["tag"], "findings": found,
             "gate_gaps": [f["id"] for f in found if f["gate"]], "judge_scope": scope,
             "checked": {"documents": len(parsed), "rules": [name for name, _ in RULES], "skills": len(repo.skills),
                         "budgets": "configured" if repo.budgets else "not configured"}}
@@ -851,6 +851,8 @@ def subtract(result, baseline_path):
 
 
 def show(result):
+    for p in result["map"]["problems"]:
+        print("MAP PROBLEM  %s:%d  %s" % (p["file"], p["line"], p["what"]))
     for f in result["findings"]:
         print("%s:%d  %s  %s  %s" % (f["file"], f["line"], f["rule"], f["status"], f["claim"].strip()[:100]))
         print("    %s: %s" % (f["span"] if "`" in f["span"] else "`%s`" % f["span"], f["evidence"]))

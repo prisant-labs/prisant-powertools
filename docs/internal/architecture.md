@@ -54,7 +54,8 @@ Most skills stand alone. These links are the exceptions, and changing one side m
 |---|---|
 | The session log format, with its rules in `lib/session-logs.py` | `plab-wrap-session` writes the log, and `plab-continue-session` reads it |
 | `skills/plab-resolve-open-items/scripts/gather-backlog.py` | `plab-current-status` and `plab-ship` run it to read open decisions |
-| The documentation map in `lib/docs-map.py` | `plab-ship` and the three docs skills |
+| The documentation map in `lib/docs-map.py`, whose place is [ADR 5](decisions/0005-documentation-map-location.md) (documentation map location) | `plab-ship`, `plab-wrap-session` and the three docs skills. All of them ask its `layer_of` whether a file is a document, so none may read the patterns itself |
+| `references/write-a-documentation-map.md` | `plab-docs-plan`, `plab-docs-refresh` and `plab-ship`, when they offer or correct a map |
 | Status snapshots from `plab-current-status` | `plab-project-pulse` reads them instead of sending an agent into the repository |
 | `references/decisions-section.md` | `plab-spec`, `plab-strategy-brief`, `plab-release-plan` and `plab-resolve-open-items` |
 | The documentation standard in `skills/plab-ship/references/` | `plab-ship`, and `plab-docs-write` for its cold reader |

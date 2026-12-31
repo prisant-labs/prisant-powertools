@@ -1,0 +1,11 @@
+source: settings, from `docs/internal/docs-map.md`
+agentic    .claude/CLAUDE.md
+agentic    AGENTS.md
+human      CHANGELOG.md
+technical  CONTRIBUTING.md
+human      README.md
+human      docs/guides/export.md
+human      docs/install.md
+technical  docs/internal/architecture.md
+technical  docs/internal/decisions/0001-use-sqlite.md
+CLEAN: `docs/internal/docs-map.md` sorts 9 documents: 4 human, 3 technical, 2 agentic

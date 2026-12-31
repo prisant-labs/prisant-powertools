@@ -1,0 +1,6 @@
+AGENTS.md
+README.md
+docs/install.md
+docs/internal/architecture.md
+docs/internal/docs-map.md
+tests/README.md

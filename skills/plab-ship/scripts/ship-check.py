@@ -312,18 +312,19 @@ def git(repo, *args):
     return r.returncode, r.stdout
 
 
-def not_docs(repo):
-    """The repository's own `not-docs` globs, from the map derive-ship-facts.py reports, plus `_local/`."""
+def left_out(repo):
+    """A test for paths that are not documents: the map's own rule, which every other tool uses, and `_local/`."""
     if not DOCS_MAP_PATH.is_file():
         raise Broken("the shared documentation map is missing: %s" % DOCS_MAP_PATH)
     spec = importlib.util.spec_from_file_location("plab_docs_map", DOCS_MAP_PATH)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return [*module.doc_map(repo)["globs"]["not-docs"], "_local/*"]
+    globs = module.doc_map(repo)["globs"]
+    return lambda path: path.startswith("_local/") or module.layer_of(path, globs) == "not-docs"
 
 
 def is_doc(path, excluded):
-    return path.lower().endswith(DOC_SUFFIXES) and not any(fnmatch(path, g) for g in excluded)
+    return path.lower().endswith(DOC_SUFFIXES) and not excluded(path)
 
 
 def is_code(path):
@@ -339,7 +340,7 @@ def r8_diff(path, text, repo):
     if repo is None:
         return []
     out = []
-    excluded = not_docs(repo)
+    excluded = left_out(repo)
     blocks = doc_blocks(text)
     for row in merged_rows(text):
         changed = changed_files(repo, row)
@@ -490,7 +491,8 @@ def _build_fixture(repo):
                   # The second line is an anti-canary: a flag quoted in a string defines nothing,
                   # and ship-check.py's own fixture is exactly that case.
                   "tool.py": "parser.add_argument('--example-flag')\nTEXT = \"parser.add_argument('--quoted-flag')\"\n",
-                  # Three files the documentation map leaves out, so the record need not list them.
+                  # The map itself, which is a setting, and three files that it leaves out: the record need not list them.
+                  "docs/internal/docs-map.md": "---\nagentic: AGENTS.md\n---\n",
                   "docs/internal/release-plans/_unassigned/X-01_x/spec.md": "# A planning file\n",
                   "docs/internal/ideas/note.md": "# An idea note\n",
                   "evals/case/prompt.md": "An eval prompt is not a document.\n"})
@@ -577,7 +579,7 @@ def self_test():
             if not [f for f in check(logical, mutated, tmp) if f.startswith(rule_id + ":")]:
                 raise Broken("self-test: rule %s did not fail its mutation, so it cannot be trusted" % rule_id)
         # A repository whose own map keeps planning files in must list them, which proves R8 reads the map.
-        _write(tmp, {".claude/plab-ship.local.md": "---\nnot-docs: evals/*\n---\n"})
+        _write(tmp, {"docs/internal/docs-map.md": "---\nnot-docs: evals/*\n---\n"})
         if not [f for f in check(logical, real, tmp) if f.startswith("R8:") and "X-01_x/spec.md" in f]:
             raise Broken("self-test: R8 ignored the repository's own documentation map")
     return len({m[0] for m in mutations} | {m[0] for m in repo_mutations})

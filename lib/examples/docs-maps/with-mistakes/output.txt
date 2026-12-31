@@ -1,0 +1,12 @@
+source: settings, from `docs/internal/docs-map.md`
+human      README.md
+human      docs/install.md
+human      docs/internal/architecture.md
+PROBLEM  docs/internal/docs-map.md:2  `Human` is not one of `human`, `technical`, `agentic` and `not-docs`, so this line was not read
+PROBLEM  docs/internal/docs-map.md:4  a list with one item on each line is not read. Put every pattern on one line after the name, with commas between them
+PROBLEM  docs/internal/docs-map.md:5  `"AGENTS.md"` has quotes, which are read as part of the name. Remove them
+PROBLEM  docs/internal/docs-map.md:6  `tests/` is a folder, and a pattern names files. Write `tests/*`
+PROBLEM  docs/internal/docs-map.md:2  `Human` is not one of `human`, `technical`, `agentic` and `not-docs`, so this line was not read
+PROBLEM  docs/internal/docs-map.md:4  a list with one item on each line is not read. Put every pattern on one line after the name, with commas between them
+PROBLEM  docs/internal/docs-map.md:5  `"AGENTS.md"` has quotes, which are read as part of the name. Remove them
+PROBLEM  docs/internal/docs-map.md:6  `tests/` is a folder, and a pattern names files. Write `tests/*`

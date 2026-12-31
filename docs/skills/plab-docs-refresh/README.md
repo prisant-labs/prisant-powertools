@@ -54,25 +54,7 @@ If you do not have the plugin yet, [install it](../../../README.md#-quick-start)
 
 The skill needs to know which files are documentation. Without a map of its own, a repository gets the default one, and pages that describe some other project can then be reported as false. The skill stops and tells you when there is no map.
 
-Create `docs/internal/docs-map.md` in the repository. Each line lists the files for one kind of reader, and a line you leave out keeps its default:
-
-```markdown
----
-human: README.md, docs/*.md, CHANGELOG.md
-technical: docs/internal/architecture.md
-agentic: AGENTS.md, CLAUDE.md
-not-docs: docs/archive/*
----
-```
-
-To see which files it selects, run the plugin's map script in that repository. The [README](../../../README.md#-quick-start) says where the plugin's folder is:
-
-```bash
-python <plugin folder>/lib/docs-map.py --repo .
-```
-<!-- not run: it holds a placeholder that the reader replaces -->
-
-The first line reads `source: settings` when the file was found, and each line after it names a reader and a page. Commit the map, so that everyone who works on the repository gets it.
+Follow [How to write a documentation map](../../documentation-map/README.md). It takes a few minutes, and the [examples](../../documentation-map/examples.md) have a map for most kinds of repository. Leave out plans and archived pages with special care, because this skill can correct any page that the map names.
 
 ## How to tell it worked
 
@@ -87,6 +69,7 @@ The first line reads `source: settings` when the file was found, and each line a
 | ``REFUSED: `main` is the default branch, so nothing was applied. Create a branch and run again.`` | Corrections are never committed to the default branch | The report is still written. Let the skill create a branch when it offers, or create one yourself |
 | `REFUSED: no branch is checked out, so nothing was applied.` | You are on a detached commit | Run `git switch` to a branch |
 | A finding marked Held, with `the file has uncommitted edits` | The skill does not mix its corrections with your work in progress | Commit or undo your edit, then run again |
+| A finding marked Held, with `the documentation map leaves this page out now` | The map changed after the check, and the page is no longer the skill's to correct | Run again |
 | A finding marked Held, with `the line has changed since the report` | Someone edited the page after the check read it | Run again |
 | A finding marked Held, with `only the maintainer or /plab-ship edits a changelog` | The skill never edits a changelog | Correct the line yourself |
 | `BROKEN: ...` | A script could not read its input or could not prove its own rules | Nothing was checked. Fix the cause it names, and do not read it as a clean result |

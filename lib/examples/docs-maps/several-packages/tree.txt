@@ -1,0 +1,14 @@
+.claude/CLAUDE.md
+AGENTS.md
+CHANGELOG.md
+README.md
+docs/internal/docs-map.md
+docs/internal/release.md
+packages/api/AGENTS.md
+packages/api/ARCHITECTURE.md
+packages/api/README.md
+packages/api/docs/errors.md
+packages/api/vendor/yaml/README.md
+packages/web/README.md
+packages/web/src/index.ts
+packages/web/test/README.md

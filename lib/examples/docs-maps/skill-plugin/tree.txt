@@ -1,0 +1,15 @@
+.claude/CLAUDE.md
+AGENTS.md
+CHANGELOG.md
+README.md
+docs/internal/architecture.md
+docs/internal/docs-map.md
+docs/internal/release-plans/INDEX.md
+docs/internal/release-plans/v1/spec.md
+docs/skills/greet/README.md
+evals/greet/prompt.md
+lib/README.md
+skills/greet/HISTORY.md
+skills/greet/SKILL.md
+skills/greet/examples/hello.md
+skills/greet/references/tone.md

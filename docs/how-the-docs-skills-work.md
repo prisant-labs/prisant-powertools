@@ -54,7 +54,7 @@ They do not call each other. Each stops with its result, so you can read a plan 
 
 The guide says [where familiar pages fit](../references/documentation-guide.md#where-familiar-pages-fit), and most do. A runbook is a how-to, a glossary is a reference, and an architecture overview is an explanation.
 
-Some files are not documentation in this sense. A specification, a roadmap or a proposal records what someone intended at the time, and it is supposed to age. Correcting it would falsify the record. The report written after an outage is the same kind of record. The skills leave out the folders where this plugin keeps such files. If yours are elsewhere, name them on the `not-docs` line of the [documentation map](skills/plab-docs-refresh/reference.md#the-documentation-map).
+Some files are not documentation in this sense. A specification, a roadmap or a proposal records what someone intended at the time, and it is supposed to age. Correcting it would falsify the record. The report written after an outage is the same kind of record. The skills leave out the folders where this plugin keeps such files. If yours are elsewhere, name them on the `not-docs` line of the [documentation map](documentation-map/README.md).
 
 When a documentation page fits no type, the plan lists it as unclassified and moves on. That is not counted as a gap. You cannot add a type of your own. More types would make the one-job rule weaker, because almost any mixture could claim a name.
 

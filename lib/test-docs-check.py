@@ -252,6 +252,15 @@ def main():
         for caller in ("skills/plab-ship/SKILL.md", "skills/plab-wrap-session/SKILL.md", "skills/plab-audit/references/lenses/docs.md"):
             check("%s runs the documentation check" % caller, "lib/docs-check.py" in (HERE.parent / caller).read_text(encoding="utf-8"))
 
+        # A mistake in the map is shown, because every finding rests on the map.
+        (repo / "docs" / "internal").mkdir(parents=True, exist_ok=True)
+        (repo / "docs" / "internal" / "docs-map.md").write_text("---\nhuman:\n  - docs/*\n---\n", encoding="utf-8")
+        code, out = run("--repo", repo, "--report-only")
+        check("a mistake in the documentation map is shown", "MAP PROBLEM  docs/internal/docs-map.md:3" in out, out[:300])
+        code, out = run("--repo", repo, "--json")
+        check("the facts carry it too", json.loads(out)["map"]["problems"][0]["line"] == 3, out[:300])
+        (repo / "docs" / "internal" / "docs-map.md").unlink()
+
         # Broken inputs, and this repository.
         (tmp / "plain").mkdir()
         check("a folder that is not a repository is broken", run("--repo", tmp / "plain")[0] == 2)

@@ -143,6 +143,14 @@ def main(tmp):
     check("the cell names the map that was read", "docs/internal/docs-map.md" in json.dumps(cell(f, "technical/discover")["files"]), cell(f, "technical/discover"))
     check("the proposed text is a map that the tools can read", f["map"]["source"] == "settings" and f["map"]["proposed_text"] is None and len(f["inventory"]) == 1, f["map"])
 
+    # A map that is there and cannot be used is a map to correct, never one to replace.
+    broken = facts(make(tmp, "brokenmap", {"docs/a.md": "# A\n\n" + W, "docs/internal/docs-map.md": "---\nHuman: docs/*\n---\n"}))
+    why = [g["evidence"] for g in broken["gap_candidates"] if g["proposed_path"] == "docs/internal/docs-map.md"]
+    check("a map with a mistake is named with its problem", broken["map"]["exists"] and any("`Human`" in p["what"] for p in broken["map"]["problems"]), broken["map"])
+    check("its gap says the file is there", len(why) == 1 and "is there" in why[0], why)
+    code, said = run(Path(tmp) / "brokenmap")
+    check("the summary prints the problem", "PROBLEM  docs/internal/docs-map.md:2" in said, said)
+
     # AC-8: version numbers and stale claims belong to other tools.
     base = {"README.md": "# A\n\n## Quick start\n\n" + W, "library.json": '{"version": "1.0.0"}'}
     clean = facts(make(tmp, "clean", base))
@@ -227,6 +235,12 @@ def main(tmp):
     check("a gap whose evidence holds a bar keeps its id", facts(full, "--plans", plan.parent)["previous_gaps"] == {"agentic/use|AGENTS.md": "gap-08"})
     plan.write_text("| gap-01 | technical/discover | reference | `.claude/plab-ship.local.md` | technical | none | 2 |\n", encoding="utf-8")
     check("a map gap from a plan that proposed the older location keeps its id", facts(full, "--plans", plan.parent)["previous_gaps"] == {"technical/discover|docs/internal/docs-map.md": "gap-01"})
+    row = "| gap-%s | technical/discover | reference | `%s` | technical | none | 2 |\n"
+    plan.write_text(row % ("03", "docs/internal/docs-map.md") + row % ("17", ".claude/plab-ship.local.md"), encoding="utf-8")
+    both = facts(full, "--plans", plan.parent)
+    check("when a plan names both places, the first id stays and the highest number is remembered", (both["previous_gaps"], both["last_gap"]) == ({"technical/discover|docs/internal/docs-map.md": "gap-03"}, 17), both["previous_gaps"])
+    plan.write_text("## Answer\n\n```text\n" + row % ("07", ".claude/plab-ship.local.md") + "```\n\n## Gaps\n\n" + row % ("02", "docs/internal/docs-map.md") + "\n## Inventory\n\n" + row % ("05", "docs/x.md"), encoding="utf-8")
+    check("only the Gaps table gives ids, not a row quoted elsewhere", facts(full, "--plans", plan.parent)["previous_gaps"] == {"technical/discover|docs/internal/docs-map.md": "gap-02"})
     loose = Path(tmp) / "loose"
     loose.mkdir()
     code, said = run(loose, env=dict(ENV, GIT_CEILING_DIRECTORIES=str(tmp)))

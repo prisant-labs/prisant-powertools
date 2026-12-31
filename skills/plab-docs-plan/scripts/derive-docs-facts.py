@@ -218,13 +218,16 @@ def surfaces(sources, pages, tracked):
 def previous_gaps(path, moved):
     """The ids of an earlier plan's gap table, by cell and proposed path, and the highest number it knows was ever given.
     `moved` maps a path an earlier version proposed to the one proposed now, so the gap keeps its id."""
-    out, text = {}, Path(path).read_text(encoding="utf-8")
-    for line in text.splitlines():
+    out, numbers, text = {}, [0], Path(path).read_text(encoding="utf-8")
+    # Only the Gaps table gives an id. A row quoted in another section does not.
+    table = re.split(r"^## Gaps[ ]*$", text, maxsplit=1, flags=re.M)[-1].split("\n## ")[0]
+    for line in table.splitlines():
         cells = [c.strip().replace("\\|", "|").strip("`") for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
         if len(cells) == 7 and re.fullmatch(r"gap-\d{2,}", cells[0]):
-            out["%s|%s" % (cells[1], moved.get(cells[3], cells[3]))] = cells[0]
+            numbers.append(int(cells[0][4:]))
+            out.setdefault("%s|%s" % (cells[1], moved.get(cells[3], cells[3])), cells[0])
     last = re.search(r"^last-gap: (\d+)$", text, re.M)
-    return out, max([int(last.group(1)) if last else 0] + [int(i[4:]) for i in out.values()])
+    return out, max(numbers + [int(last.group(1)) if last else 0])
 
 
 def newest_plan(folder, name):
@@ -252,6 +255,9 @@ def derive(repo, previous=None, plans=None):
     unreadable = []
     pages = [Page(repo, m["path"], m["layer"], kinds, signals, unreadable) for m in mapped]
     rows, gaps = grade(cells, pages, tracked, found_map["settings_file"] if found_map["source"] == "settings" else None)
+    for g in gaps:
+        if g["proposed_path"] == docs_map.SETTINGS_FILES[0] and found_map["exists"]:
+            g["evidence"] = "`%s` is there, but no line in it could be used" % found_map["settings_file"]
     surface, more = surfaces(sources, pages, tracked)
     gaps += more
 
@@ -273,7 +279,7 @@ def derive(repo, previous=None, plans=None):
     return {
         "schema": 1, "repo": repo_name(repo), "commit": commit, "branch": git(repo, "branch", "--show-current").strip() or None,
         "dirty": bool(git(repo, "status", "--porcelain").strip()),
-        "map": {"source": found_map["source"], "file": found_map["settings_file"], "globs": globs, "proposed_text": proposed},
+        "map": {"source": found_map["source"], "file": found_map["settings_file"], "exists": found_map["exists"], "problems": found_map["problems"], "globs": globs, "proposed_text": proposed},
         "inventory": [x.row() for x in pages], "cells": rows, "surfaces": surface,
         "mixed": {"pages": [{"path": x.path, "kinds_found": x.kind["kinds_found"]} for x in pages if x.kind["mixed"]],
                   "clean": sum(1 for x in pages if x.kind["kind"] != "unclassified" and not x.kind["mixed"])},
@@ -309,7 +315,7 @@ def main(argv=None):
     except (Broken, OSError, UnicodeDecodeError, subprocess.TimeoutExpired) as exc:
         print("BROKEN: %s" % exc)
         return 2
-    print(text if args.json else summary(facts))
+    print(text if args.json else "\n".join([summary(facts)] + ["PROBLEM  %s:%d  %s" % (p["file"], p["line"], p["what"]) for p in facts["map"]["problems"]]))
     return 0
 
 

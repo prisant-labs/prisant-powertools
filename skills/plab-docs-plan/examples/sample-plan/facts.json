@@ -7,6 +7,8 @@
   "map": {
     "source": "detected",
     "file": "docs/internal/docs-map.md",
+    "exists": false,
+    "problems": [],
     "globs": {
       "human": [
         "README*",

@@ -38,7 +38,7 @@ python <skill>/../../lib/docs-check.py --repo <project root> --json > <temp>/fac
 
 Add `--all` when the maintainer passed it. Exit 1 means there are findings, and is normal. On exit 2, report the cause and stop. Never call a document checked after exit 2.
 
-When `map.source` is not `settings`, stop and say so before going on. Without a documentation map of its own, a repository gets many false claims. Offer to write `docs/internal/docs-map.md`, to be committed, in the format `lib/docs-map.py` describes, and continue only if the maintainer says to.
+When `map.source` is not `settings`, or `map.problems` is not empty, stop and say so before going on. Without a sound documentation map, this skill can correct a page that nobody meant it to touch. Show each problem, or offer to write `docs/internal/docs-map.md`, as `../../references/write-a-documentation-map.md` says. After the map is written or corrected, run this step's command again and use only the new facts, because the old ones may name pages that the map now leaves out. Continue without a sound map only if the maintainer says to.
 
 ### 2. Judge
 

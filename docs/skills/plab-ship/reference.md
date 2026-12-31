@@ -175,18 +175,9 @@ The twelve cells, and what each one asks of a change, are in [`references/docume
 
 ### The documentation map
 
-A map at `docs/internal/docs-map.md`, or at the older `.claude/plab-ship.local.md`, has up to four lines of comma-separated globs between two `---` lines. A line that you leave out keeps its default. In a glob, `*` also matches `/`.
+The map at `docs/internal/docs-map.md` says which files are documents, and for which reader. Its format is in the [documentation map reference](../../documentation-map/reference.md). The built-in patterns leave out specs, plans, release plans and idea notes under `docs/internal/`, because they record what was intended and are supposed to age.
 
-```markdown
----
-human: README.md, CHANGELOG.md, docs/skills/*
-technical: docs/internal/*, docs/status-skills.md
-agentic: AGENTS.md, CLAUDE.md, skills/*/SKILL.md, skills/*/references/*
-not-docs: evals/*, */examples/*, docs/internal/release-plans/*/*, docs/internal/ideas/*
----
-```
-
-The detected map leaves out specs, plans, release plans and idea notes under `docs/internal/`, because they record what was intended and are supposed to age. A `not-docs` line in your own map replaces the detected one whole, so repeat those globs if you want them. Where the map came from a settings file, step 3 also runs `lib/docs-check.py`, which reads and never writes. The skill fixes each finding in a document that the branch changed, names every other finding in one line under Unverified, and never lets one block a merge. When that check exits 2, the skill records "docs check: broken". Without a map of its own, it records "docs check: not run, no documentation map".
+Where the map came from a settings file, step 3 also runs `lib/docs-check.py`, which reads and never writes. The skill fixes each finding in a document that the branch changed, names every other finding in one line under Unverified, and never lets one block a merge. When that check exits 2, the skill records "docs check: broken". Without a map of its own, it records "docs check: not run, no documentation map". A mistake in the map is named under Unverified.
 
 ## Scripts
 

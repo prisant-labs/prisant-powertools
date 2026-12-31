@@ -251,6 +251,14 @@ def test_guards(tmp):
     code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {"no-such-id": "y"}))
     check("an unknown id is refused", code == 1 and "no finding has the id" in said, said)
 
+    repo, _, out = start(tmp, "remapped")
+    write(repo / "docs" / "internal" / "docs-map.md", "---\nnot-docs: docs/log.md\n---\n")
+    dc.fixture_git(repo, "add", "-A")
+    dc.fixture_git(repo, "commit", "-q", "-m", "the map now leaves the page out")
+    code, said = run(HERE / "apply-fixes.py", "apply", "--repo", repo, "--run", out, "--answers", answers(tmp, {fid: "y"}))
+    check("a page that the map leaves out by now is held", code == 0 and "documentation map" in read_json(out)["run"]["held"].get(fid, "")
+          and JUDGED["quote"] in (repo / "docs/log.md").read_text(encoding="utf-8"), said)
+
     repo, _, out = start(tmp, "crlf")
     page = repo / "docs" / "log.md"
     page.write_bytes(page.read_bytes().replace(b"\n", b"\r\n"))
@@ -272,7 +280,8 @@ def test_guards(tmp):
     source = (HERE / "apply-fixes.py").read_text(encoding="utf-8")
     guard = "if n < len(bodies) and bodies[n] == old:"
     mutant = tmp / "mutant.py"
-    write(mutant, source.replace(guard, "if n < len(bodies):"))
+    here = 'Path(__file__).resolve().parents[3] / "lib" / "docs-map.py"'
+    write(mutant, source.replace(guard, "if n < len(bodies):").replace(here, "Path(%r)" % str(HERE.parents[2] / "lib" / "docs-map.py")))
     repo, _, out = start(tmp, "mutant")
     write(repo / "docs" / "log.md", "# Log\n\nA different sentence that nobody reported.\n")
     dc.fixture_git(repo, "commit", "-q", "-am", "the page is rewritten")

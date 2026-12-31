@@ -44,11 +44,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+DOCS_MAP_PATH = Path(__file__).resolve().parents[3] / "lib" / "docs-map.py"
 KINDS = ("self-promise", "tense")
 CONFIDENCE = ("high", "medium", "low")
 BATCH_BYTES = 120_000
@@ -217,8 +219,22 @@ def take_answers(run, answers):
     return chosen
 
 
-def held_reason(repo, finding, root_files):
+def left_out_now(repo):
+    """A test for pages that the documentation map leaves out as it is now, because the map may have been corrected since the check."""
+    if not DOCS_MAP_PATH.is_file():
+        raise Broken("the shared documentation map is missing: %s" % DOCS_MAP_PATH)
+    spec = importlib.util.spec_from_file_location("plab_docs_map", DOCS_MAP_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    globs = module.doc_map(repo)["globs"]
+    return lambda path: module.layer_of(path, globs) not in module.LAYER_ORDER
+
+
+def held_reason(repo, finding, root_files, left_out):
     path = finding["file"]
+    # A document with a size limit is measured even when the map leaves it out.
+    if finding["rule"] != "budget-over" and left_out(path):
+        return "the documentation map leaves this page out now; run the check again"
     if Path(path).name.upper().startswith("CHANGELOG"):
         return "only the maintainer or /plab-ship edits a changelog"
     if path not in root_files:
@@ -248,9 +264,9 @@ def apply(repo, run, answers, dry):
     before = git(repo, "status", "--porcelain")
 
     # Two findings on one line can share one corrected line, so group by the edit.
-    edits, held = {}, {}
+    edits, held, left_out = {}, {}, left_out_now(repo)
     for f in chosen:
-        reason = held_reason(repo, f, root_files)
+        reason = held_reason(repo, f, root_files, left_out)
         key = (f["file"], None if reason else locate(lines_of(Path(repo) / f["file"]), f))
         if reason is None and key in edits and edits[key][0] != f["fix"]["new"]:
             reason = "another fix changes the same line; run again after it lands"
