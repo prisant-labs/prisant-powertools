@@ -219,7 +219,9 @@ def previous_gaps(path, moved):
     """The ids of an earlier plan's gap table, by cell and proposed path, and the highest number it knows was ever given.
     `moved` maps a path an earlier version proposed to the one proposed now, so the gap keeps its id."""
     out, numbers, text = {}, [0], Path(path).read_text(encoding="utf-8")
-    for line in text.splitlines():
+    # Only the Gaps table gives an id. A row quoted in another section does not.
+    table = re.split(r"^## Gaps[ ]*$", text, maxsplit=1, flags=re.M)[-1].split("\n## ")[0]
+    for line in table.splitlines():
         cells = [c.strip().replace("\\|", "|").strip("`") for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
         if len(cells) == 7 and re.fullmatch(r"gap-\d{2,}", cells[0]):
             numbers.append(int(cells[0][4:]))

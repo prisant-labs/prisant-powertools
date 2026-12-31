@@ -239,6 +239,8 @@ def main(tmp):
     plan.write_text(row % ("03", "docs/internal/docs-map.md") + row % ("17", ".claude/plab-ship.local.md"), encoding="utf-8")
     both = facts(full, "--plans", plan.parent)
     check("when a plan names both places, the first id stays and the highest number is remembered", (both["previous_gaps"], both["last_gap"]) == ({"technical/discover|docs/internal/docs-map.md": "gap-03"}, 17), both["previous_gaps"])
+    plan.write_text("## Answer\n\n```text\n" + row % ("07", ".claude/plab-ship.local.md") + "```\n\n## Gaps\n\n" + row % ("02", "docs/internal/docs-map.md") + "\n## Inventory\n\n" + row % ("05", "docs/x.md"), encoding="utf-8")
+    check("only the Gaps table gives ids, not a row quoted elsewhere", facts(full, "--plans", plan.parent)["previous_gaps"] == {"technical/discover|docs/internal/docs-map.md": "gap-02"})
     loose = Path(tmp) / "loose"
     loose.mkdir()
     code, said = run(loose, env=dict(ENV, GIT_CEILING_DIRECTORIES=str(tmp)))

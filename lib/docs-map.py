@@ -87,16 +87,19 @@ def never_matches(glob, tracked):
     """Why a pattern that matches nothing now can never match, or None. A pattern for a page not yet written is fine."""
     if matches_any(glob, tracked):
         return None
-    if re.search(r"\s#", glob):
+    if re.search(r"(?:^|\s)#", glob):
         return "`%s` holds a comment. Put a comment on a line of its own that starts with `#`" % glob
     if glob[0] in "\"'" or glob[-1] in "\"'":
         return "`%s` has quotes, which are read as part of the name. Remove them" % glob
-    if (glob[0] == "[" and ("]" not in glob or glob[-1] == "]")) or (glob[-1] == "]" and "[" not in glob):
+    # A YAML list leaves one lone bracket on its first and last pattern, or one pair around a single one. `[Rr]eadme.md` is a pattern.
+    if (glob[0] == "[" and "]" not in glob) or (glob[-1] == "]" and "[" not in glob) or re.fullmatch(r"\[[^\[\]]*\]", glob):
         return "`%s` has a bracket from a YAML list. Write the patterns with commas between them and no brackets" % glob
     if "\\" in glob:
         return "`%s` has a backslash. Write `/` between folders" % glob
     if glob.startswith(("./", "/", "../")):
         return "`%s` must be written from the repository's root, with nothing before the first name" % glob
+    if "//" in glob or {".", ".."} & set(glob.split("/")):
+        return "`%s` has an empty, `.` or `..` folder in it, and no file's path has one" % glob
     folder = glob.rstrip("/")
     if matches_any(folder + "/*", tracked):
         return "`%s` is a folder, and a pattern names files. Write `%s/*`" % (glob, folder)
@@ -154,10 +157,11 @@ def settings_map(repo, tracked):
     """What the first file that sets a reader says: (name, layers, problems, whether any file is there)."""
     chosen, layers, problems, there = None, None, [], []
     for name in SETTINGS_FILES:
-        found, said, exists = read_settings(repo, name, tracked)
-        if chosen and exists:
-            problems.append({"file": name, "line": 1, "what": "this older map is not read, because `%s` is. Delete it" % chosen})
+        if chosen:  # one map is enough, so an older one is noticed and never opened
+            if (Path(repo) / name).is_file():
+                problems.append({"file": name, "line": 1, "what": "this older map is not read, because `%s` is. Copy over anything you still need, so that one map is left" % chosen})
             continue
+        found, said, exists = read_settings(repo, name, tracked)
         problems += said
         if found:
             chosen, layers = name, found
@@ -218,6 +222,16 @@ def print_problems(found):
         print("PROBLEM  %s:%d  %s" % (p["file"], p["line"], p["what"]))
 
 
+def root_of(folder):
+    """The top of the repository that holds this folder, because a repository has one map. The folder itself when git cannot say."""
+    try:
+        r = subprocess.run(["git", "-C", str(folder), "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=GIT_ENV, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return folder
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else folder
+
+
 def report_check(found, files):
     print_problems(found)
     if not found["exists"]:
@@ -234,13 +248,14 @@ def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Print a repository's documentation map.")
-    parser.add_argument("--repo", default=".", help="the repository's root")
+    parser.add_argument("--repo", default=".", help="the repository, or a folder inside it")
     parser.add_argument("--json", action="store_true", help="print JSON instead of one line per document")
     parser.add_argument("--check", action="store_true", help="say whether the repository's own map is there and free of mistakes")
     args = parser.parse_args(argv)
     try:
-        files = mapped_files(args.repo)
-        result = {"doc_map": doc_map(args.repo), "mapped_files": files}
+        root = root_of(args.repo)
+        files = mapped_files(root)
+        result = {"doc_map": doc_map(root), "mapped_files": files}
     except (Broken, OSError) as exc:
         print("BROKEN: %s" % exc)
         return 2

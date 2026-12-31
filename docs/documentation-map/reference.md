@@ -44,7 +44,7 @@ A pattern is compared with a file's whole path from the repository's root, writt
 | `*/samples/*` | `kit/one/samples/a.md` | `samples/a.md` |
 | `doc?.md` | `docs.md` | `doc.md` |
 
-`*` matches any characters, including `/`. This differs from `.gitignore`, where `*` stops at a folder. `**` has no meaning of its own, so use `*`. `[ab]` matches one of the characters in the brackets.
+`*` matches any characters, including `/`. This differs from `.gitignore`, where `*` stops at a folder. `**` has no meaning of its own, so use `*`. `[ab]` matches one of the characters in the brackets, so `[Rr]eadme.md` matches both spellings.
 
 ## Which line wins
 
@@ -90,7 +90,7 @@ python <plugin folder>/lib/docs-map.py [--repo <folder>] [--check | --json]
 
 | Option | Default | Effect |
 |---|---|---|
-| `--repo <folder>` | The current folder | The repository to read |
+| `--repo <folder>` | The current folder | The repository to read. A folder inside it gives the same answer |
 | `--check` | Off | Prints only what is wrong, or one line that starts with `CLEAN` |
 | `--json` | Off | Prints everything as JSON, with the patterns and the problems |
 
@@ -118,12 +118,13 @@ Each problem names the file and the line. A line with a problem never stops the 
 | `holds a comment` | `human: README.md # people` | The comment on a line of its own, starting with `#` |
 | `has a backslash` | `docs\*` | `docs/*` |
 | `must be written from the repository's root` | `./docs/*` or `/docs/*` | `docs/*` |
+| `has an empty, ` | `docs//*` or `docs/./*` | `docs/*` |
 | `is a folder, and a pattern names files` | `docs` or `docs/` | `docs/*` |
 | `is set twice` | Two `human:` lines | One line with all the patterns |
 | `no line sets a reader` | No line could be used | At least one of the four lines |
 | `the file's name has other capitals` | Any capital letter in the file's name | `docs-map.md`, all lowercase, because Linux tells the two apart |
 | `was read in its place` | The map at the new place cannot be used, so the older one was | Correct the new one |
-| `this older map is not read` | There is a map in both places | Delete the older one |
+| `this older map is not read` | There is a map in both places | One map. Copy over what you still need, and then delete the older one. If git does not track it, there is no other copy |
 
 A pattern that matches nothing is not a problem by itself, because the page may not be written yet. It is reported only when it has one of the mistakes above.
 

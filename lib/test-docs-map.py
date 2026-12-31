@@ -100,6 +100,10 @@ WRITTEN = {
     "a name with an apostrophe that exists": ("---\nhuman: docs/what's new.md\n---\n", None),
     "a hidden byte-order mark, as Notepad can write": ("\ufeff---\nhuman: README.md\n---\n", None),
     "a pattern that matches nothing yet": ("---\nhuman: README.md, FAQ*\n---\n", None),
+    "character classes for a page not written yet": ("---\nhuman: README.md, [Ff][Aa][Qq].[Mm][Dd]\n---\n", None),
+    "a double slash": ("---\nhuman: README.md\nnot-docs: docs/internal//release-plans/*/*\n---\n", "an empty"),
+    "a dot folder in the middle": ("---\nhuman: docs/./guide.md\n---\n", "an empty"),
+    "a comment in place of a pattern": ("---\nhuman: README.md\nnot-docs: # keep plans untouched\n---\n", "comment"),
     "a capital letter in a name": ("---\nHuman: README.md\n---\n", "`Human`"),
     "a misspelled name": ("---\nhumans: README.md\ntechnical: docs/internal/*\n---\n", "`humans`"),
     "an underscore in not-docs": ("---\nnot_docs: a/*\nhuman: README.md\n---\n", "`not_docs`"),
@@ -217,10 +221,16 @@ def main():
             check("falling back past a broken map to an older one is said", any(OLD_MAP in s and "in its place" in s for s in said), said)
             write(repo, MAP, "---\nhuman: README.md\n---\n")
             said = [(p["file"], p["what"]) for p in module.doc_map(repo)["problems"]]
-            check("an older map that is ignored is said", len(said) == 1 and said[0][0] == OLD_MAP and "not read" in said[0][1], said)
+            check("an older map that is ignored is said, with no order to delete it", len(said) == 1 and said[0][0] == OLD_MAP and "not read" in said[0][1]
+                  and "elete" not in said[0][1], said)
+            read = module.read_settings
+            module.read_settings = lambda root, name, tracked: read(root, name, tracked) if name == MAP else 1 / 0
+            check("an older map that is not used is never opened", len(module.doc_map(repo)["problems"]) == 1)
+            module.read_settings = read
             (repo / OLD_MAP).unlink()
             rc, out = cli(repo, "--check")
             check("--check exits 0 on a good map", rc == 0 and out.startswith("CLEAN"), out)
+            check("a folder inside the repository gives the same answer", cli(repo / "docs", "--check") == (rc, out), cli(repo / "docs", "--check"))
             (repo / MAP).unlink()
             write(repo, "docs/internal/Docs-Map.md", "---\nhuman: README.md\n---\n")
             data = module.doc_map(repo)
@@ -247,7 +257,9 @@ def main():
                 for rel in text["tree.txt"].split():
                     write(tmp, rel, text["docs-map.md"] if rel == MAP else "# x\n")
                 git(tmp, "add", "-A")
-                said = cli(tmp)[1] + cli(tmp, "--check")[1]
+                runs = cli(tmp), cli(tmp, "--check")
+                said = runs[0][1] + runs[1][1]
+            check("the %s example exits as a script expects" % shape.name, [r[0] for r in runs] == [0, 1 if shape.name == "with-mistakes" else 0], runs)
             check("the %s example prints what its output.txt says" % shape.name, said == text["output.txt"], said)
             settings = text["docs-map.md"].split("\n---\n")[0]
             check("the examples page shows the %s map and its output" % shape.name, settings in page and all(line in page for line in text["output.txt"].splitlines()))

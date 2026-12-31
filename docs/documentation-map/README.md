@@ -117,7 +117,7 @@ The skills read the new place only from the version of the plugin that added it,
 | `PROBLEM  docs/internal/docs-map.md:2  ...` | Line 2 of the map has a mistake. The rest of the map was still used | Do what the message says. The [reference](reference.md#problems) lists every message |
 | `NO MAP: save one as ...` | There is no map in either place | Follow [Write it yourself](#write-it-yourself) |
 | `BROKEN: git could not list the tracked files of ...` | The folder is not a git repository | Go to the repository's folder. For a new project, run `git init` and add your files |
-| `this older map is not read` | You have a map in both places, and the new one wins | Copy over anything you still need, and delete the old one |
+| `this older map is not read` | You have a map in both places, and the new one wins | Copy over anything you still need, and then delete the old one. If git does not track it, there is no other copy |
 | A page is missing from the list | Git does not track it, it does not end in `.md`, or no line matches it | Run `git add` on it, or add a pattern for it |
 | An old plan is in the list | `docs/*` matches it, and `not-docs:` does not | Add its folder to `not-docs:`, such as `docs/plans/*` |
 | A technical page is listed as human | It matches only the `human:` line | Add it to `technical:`, which is tried first |
