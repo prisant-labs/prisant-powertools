@@ -2,7 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
-| 1.0.1 | 2026-12-31 | Unreleased | changed | The documentation map is read from `docs/internal/docs-map.md`, and from the older `.claude/plab-ship.local.md` when that is missing. |
+| 1.0.1 | 2026-12-31 | v0.20.0 | changed | The documentation map is read from `docs/internal/docs-map.md`, and from the older `.claude/plab-ship.local.md` when that is missing. |
 | 1.0.0 | 2026-12-15 | v0.18.0 | added | First version, specified by DS-02 (docs write). Fills one documentation gap with up to five pages, runs every command they show in a throwaway copy, has a newcomer agent try the pages for people, and commits each page behind a screen for private data. Manual invocation only. |
 
 ## 1.0.0 - 2026-12-15
