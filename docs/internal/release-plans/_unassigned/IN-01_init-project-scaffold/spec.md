@@ -82,7 +82,7 @@ This spec defines the version that closes those gaps. It covers creating files a
 
 ### Non-Goals
 
-1. **Reorganizing an existing `_local/` folder.** Moving files needs an inventory, a map of every path, a backup and the maintainer's written approval. That is a separate spec, planned as IN-02 (reorganize `_local/`) and not yet written. Until it is built, no version of this skill moves a file.
+1. **Reorganizing an existing `_local/` folder.** Moving files needs an inventory, a map of every path, a backup and the maintainer's written approval. That is a separate spec, IN-02 (reorganize `_local/`). Until it is built, no version of this skill moves a file.
 2. **A scaffold script.** The trial gave no reason for one, because the agent followed the file list exactly [S1, S2].
 3. **Creating application code.** `uv init`, `npm init`, `create-tauri-app` and similar tools do that better [S3].
 4. **Repairing other repositories.** That work was done separately, in one pull request per repository.
