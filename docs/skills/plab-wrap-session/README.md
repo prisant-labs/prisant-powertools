@@ -1,6 +1,6 @@
 # plab-wrap-session
 
-**Version:** 1.15.0
+**Version:** 1.15.1
 **Source:** [`skills/plab-wrap-session/`](../../../skills/plab-wrap-session/)
 
 Close a coding session with a log that the next session can start from. The skill reads git and the session, writes one log of what was done, what is unproven and what waits on you, adds a continuation prompt you can paste into a fresh session, and checks the repository for loose ends. It asks about those loose ends only after the log is written, in one batch. Every option, file and rule is in the [reference](reference.md), and real runs are in the [examples](examples.md).
@@ -75,6 +75,7 @@ The skill writes a deep log unless it records a reason for a lighter one. You ca
 | `error: the shared session-log rules are missing: <path>` | The plugin install is incomplete, so `derive-log-facts.py` stopped with exit 2 | Update or reinstall the plugin, then restart Claude Code |
 | `FINDINGS`, with one line for each problem | The log failed a gate of `check-log.py` | Fix each line it names, and run it again. [An example](examples.md#how-to-read-a-log-that-fails-its-check) shows the lines |
 | `BROKEN`, or exit code 2 | A gate could not prove itself, so the log was not checked | Never read it as clean. Fix the cause it names and run it again |
+| `BROKEN: <n> fact(s) could not be derived` at the top of the facts | A git command failed or ran out of time, often because the disk was busy. Those facts are unknown, not empty | Nothing, in most cases. The skill runs the named command again by hand, and the log names any fact it still could not read |
 | `date ... is not later than session-start ...` | The session's start time was written where the wrap's time belongs | Copy the time from the `date:` line of `derive-log-facts.py`'s output into the log's `date:`, rename the file to match, and check again |
 | `resumed-from is set, so resumed-from-outcome must be one of fulfilled, superseded, ignored` | The log carries one of the two resume fields without the other | Add the missing field, or remove the stray one if this session did not start with `/plab-continue-session` |
 | `session-id: null (no-session-id)` in the facts | The session's transcript could not be read, which is normal under Codex | Nothing. The log is still valid, without the session fields |

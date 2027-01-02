@@ -6,6 +6,8 @@ Detection is read-only. The four auto actions below are the only changes made wi
 
 As of `plab-wrap-session` 1.8.0 (W-02, derived log facts), each check's detection is a field in the single `derive-log-facts.py` invocation Evidence Gathering already runs (`--fetch` in deep and final modes); the wrap reads that field rather than running the commands below by hand. The commands stay documented here as the definition each field is a direct port of, and as what to run by hand if the script is ever unavailable.
 
+A field the script reports as `BROKEN` is a check that did not run, never a clean one. `references/evidence-gathering.md`, "When a fact is BROKEN", says what to do with it.
+
 ## Why this exists
 
 A wrap that only documents the session can leave the repo in a silently dangerous state: month-old uncommitted work, an unpulled remote that another checkout has been releasing from, docs describing versions that no longer exist. The motivating incident: this library's v1.6.0 was released 2026-07-25 from a second checkout while the primary machine sat unpulled with the same work uncommitted, and nothing surfaced the divergence until the next release attempt failed on a duplicate tag two weeks later. A `git fetch` at wrap time would have caught it the same day.

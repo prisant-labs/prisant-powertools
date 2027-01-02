@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A wrap no longer reports a failed git command as an empty result.** When git was slow, `/plab-wrap-session` could say that the working tree was clean, that no file had changed, or that every skill had changed since the last release. Version 1.15.1 marks each fact it could not read as `BROKEN`, names the command and the reason, and tells the agent to run it again or to record the gap. A failed fetch is no longer labelled as current remote state, and a wrap in a linked worktree says when it could not find the main checkout's log folder.
+- **Listing the files that git ignores has 40 seconds, not 20.** On a busy disk, a large `_local/` could take longer than the old limit, and the wrap then listed none of them without saying so.
+
 ## [0.20.0] - 2027-01-01
 
 A minor release. The documentation map, the short file that tells the docs skills which files are documentation, moves to `docs/internal/docs-map.md`, and a mistake in it is now reported and not ignored. Your existing maps keep working where they are. Update if you use the docs skills, `/plab-ship` or `/plab-wrap-session`.

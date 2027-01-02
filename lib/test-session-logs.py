@@ -162,7 +162,15 @@ def case_store_root(m, tmp: Path):
     s_wt, how_wt = m.store_root(wt)
     s_plain, how_plain = m.store_root(plain)
     want = (main / "_local" / "_session-logs").resolve()
+    original = m.run_git
+    m.run_git = lambda args, cwd, timeout=10: (124, "")
+    try:
+        _, how_slow = m.store_root(wt)
+    finally:
+        m.run_git = original
     return [
+        ("store_root: a timeout is not reported as a folder outside git",
+         "no answer" in how_slow and "not a git checkout" not in how_slow, f"got {how_slow}"),
         ("store_root: a normal checkout uses its own store",
          (s_main.resolve(), how_main) == (want, "checkout"), f"got {s_main}, {how_main}"),
         ("store_root: a linked worktree uses the main checkout's store (AC-9)",
