@@ -136,6 +136,8 @@ Detection is read-only. The five checks all read fields of the one `derive-log-f
 
 Quick and blocked modes run check 2 only, and the log says what was skipped.
 
+A check whose git command failed or ran out of time is shown as `BROKEN`, with the command and the reason, and never as an empty result. The skill runs that command once by hand. If it fails again, the log names the gap.
+
 ### Auto actions
 
 Four actions run without asking, in this order. Each changes only this checkout, can be undone from what the log records, and is refused by git or the script when its condition fails.
@@ -194,7 +196,7 @@ All are in the skill's `scripts/` folder. Run each with the skill's own folder, 
 
 | Script | Does | Exit 0 | Exit 1 | Exit 2 |
 |---|---|---|---|---|
-| `derive-log-facts.py` | Prints the facts of a wrap: the frontmatter fields, the carry-forward, the five checks and the verification facts | Printed | Not used | The folder is not a directory, `lib/session-logs.py` is missing, or the file given to `--count-decisions` does not exist |
+| `derive-log-facts.py` | Prints the facts of a wrap: the frontmatter fields, the carry-forward, the five checks and the verification facts | Printed | Not used | The folder is not a directory, `lib/session-logs.py` is missing, or the file given to `--count-decisions` does not exist. A `BROKEN` fact does not change the exit code, because the rest of the facts are still good |
 | `check-log.py` | Runs every gate of the log self-check in one call | Every gate passed | A gate found a real problem | A gate could not prove itself, or the log could not be read |
 | `path-citation-check.py` | Checks that the paths cited in a log's body exist. Skips the frontmatter, because `files-changed` may list a deleted file. Proves its own detector first | Clean | A path does not exist | The detector failed its proof, or the log could not be read |
 | `organize-logs.py` | Files logs into month folders. A dry run unless `--apply` | Done, or nothing to do | A target name already exists | Not used |
@@ -206,7 +208,7 @@ All are in the skill's `scripts/` folder. Run each with the skill's own folder, 
 | `derive-log-facts.py` | `[project_root]` | The project to inspect. The default is the current folder. Never the plugin's own folder |
 | | `--base <ref>` | The diff base. The default is the commit before the session began, from its transcript, then the upstream, then the latest tag, then none |
 | | `--fetch` | Runs `git fetch --no-prune origin --tags` first. This is the script's only write |
-| | `--json` | Prints JSON instead of the text digest. The agent reads the text form |
+| | `--json` | Prints JSON instead of the text digest. The agent reads the text form. Facts that could not be read are listed under `broken`, and their own fields are empty |
 | | `--resumed-from <file name>` | The log this session resumed from. It becomes the first carry-forward rule. A name the script cannot find falls back to the newest log, and the digest says `resumed-from-not-found` |
 | | `--gitignored-limit <n>` | Caps the gitignored files it lists. The default is 200 |
 | | `--count-decisions <path or ->` | Counts the Decisions Made entries in a log. Kept for callers. `check-log.py` does this now |

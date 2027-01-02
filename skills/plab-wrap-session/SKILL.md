@@ -11,7 +11,7 @@ description: "Close out a coding session with a structured session log and a cop
 argument-hint: "[mode: quick|final|deep|blocked] [--organize]"
 license: MIT
 metadata:
-  version: "1.15.0"
+  version: "1.15.1"
   updated: 2026-12-27
 ---
 
@@ -64,6 +64,7 @@ python <skill-dir>/scripts/derive-log-facts.py <project-root> --fetch    # deep,
 - `<skill-dir>` is this skill's own installed directory, and `<project-root>` is the project being wrapped. Never assume they share a root.
 - If this session resumed with `/plab-continue-session`, add `--resumed-from <that log's file name>`, because the script cannot see what continue resumed.
 - Do not redirect the output to a file, re-read it in pieces, or re-run `git` for facts it already carries (remote state, tags, gitignored-modified files).
+- **A fact printed as `BROKEN` is unknown, never empty.** Run the command it names once by hand, with a longer time limit, and use that answer. If that fails too, write the gap into the log by name, and make no claim or hygiene proposal from it.
 - The default base is the commit on `HEAD` just before this session started. Pass `--base <ref>` when the reported `base` looks wrong.
 
 From that output, the agent does nine things. `references/evidence-gathering.md` gives each in full, under the same number; read it in deep and final modes.

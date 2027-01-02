@@ -54,6 +54,9 @@ STORE_RELATIVE = Path("_local") / "_session-logs"
 WAITING_ITEM_RE = re.compile(r"^[-*]\s")
 FIELDS = ("date", "branch", "session-id", "session-start", "resumed-from", "carried-from")
 WINDOW_DAYS = 7
+# store_root's answer when git timed out or is missing. It is not "not a git
+# checkout": in a linked worktree the real store is somewhere else.
+STORE_UNKNOWN = "checkout-fallback: git gave no answer, so this may not be the main checkout's store"
 
 
 def run_git(args: list[str], cwd: Path, timeout: float = 10) -> tuple[int, str]:
@@ -91,6 +94,8 @@ def store_root(project_root: Path) -> tuple[Path, str]:
     own = root / STORE_RELATIVE
     rc1, git_dir = run_git(["rev-parse", "--git-dir"], root)
     rc2, common_dir = run_git(["rev-parse", "--git-common-dir"], root)
+    if 124 in (rc1, rc2) or 127 in (rc1, rc2):
+        return own, STORE_UNKNOWN
     if rc1 != 0 or rc2 != 0 or not git_dir or not common_dir:
         return own, "checkout-fallback: not a git checkout"
     git_dir_p = (root / git_dir).resolve()

@@ -72,11 +72,28 @@ tag such as `v1`. The base-resolution fallback uses it too; resolve_base says wh
 The second glob, `[0-9]*.[0-9]*` (2026-12-27, H-08), reads a project that tags `0.5.0`
 with no `v`. Both globs match from the start of the name, so `pre-merge/*` still loses.
 
+A FAILED COMMAND IS BROKEN, NEVER AN EMPTY LIST (2027-01-02)
+------------------------------------------------------------
+Every caller used to turn a non-zero git exit, a timeout included, into an empty
+list. With git slow, the digest said `dirty=0` and `files-changed (0)`, and check 4
+went wrong the other way: a timed-out `git diff --quiet` is not 0, so every skill
+was reported as changed. On this repository `git ls-files --ignored` took 24
+seconds on a cold disk against a 20-second limit, so this was not hypothetical.
+`note_broken` records each such fact with its command and reason, `--json` carries
+them under `broken`, and the digest prints BROKEN and `unknown` where it would
+have printed `(none)` and a count. A non-zero exit that is an ordinary answer (no
+upstream, no origin, no tag, a path the tag does not have) is not broken.
+ORDINARY_ANSWERS lists the messages that mean one, and any other failure is broken,
+so a cause nobody thought of is loud and not silent. The messages are English
+because run_git sets LC_ALL=C. A fact that rests on a broken one is broken too: with
+no trustworthy base there is no files-changed.
+
 EXIT CODES
 ----------
 0  Always, once the project root exists. This script reports; it has no pass/fail
    verdict of its own to signal through its exit code (that is what the sweep's
-   per-finding proposals and the Log Self-Check gates are for).
+   per-finding proposals and the Log Self-Check gates are for). A broken fact does
+   not change it: the rest of the digest is still good.
 2  The given project_root is not a directory, or --count-decisions was given a path
    that does not exist. Both are caller errors, not findings about the project.
    Also when lib/session-logs.py is missing, which is an install defect.
@@ -167,6 +184,7 @@ def run_git(args: list[str], cwd: Path, timeout: float = 10) -> tuple[int, str, 
     env = os.environ.copy()
     env["GIT_OPTIONAL_LOCKS"] = "0"
     env["GIT_TERMINAL_PROMPT"] = "0"
+    env["LC_ALL"] = "C"  # ORDINARY_ANSWERS matches git's English messages
     try:
         proc = subprocess.run(
             ["git", *args],
@@ -185,6 +203,62 @@ def run_git(args: list[str], cwd: Path, timeout: float = 10) -> tuple[int, str, 
         return 127, "", "git not found on PATH"
 
 
+# Exit codes run_git() makes up itself: no answer came from git at all.
+NO_ANSWER = (124, 127)
+
+# What git says when a non-zero exit is an ordinary state of a healthy repository.
+# Collected from real repositories on 2027-01-02: no commit yet, no upstream, an
+# upstream deleted on the remote, a detached HEAD, no release tag, no origin.
+ORDINARY_ANSWERS = re.compile(
+    r"no such branch|no upstream configured|not stored as a remote-tracking branch"
+    r"|HEAD does not point to a branch|unknown revision or path not in the working tree"
+    r"|No names found|No tags can describe|No such remote|Needed a single revision"
+)
+
+# What this run could not find out: {"fact", "command", "reason"}, one per fact.
+# main() empties it first, because the tests call main() more than once.
+BROKEN: list[dict] = []
+
+
+def note_broken(fact: str, args: list[str], rc: int, err: str) -> None:
+    if any(b["fact"] == fact for b in BROKEN):
+        return
+    first_line = err.strip().splitlines()[0] if err.strip() else f"exit code {rc}"
+    BROKEN.append({"fact": fact, "command": "git " + " ".join(args), "reason": first_line})
+
+
+def is_broken(fact: str) -> bool:
+    return any(b["fact"] == fact for b in BROKEN)
+
+
+def note_rests_on(fact: str, other: str) -> None:
+    """`fact` is broken when `other`, which it is worked out from, is."""
+    cause = next((b for b in BROKEN if b["fact"] == other), None)
+    if cause and not is_broken(fact):
+        BROKEN.append({"fact": fact, "command": cause["command"], "reason": f"{other} is broken: {cause['reason']}"})
+
+
+def ask_git(fact: str, args: list[str], cwd: Path, timeout: float = 10) -> tuple[int, str]:
+    """A command whose non-zero exit can be an ordinary answer, such as no
+    upstream or no tag. Any failure ORDINARY_ANSWERS does not name makes `fact`
+    broken."""
+    rc, out, err = run_git(args, cwd, timeout)
+    if rc in NO_ANSWER or (rc != 0 and not ORDINARY_ANSWERS.search(err)):
+        note_broken(fact, args, rc, err)
+    return rc, out
+
+
+def git_lines(fact: str, args: list[str], cwd: Path, timeout: float = 10) -> list[str]:
+    """The output lines of a command that should always succeed. Any failure
+    makes `fact` broken, so the empty list returned with it is never read as
+    nothing found."""
+    rc, out, err = run_git(args, cwd, timeout)
+    if rc != 0:
+        note_broken(fact, args, rc, err)
+        return []
+    return [line for line in out.splitlines() if line.strip()]
+
+
 # ---------------------------------------------------------------------------
 # Environment fields (AC-1)
 # ---------------------------------------------------------------------------
@@ -201,18 +275,24 @@ def parse_remote_url(url: str) -> str:
     return match.group(1) if match else url
 
 
-def get_repo(project_root: Path) -> str:
-    rc, out, _ = run_git(["remote", "get-url", "origin"], project_root)
+def get_repo(project_root: Path) -> str | None:
+    """The origin's owner/name, or the folder name when there is no origin. None
+    when git gave no answer, because the folder name would look like one."""
+    rc, out = ask_git("repo", ["remote", "get-url", "origin"], project_root)
     if rc == 0 and out:
         return parse_remote_url(out)
+    if is_broken("repo"):
+        return None
     return project_root.resolve().name
 
 
 def get_branch(project_root: Path) -> str | None:
-    rc, out, _ = run_git(["branch", "--show-current"], project_root)
+    rc, out = ask_git("branch", ["branch", "--show-current"], project_root)
     if rc == 0 and out:
         return out
-    rc, sha, _ = run_git(["rev-parse", "--short", "HEAD"], project_root)
+    if is_broken("branch"):
+        return None  # not a detached HEAD: nobody knows
+    rc, sha = ask_git("branch", ["rev-parse", "--short", "HEAD"], project_root)
     if rc == 0 and sha:
         return f"(detached@{sha})"
     return None
@@ -245,22 +325,36 @@ def resolve_base(
     frontmatter field and check 4 mean a release. One meaning across the three
     keeps a reader from having to know which of them takes backups. A session
     that wants a tighter base gets one from session-start or upstream, which both
-    come first."""
+    come first.
+
+    When git gives no answer, the result is `broken` and no later choice is
+    tried. Falling through would diff against a plausible wrong base: the
+    upstream of a session that already pushed gives an empty list."""
+    gave_up = (None, "broken")
     if base_arg:
-        rc, _, _ = run_git(["rev-parse", "--verify", base_arg], project_root)
+        rc, _ = ask_git("base", ["rev-parse", "--verify", base_arg], project_root)
+        if is_broken("base"):
+            return gave_up
         return (base_arg, "explicit") if rc == 0 else (None, "explicit-unresolved")
     if session_start_ts:
-        rc, out, _ = run_git(["rev-list", "-1", f"--before={session_start_ts}", "HEAD"], project_root)
+        rc, out = ask_git("base", ["rev-list", "-1", f"--before={session_start_ts}", "HEAD"], project_root)
         if rc == 0 and out:
             return out, "session-start"
-    rc, out, _ = run_git(
-        ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], project_root
+        if is_broken("base"):
+            return gave_up
+    rc, out = ask_git(
+        "base", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], project_root
     )
     if rc == 0 and out:
         return out, "upstream"
+    if is_broken("base"):
+        return gave_up
     latest_tag = get_latest_tag(project_root)
     if latest_tag:
         return latest_tag, "latest-tag"
+    if is_broken("latest-tag"):
+        note_rests_on("base", "latest-tag")
+        return gave_up
     return None, "none"
 
 
@@ -272,9 +366,9 @@ def get_files_changed(project_root: Path, base: str | None) -> tuple[list[str], 
     state, including staged and unstaged tracked edits not yet committed; `..HEAD`
     would miss exactly that for a mid-session or final-mode wrap."""
     if not base:
+        note_rests_on("files-changed", "base")
         return [], {}
-    rc, out, _ = run_git(["diff", "--name-only", base], project_root)
-    flat = [line for line in out.splitlines() if line.strip()] if rc == 0 else []
+    flat = git_lines("files-changed", ["diff", "--name-only", base], project_root, timeout=20)
     grouped: dict[str, list[str]] = {}
     for f in flat:
         key = f.split("/")[0] if "/" in f else "(root)"
@@ -284,24 +378,45 @@ def get_files_changed(project_root: Path, base: str | None) -> tuple[list[str], 
 
 def get_commit_range(project_root: Path, base: str | None) -> str | None:
     if not base:
+        note_rests_on("commit-range", "base")
         return None
-    rc1, b, _ = run_git(["rev-parse", "--short", base], project_root)
-    rc2, h, _ = run_git(["rev-parse", "--short", "HEAD"], project_root)
+    rc1, b = ask_git("commit-range", ["rev-parse", "--short", base], project_root)
+    rc2, h = ask_git("commit-range", ["rev-parse", "--short", "HEAD"], project_root)
     return f"{b}..{h}" if rc1 == 0 and rc2 == 0 and b and h else None
 
 
 def get_latest_tag(project_root: Path) -> str | None:
     """The nearest release tag reachable from HEAD, or None. See the module
     docstring section on release tags for why RELEASE_TAG_GLOBS filters it."""
-    rc, out, _ = run_git(
-        ["describe", "--tags", "--abbrev=0", *RELEASE_TAG_MATCH], project_root
+    rc, out = ask_git(
+        "latest-tag", ["describe", "--tags", "--abbrev=0", *RELEASE_TAG_MATCH], project_root
     )
     return out if rc == 0 and out else None
 
 
+def has_origin(project_root: Path) -> bool:
+    """Whether a remote named origin is configured. Without one, a failed fetch
+    or ls-remote is an ordinary state and not a broken fact."""
+    rc, _, err = run_git(["remote", "get-url", "origin"], project_root)
+    return rc == 0 or "No such remote" not in err
+
+
+def only_moved_tags(err: str) -> bool:
+    """Whether a fetch failed only because a tag such as v1 was moved on the
+    remote. Git then updates every branch, keeps the old tag, and exits 1, on
+    every later fetch too, so the remote state is current."""
+    rejected = [line for line in err.splitlines() if "[rejected]" in line]
+    return bool(rejected) and all("would clobber existing tag" in line for line in rejected) \
+        and not re.search(r"^(fatal|error):", err, re.MULTILINE)
+
+
 def do_fetch(project_root: Path) -> dict:
-    rc, out, err = run_git(["fetch", "--no-prune", "origin", "--tags"], project_root, timeout=30)
-    return {"ran": True, "ok": rc == 0, "stdout": out, "stderr": err}
+    args = ["fetch", "--no-prune", "origin", "--tags"]
+    rc, out, err = run_git(args, project_root, timeout=30)
+    current = rc == 0 or only_moved_tags(err)
+    if not current and has_origin(project_root):
+        note_broken("fetch", args, rc, err)
+    return {"ran": True, "ok": rc == 0, "current": current, "stdout": out, "stderr": err}
 
 
 # ---------------------------------------------------------------------------
@@ -424,10 +539,14 @@ def capture_records(store: Path, cutoff_utc: dt.datetime | None) -> dict:
 
 
 def gitignored_modified(project_root: Path, cutoff_utc: dt.datetime | None, limit: int) -> dict:
-    rc, out, _ = run_git(
-        ["ls-files", "--others", "--ignored", "--exclude-standard"], project_root, timeout=20
-    )
+    # 40 seconds, not 20: with a cold disk cache this took 24 seconds here on
+    # 2027-01-02. Not more, because on the same day it passed 60 while other
+    # sessions kept the disk busy, and the whole script must finish inside the
+    # two minutes an agent's shell call gets. Past the limit it is BROKEN.
+    args = ["ls-files", "--others", "--ignored", "--exclude-standard"]
+    rc, out, err = run_git(args, project_root, timeout=40)
     if rc != 0:
+        note_broken("gitignored-modified", args, rc, err)
         return {"files": [], "overflow": 0, "error": "git-ls-files-failed"}
     matched: list[str] = []
     overflow = 0
@@ -452,49 +571,41 @@ def gitignored_modified(project_root: Path, cutoff_utc: dt.datetime | None, limi
 # Hygiene sweep detection (Requirement 10; commands ported from hygiene-sweep.md)
 # ---------------------------------------------------------------------------
 
-def check1_remote(project_root: Path, fetched: bool) -> dict:
-    result: dict = {"as-of": "this-run-fetch" if fetched else "last-fetch"}
-    rc, out, _ = run_git(["rev-list", "--left-right", "--count", "HEAD...@{u}"], project_root)
+def check1_remote(project_root: Path, fetch: dict) -> dict:
+    """After a fetch that failed, the remote-tracking refs are as old as they
+    were before it, so `as-of` says last-fetch. The branch list asks the remote
+    itself whenever this run may use the network, whatever the fetch did."""
+    result: dict = {"as-of": "this-run-fetch" if fetch.get("current") else "last-fetch"}
+    rc, out = ask_git("ahead-behind", ["rev-list", "--left-right", "--count", "HEAD...@{u}"], project_root)
     if rc == 0 and out:
         parts = out.split()
         if len(parts) == 2:
             result["ahead"], result["behind"] = int(parts[0]), int(parts[1])
-    rc, out, _ = run_git(["log", "--oneline", "@{u}..HEAD"], project_root)
-    result["unpushed-commits"] = out.splitlines() if rc == 0 and out else []
-    rc, out, _ = run_git(["log", "--oneline", "HEAD..@{u}"], project_root)
-    result["commits-behind"] = out.splitlines() if rc == 0 and out else []
-    if fetched:
-        rc, out, _ = run_git(["ls-remote", "--heads", "origin"], project_root, timeout=20)
-        result["remote-branches"] = (
-            [line.split("refs/heads/")[-1] for line in out.splitlines()] if rc == 0 else []
-        )
+    rc, out = ask_git("unpushed-commits", ["log", "--oneline", "@{u}..HEAD"], project_root)
+    result["unpushed-commits"] = out.splitlines() if rc == 0 else []
+    rc, out = ask_git("commits-behind", ["log", "--oneline", "HEAD..@{u}"], project_root)
+    result["commits-behind"] = out.splitlines() if rc == 0 else []
+    if fetch.get("ran") and has_origin(project_root):
+        lines = git_lines("remote-branches", ["ls-remote", "--heads", "origin"], project_root, timeout=20)
+        result["remote-branches"] = [line.split("refs/heads/")[-1] for line in lines]
     else:
-        rc, out, _ = run_git(
-            ["for-each-ref", "--format=%(refname)", "refs/remotes/origin"], project_root
+        lines = git_lines(
+            "remote-branches", ["for-each-ref", "--format=%(refname)", "refs/remotes/origin"], project_root
         )
-        result["remote-branches"] = (
-            [
-                line[len("refs/remotes/origin/"):]
-                for line in out.splitlines()
-                if line and line != "refs/remotes/origin/HEAD"
-            ]
-            if rc == 0
-            else []
-        )
+        result["remote-branches"] = [
+            line[len("refs/remotes/origin/"):] for line in lines if line != "refs/remotes/origin/HEAD"
+        ]
     # Version sort, so v0.10.0 lists after v0.9.0 rather than before v0.2.0.
-    rc, out, _ = run_git(["tag", "-l", "--sort=v:refname"], project_root)
-    result["tags-tail"] = out.splitlines()[-5:] if rc == 0 else []
+    result["tags-tail"] = git_lines("tags-tail", ["tag", "-l", "--sort=v:refname"], project_root)[-5:]
     return result
 
 
 def check2_worktree(project_root: Path) -> dict:
-    rc, out, _ = run_git(["status", "--short"], project_root)
-    dirty = out.splitlines() if rc == 0 else []
-    rc, out, _ = run_git(["stash", "list"], project_root)
-    stashes = out.splitlines() if rc == 0 else []
-    rc, out, _ = run_git(["worktree", "list"], project_root)
-    worktrees = out.splitlines() if rc == 0 else []
-    return {"dirty": dirty, "stashes": stashes, "worktrees": worktrees}
+    return {
+        "dirty": git_lines("dirty", ["status", "--short"], project_root, timeout=20),
+        "stashes": git_lines("stashes", ["stash", "list"], project_root),
+        "worktrees": git_lines("worktrees", ["worktree", "list"], project_root),
+    }
 
 
 def check3_release(project_root: Path) -> dict:
@@ -528,7 +639,8 @@ def check3_release(project_root: Path) -> dict:
     result["version-vs-tag"] = {
         "latest-tag": latest_tag,
         "library-json-version": plugin_version,
-        "consistent": bool(
+        # None when the tag lookup itself failed: unknown is not inconsistent.
+        "consistent": None if latest_tag is None and is_broken("latest-tag") else bool(
             latest_tag and plugin_version and latest_tag.lstrip("v") == plugin_version
         ),
     }
@@ -536,8 +648,16 @@ def check3_release(project_root: Path) -> dict:
 
 
 def check4_doc_drift(project_root: Path) -> dict:
+    def broken(args: list[str], rc: int, err: str) -> dict:
+        """Stop at the first command that gives no answer. Carrying on would
+        guess at this skill, and would wait out the same timeout for the rest."""
+        note_broken("check4-doc-drift", args, rc, err)
+        return {"available": False, "reason": "a git command failed"}
+
     last_tag = get_latest_tag(project_root)
     if not last_tag:
+        if is_broken("latest-tag"):
+            return {"available": False, "reason": "the latest tag is unknown"}
         return {"available": False, "reason": "no-tags"}
     skills_dir = project_root / "skills"
     if not skills_dir.is_dir():
@@ -548,7 +668,10 @@ def check4_doc_drift(project_root: Path) -> dict:
         skill_path = f"skills/{skill}"
         skill_file = skill_dir / "SKILL.md"
         history_file = skill_dir / "HISTORY.md"
-        rc, _, _ = run_git(["cat-file", "-e", f"{last_tag}:{skill_path}/SKILL.md"], project_root)
+        args = ["cat-file", "-e", f"{last_tag}:{skill_path}/SKILL.md"]
+        rc, _, err = run_git(args, project_root)
+        if rc in NO_ANSWER:
+            return broken(args, rc, err)
         if rc != 0:
             continue  # new since last tag
         # HISTORY.md is excluded from this diff via pathspec, matching the
@@ -560,21 +683,22 @@ def check4_doc_drift(project_root: Path) -> dict:
         # not bumped" finding. Found live on this repository's own main
         # branch: plab-resolve-open-items changed only HISTORY.md since
         # v0.8.0 and was flagged on 2026-10-16.
-        rc, _, _ = run_git(
-            ["diff", "--quiet", last_tag, "HEAD", "--", skill_path, f":(exclude){skill_path}/HISTORY.md"],
-            project_root,
-        )
+        args = ["diff", "--quiet", last_tag, "HEAD", "--", skill_path, f":(exclude){skill_path}/HISTORY.md"]
+        rc, _, err = run_git(args, project_root)
+        if rc not in (0, 1):  # 1 is the answer "changed"; anything else is no answer
+            return broken(args, rc, err)
         if rc == 0:
             continue  # unchanged since last tag, HISTORY.md aside
         head_version = None
         if skill_file.is_file():
             m = re.search(r'version:\s*"([^"]+)"', skill_file.read_text(encoding="utf-8", errors="replace"))
             head_version = m.group(1) if m else None
-        rc, out, _ = run_git(["show", f"{last_tag}:{skill_path}/SKILL.md"], project_root)
-        tag_version = None
-        if rc == 0:
-            m = re.search(r'version:\s*"([^"]+)"', out)
-            tag_version = m.group(1) if m else None
+        args = ["show", f"{last_tag}:{skill_path}/SKILL.md"]
+        rc, out, err = run_git(args, project_root)
+        if rc != 0:  # cat-file just proved the path exists
+            return broken(args, rc, err)
+        m = re.search(r'version:\s*"([^"]+)"', out)
+        tag_version = m.group(1) if m else None
         if head_version and head_version == tag_version:
             findings.append(f"{skill} changed since {last_tag} but metadata.version is still {head_version}")
         if head_version and history_file.is_file():
@@ -768,6 +892,36 @@ def derive_verification(transcript_path: Path | None, unavailable_reason: str | 
 TEXT_LIST_CAP = 10
 
 
+def broken_reason(data: dict, fact: str) -> str | None:
+    return next((b["reason"] for b in data.get("broken", []) if b["fact"] == fact), None)
+
+
+def count_of(data: dict, fact: str, items: list) -> str:
+    """A count, or `unknown` for a broken fact, whose empty list means nothing."""
+    return "unknown" if broken_reason(data, fact) else str(len(items))
+
+
+def render_value(data: dict, fact: str, text: object) -> str:
+    """A one-line fact, or BROKEN with its reason."""
+    reason = broken_reason(data, fact)
+    return f"BROKEN: {reason}" if reason else str(text)
+
+
+def render_fact(data: dict, fact: str, items: list[str], renderer) -> list[str]:
+    reason = broken_reason(data, fact)
+    return [f"    BROKEN: {reason}"] if reason else renderer(items)
+
+
+def render_broken(data: dict) -> list[str]:
+    """First in the digest, so a reader meets it before any fact it spoils."""
+    broken = data.get("broken", [])
+    if not broken:
+        return []
+    lines = [f"BROKEN: {len(broken)} fact(s) could not be derived. None of them is an empty result."]
+    lines.extend(f"  {b['fact']}: `{b['command']}`: {b['reason']}" for b in broken)
+    return [*lines, ""]
+
+
 def render_verbatim(items: list[str]) -> list[str]:
     """One line per item, never capped. Only for a field the log itself
     reproduces verbatim (files-changed, waiting-on-you)."""
@@ -797,9 +951,10 @@ def render_check3(check3: dict) -> list[str]:
     else:
         lines.append(f"    CHANGELOG.md: [Unreleased] heading present, has-content={changelog.get('has-content')}")
     vvt = check3.get("version-vs-tag", {})
+    unknown = vvt.get("consistent") is None
     lines.append(
-        f"    version-vs-tag: latest-tag={vvt.get('latest-tag')} "
-        f"library.json={vvt.get('library-json-version')} consistent={vvt.get('consistent')}"
+        f"    version-vs-tag: latest-tag={'unknown' if unknown else vvt.get('latest-tag')} "
+        f"library.json={vvt.get('library-json-version')} consistent={'unknown' if unknown else vvt.get('consistent')}"
     )
     return lines
 
@@ -872,27 +1027,30 @@ def render_verification(ver: dict) -> list[str]:
 
 
 def render(data: dict) -> str:
-    lines = ["Frontmatter fields"]
+    lines = [*render_broken(data), "Frontmatter fields"]
     lines.append(f"  machine: {data['machine']}")
-    lines.append(f"  repo: {data['repo']}")
-    lines.append(f"  branch: {data['branch']}")
+    lines.append(f"  repo: {render_value(data, 'repo', data['repo'])}")
+    lines.append(f"  branch: {render_value(data, 'branch', data['branch'])}")
     lines.append(f"  date: {data['date']}")
     lines.append(f"  session-id: {data['session-id'] or 'null (no-session-id)'}")
     if data["session-start"]:
         lines.append(f"  session-start: {data['session-start']}")
     else:
         lines.append(f"  session-start: null ({data['session-reason']})")
-    lines.append(f"  commit-range: {data['commit-range']}")
-    lines.append(f"  latest-tag: {data['latest-tag']}")
-    lines.append(f"  base: {data['base']['ref']} (resolution: {data['base']['resolution']})")
+    lines.append(f"  commit-range: {render_value(data, 'commit-range', data['commit-range'])}")
+    lines.append(f"  latest-tag: {render_value(data, 'latest-tag', data['latest-tag'])}")
+    base = f"{data['base']['ref']} (resolution: {data['base']['resolution']})"
+    lines.append(f"  base: {render_value(data, 'base', base)}")
     files = data["files-changed"]
-    lines.append(f"  files-changed ({len(files)}), copy verbatim into the frontmatter, never capped:")
-    lines.extend(render_verbatim(files))
+    lines.append(f"  files-changed ({count_of(data, 'files-changed', files)}), copy verbatim into the frontmatter, never capped:")
+    lines.extend(render_fact(data, "files-changed", files, render_verbatim))
 
     eg = data["evidence-gathering"]
     lines.append("")
     lines.append("Evidence Gathering")
     lines.append(f"  store: {data['store']['path']} ({data['store']['how']})")
+    if broken_reason(data, "store"):
+        lines.append("  store is BROKEN: in a linked worktree this is the wrong folder, and every log fact below is too. Run the script again.")
     lines.append(f"  newest-log: {eg['newest-log']}")
     cf = eg["carry-forward"]
     note = f", {cf['note']}" if cf.get("note") else ""
@@ -924,41 +1082,39 @@ def render(data: dict) -> str:
         lines.extend(render_verbatim(parked))
     gm = eg["gitignored-modified"]
     lines.append(
-        f"  gitignored-modified ({len(gm['files'])} file(s), "
+        f"  gitignored-modified ({count_of(data, 'gitignored-modified', gm['files'])} file(s), "
         f"{gm['overflow']} beyond the script's own --gitignored-limit):"
     )
-    lines.extend(render_capped(gm["files"]))
+    lines.extend(render_fact(data, "gitignored-modified", gm["files"], render_capped))
 
     hs = data["hygiene-sweep"]
     lines.append("")
     lines.append("Hygiene Sweep")
     c1 = hs["check1-remote"]
-    lines.append(f"  Check 1, remote reconciliation ({c1.get('as-of')}): ahead={c1.get('ahead')} behind={c1.get('behind')}")
-    lines.append(f"    unpushed-commits ({len(c1.get('unpushed-commits', []))}):")
-    lines.extend(render_capped(c1.get("unpushed-commits", [])))
-    lines.append(f"    commits-behind ({len(c1.get('commits-behind', []))}):")
-    lines.extend(render_capped(c1.get("commits-behind", [])))
-    lines.append(f"    remote-branches ({len(c1.get('remote-branches', []))}):")
-    lines.extend(render_capped(c1.get("remote-branches", [])))
-    lines.append(f"    tags-tail: {', '.join(c1.get('tags-tail', [])) or '(none)'}")
+    reason = broken_reason(data, "ahead-behind")
+    counts = f"BROKEN: {reason}" if reason else f"ahead={c1.get('ahead')} behind={c1.get('behind')}"
+    lines.append(f"  Check 1, remote reconciliation ({c1.get('as-of')}): {counts}")
+    for fact in ("unpushed-commits", "commits-behind", "remote-branches"):
+        items = c1.get(fact, [])
+        lines.append(f"    {fact} ({count_of(data, fact, items)}):")
+        lines.extend(render_fact(data, fact, items, render_capped))
+    reason = broken_reason(data, "tags-tail")
+    tags = f"BROKEN: {reason}" if reason else ", ".join(c1.get("tags-tail", [])) or "(none)"
+    lines.append(f"    tags-tail: {tags}")
 
     c2 = hs["check2-worktree"]
-    lines.append(
-        f"  Check 2, working tree and worktrees: dirty={len(c2['dirty'])} "
-        f"stashes={len(c2['stashes'])} worktrees={len(c2['worktrees'])}"
-    )
-    lines.append("    dirty:")
-    lines.extend(render_capped(c2["dirty"]))
-    lines.append("    stashes:")
-    lines.extend(render_capped(c2["stashes"]))
-    lines.append("    worktrees:")
-    lines.extend(render_capped(c2["worktrees"]))
+    facts = ("dirty", "stashes", "worktrees")
+    counts = " ".join(f"{fact}={count_of(data, fact, c2[fact])}" for fact in facts)
+    lines.append(f"  Check 2, working tree and worktrees: {counts}")
+    for fact in facts:
+        lines.append(f"    {fact}:")
+        lines.extend(render_fact(data, fact, c2[fact], render_capped))
 
     lines.append("  Check 3, release and repo hygiene:")
     lines.extend(render_check3(hs["check3-release"]))
 
     lines.append("  Check 4, documentation drift:")
-    lines.extend(render_check4(hs["check4-doc-drift"]))
+    lines.extend(render_fact(data, "check4-doc-drift", hs["check4-doc-drift"], render_check4))
 
     lines.append("  Check 5, session-log store:")
     lines.extend(render_check5(hs["check5-log-store"]))
@@ -1051,6 +1207,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: the shared session-log rules are missing: {SESSION_LOGS_PATH}", file=sys.stderr)
         return 2
 
+    BROKEN.clear()
     fetch_info = do_fetch(project_root) if args.fetch else {"ran": False}
 
     transcript_dir = Path(args.transcript_dir) if args.transcript_dir else None
@@ -1066,6 +1223,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # W-07: one pass over the store answers every session-log question.
     store, store_how = resolve_store(project_root)
+    if store_how == SL.STORE_UNKNOWN:
+        note_broken("store", ["rev-parse", "--git-dir", "--git-common-dir"], NO_ANSWER[0], "git gave no answer")
     infos = [SL.describe(p) for p in SL.pool_logs(store, project_root)]
     newest_path = infos[0]["path"] if infos else None
     # The cutoff asks what happened since anyone last wrapped, so it stays the
@@ -1105,7 +1264,7 @@ def main(argv: list[str] | None = None) -> int:
             "gitignored-modified": gitignored_modified(project_root, cutoff, args.gitignored_limit),
         },
         "hygiene-sweep": {
-            "check1-remote": check1_remote(project_root, args.fetch),
+            "check1-remote": check1_remote(project_root, fetch_info),
             "check2-worktree": check2_worktree(project_root),
             "check3-release": check3_release(project_root),
             "check4-doc-drift": check4_doc_drift(project_root),
@@ -1113,6 +1272,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "verification": derive_verification(transcript_path, transcript_unavailable_reason),
     }
+    data["broken"] = list(BROKEN)
 
     if args.json:
         print(json.dumps(data, indent=2))

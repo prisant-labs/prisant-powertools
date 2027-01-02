@@ -2,6 +2,7 @@
 
 | Version | Date | Release | Type | Summary |
 |---|---|---|---|---|
+| 1.15.1 | 2027-01-02 | Unreleased | fixed | A git command that fails or runs out of time is reported as `BROKEN` with its reason, never as an empty list. Before, a slow `git status` read as a clean tree, a slow `git diff` made check 4 report every skill as changed, and a git that did not answer in a linked worktree could send the log to the worktree's own folder. The time limit for listing gitignored files goes from 20 to 40 seconds. |
 | 1.15.0 | 2026-12-31 | v0.20.0 | changed | The documentation-drift check runs in a project whose documentation map is at `docs/internal/docs-map.md`, as well as at the older `.claude/plab-ship.local.md`. A mistake in the map becomes a proposal. |
 | 1.14.0 | 2026-12-27 | v0.19.2 | changed | A wrap starts only when the user asks for one. The description no longer offers the end of a session, a change of task or a blocker as a reason to start. `SKILL.md` goes from 35,467 to 17,127 bytes, because Claude Code can drop what comes after about 20,000 in a long session. Its detail moved to four reference files: `evidence-gathering.md`, `body-sections.md`, `organize-mode.md` and `log-self-check.md`. One rule is corrected: a Tier 1 field that is null stays in the log, because `check-log.py` requires it. H-08 (core-skill fixes). |
 | 1.13.2 | 2026-12-27 | v0.19.2 | removed | The Log Self-Check no longer looks for long dashes: `dash-check.py` and its `dashes` result are gone (H-05, retire dash enforcement). |

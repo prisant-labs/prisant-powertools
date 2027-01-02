@@ -271,6 +271,238 @@ def w07_cases(root: Path) -> None:
           proc.returncode == 2 and "session-logs.py" in proc.stderr, f"rc {proc.returncode}: {proc.stderr[:200]}")
 
 
+def load_module(name: str):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def section_after(digest: str, label: str) -> str:
+    """The line starting with `label` and the line after it, stripped. Skips the
+    summary of broken facts at the top, which names the same facts."""
+    lines = digest[digest.index("Frontmatter fields"):].splitlines()
+    for i, line in enumerate(lines):
+        if line.strip().startswith(label):
+            return " / ".join(part.strip() for part in lines[i:i + 2])
+    return f"<no line starts with {label!r}>"
+
+
+def broken_git_cases(root: Path) -> None:
+    """A git command that fails or times out is reported as broken, never as an
+    empty list (2027-01-02). Reproduced on this repository: with git slow, the
+    digest said dirty=0 and files-changed (0), and check 4 reported every skill
+    as changed since the last tag."""
+    repo = init_repo(root / "broken-git")
+    for skill in ("alpha", "beta"):
+        d = repo / "skills" / skill
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text(f'---\nname: {skill}\nmetadata:\n  version: "1.0.0"\n---\n', encoding="utf-8")
+        (d / "HISTORY.md").write_text("| Version |\n|---|\n| 1.0.0 |\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "two skills")
+    git(repo, "tag", "v1.0.0")
+    (repo / "after.txt").write_text("after\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "after the release")
+    (repo / "dirty.txt").write_text("dirty\n", encoding="utf-8")
+    argv = [str(repo), "--base", "v1.0.0", "--session-id", "none", "--transcript-dir", str(root / "no-transcripts")]
+
+    healthy: dict[tuple, tuple] = {}
+
+    def with_failure(matches, result=(124, "", "timed out")):
+        """One run with matching git calls failing: its JSON, and the digest
+        rendered from it. The wrap reads the digest, so a fact that is broken
+        only in the JSON is still a silent failure."""
+        module = load_module("dlf_broken_git")
+        original = module.run_git
+
+        def fake(args, cwd, timeout=10):
+            if matches(args):
+                return result
+            # The fixture does not change between cases, so each healthy answer
+            # is asked for once. Without this the cases took over two minutes.
+            if tuple(args) not in healthy:
+                healthy[tuple(args)] = original(args, cwd, timeout)
+            return healthy[tuple(args)]
+
+        module.run_git = fake
+        data = run_in_process(module, [*argv, "--json"])
+        return data, module.render(data)
+
+    def broken_facts(data: dict) -> list[str]:
+        return [b["fact"] for b in data.get("broken", [])]
+
+    # Healthy: nothing is broken, and the digest does not mention it.
+    data, digest = with_failure(lambda a: False)
+    check("broken git: a healthy run reports no broken fact",
+          data.get("broken") == [] and "BROKEN" not in digest, str(data.get("broken")))
+    check("broken git: the fixture is really dirty and changed when git works",
+          data["files-changed"] == ["after.txt"] and len(data["hygiene-sweep"]["check2-worktree"]["dirty"]) == 1,
+          str(data["files-changed"]))
+
+    # One command at a time: the fact is named, and its line in the digest says
+    # BROKEN and an unknown count, where it used to say 0 and (none).
+    singles = [
+        ("files-changed", lambda a: a[:2] == ["diff", "--name-only"], "files-changed ("),
+        ("dirty", lambda a: a[0] == "status", "dirty:"),
+        ("stashes", lambda a: a[0] == "stash", "stashes:"),
+        ("worktrees", lambda a: a[0] == "worktree", "worktrees:"),
+        ("unpushed-commits", lambda a: a[0] == "log" and a[-1] == "@{u}..HEAD", "unpushed-commits ("),
+        ("commits-behind", lambda a: a[0] == "log" and a[-1] == "HEAD..@{u}", "commits-behind ("),
+        ("remote-branches", lambda a: a[0] == "for-each-ref", "remote-branches ("),
+        ("gitignored-modified", lambda a: a[0] == "ls-files", "gitignored-modified ("),
+    ]
+    for fact, matches, label in singles:
+        data, digest = with_failure(matches)
+        shown = section_after(digest, label)
+        check(f"broken git: a timed-out command is reported as broken for {fact}",
+              broken_facts(data) == [fact], str(data.get("broken")))
+        check(f"broken git: the digest shows {fact} as BROKEN, never as none",
+              "BROKEN" in shown and "(none)" not in shown and "(0" not in shown, shown)
+
+    data, digest = with_failure(lambda a: a[0] == "status")
+    check("broken git: check 2's count line says unknown, not dirty=0",
+          "dirty=unknown" in digest and "dirty=0" not in digest, section_after(digest, "Check 2"))
+    data, digest = with_failure(lambda a: a[:2] == ["tag", "-l"])
+    check("broken git: a timed-out tag list is BROKEN",
+          broken_facts(data) == ["tags-tail"] and "BROKEN" in section_after(digest, "tags-tail"),
+          section_after(digest, "tags-tail"))
+    data, digest = with_failure(lambda a: a[0] == "rev-list" and "--count" in a)
+    check("broken git: a timed-out ahead/behind count is BROKEN",
+          broken_facts(data) == ["ahead-behind"] and "BROKEN" in section_after(digest, "Check 1"),
+          section_after(digest, "Check 1"))
+
+    # Check 4 failed in the other direction: a timeout read as "this skill changed".
+    data, digest = with_failure(lambda a: a[:2] == ["diff", "--quiet"])
+    c4 = data["hygiene-sweep"]["check4-doc-drift"]
+    check("broken git: a timed-out diff invents no check 4 finding",
+          not c4.get("findings") and c4["available"] is False, str(c4))
+    check("broken git: check 4 is named as broken", broken_facts(data) == ["check4-doc-drift"], str(data.get("broken")))
+    check("broken git: the digest says check 4 is BROKEN",
+          "BROKEN" in section_after(digest, "Check 4"), section_after(digest, "Check 4"))
+    data, _ = with_failure(lambda a: a[0] == "cat-file")
+    check("broken git: a timed-out cat-file is not read as a new skill",
+          broken_facts(data) == ["check4-doc-drift"], str(data.get("broken")))
+
+    # A tag lookup that failed is not a repository without tags.
+    data, digest = with_failure(lambda a: a[0] == "describe")
+    c4 = data["hygiene-sweep"]["check4-doc-drift"]
+    check("broken git: a timed-out describe is not reported as no-tags",
+          "latest-tag" in broken_facts(data) and "check4-doc-drift" not in broken_facts(data) and c4.get("reason") != "no-tags", f"{data.get('broken')} {c4}")
+    check("broken git: version-vs-tag is unknown, not inconsistent, when the tag is unknown",
+          data["hygiene-sweep"]["check3-release"]["version-vs-tag"]["consistent"] is None,
+          str(data["hygiene-sweep"]["check3-release"]))
+
+    # Any failure of a command that should always work, not only a timeout.
+    data, digest = with_failure(lambda a: a[0] == "status", (128, "", "fatal: index file corrupt"))
+    check("broken git: a fatal error is broken too, and its reason is kept",
+          broken_facts(data) == ["dirty"] and "index file corrupt" in digest, str(data.get("broken")))
+
+    # A fact worked out from a broken one is broken too. With no trustworthy
+    # base, files-changed (0) is the original bug by another road.
+    def line_of(digest: str, label: str) -> str:
+        return section_after(digest, label).split(" / ")[0]
+
+    data, digest = with_failure(lambda a: a[:2] == ["rev-parse", "--verify"])
+    check("broken git: a broken base breaks files-changed and commit-range",
+          broken_facts(data) == ["base", "files-changed", "commit-range"], str(data.get("broken")))
+    check("broken git: a broken base is never files-changed (0)",
+          "files-changed (unknown)" in digest and "BROKEN" in line_of(digest, "base:"), line_of(digest, "files-changed"))
+    healthy.clear()
+    default_base = [argv[0], *argv[3:]]
+    data = None
+    module = load_module("dlf_broken_git_base")
+    real = module.run_git
+    module.run_git = lambda args, cwd, timeout=10: (
+        (124, "", "timed out") if args[0] == "describe" else real(args, cwd, timeout))
+    data = run_in_process(module, [*default_base, "--json"])
+    check("broken git: a tag lookup that failed is not base resolution none",
+          data["base"]["resolution"] == "broken" and "files-changed" in broken_facts(data), str(data["base"]))
+
+    # One-line facts must not show a plausible wrong value.
+    data, digest = with_failure(lambda a: a == ["branch", "--show-current"])
+    check("broken git: a timed-out branch lookup is not a detached HEAD",
+          data["branch"] is None and "BROKEN" in line_of(digest, "branch:"), line_of(digest, "branch:"))
+    data, digest = with_failure(lambda a: a == ["remote", "get-url", "origin"])
+    check("broken git: a timed-out remote lookup is not the folder name",
+          data["repo"] is None and "BROKEN" in line_of(digest, "repo:"), line_of(digest, "repo:"))
+
+    # A fatal error that no list of ordinary answers names is broken everywhere.
+    dubious = (128, "", "fatal: detected dubious ownership in repository at 'x'")
+    data, digest = with_failure(lambda a: True, dubious)
+    want = {"repo", "branch", "base", "files-changed", "commit-range", "latest-tag", "ahead-behind", "dirty",
+            "unpushed-commits", "commits-behind", "remote-branches", "tags-tail", "stashes", "worktrees",
+            "gitignored-modified"}
+    check("broken git: a repository git refuses to read has every fact broken",
+          want <= set(broken_facts(data)), str(sorted(want - set(broken_facts(data)))))
+    check("broken git: and its digest shows no zero count",
+          "(0)" not in digest.split("Verification")[0].replace("(0 item(s)", ""), digest[:400])
+
+    # The store: a timeout must not pass for a folder outside git.
+    module = load_module("dlf_broken_git_store")
+    module.SL.run_git = lambda args, cwd, timeout=10: (124, "")
+    data = run_in_process(module, [*argv, "--json"])
+    check("broken git: a store that could not be located is broken",
+          "store" in broken_facts(data) and "store is BROKEN" in module.render(data), str(data.get("store")))
+
+    # Ordinary states that git reports with a non-zero code stay quiet: no
+    # upstream, no origin, no tag, a skill newer than the tag.
+    plain = init_repo(root / "broken-git-plain")
+    data = json.loads(run_script(str(plain), "--json", "--fetch", no_session_env=True).stdout)
+    check("broken git: no upstream, no origin and no tag are not broken",
+          data.get("broken") == [], str(data.get("broken")))
+
+    # A fetch that failed leaves old remote state, which must not be labelled
+    # as this run's.
+    gone = init_repo(root / "broken-git-gone")
+    git(gone, "remote", "add", "origin", str(root / "no-such-remote.git"))
+    data = json.loads(run_script(str(gone), "--json", "--fetch", no_session_env=True).stdout)
+    check("broken git: a failed fetch is broken, and the state is labelled last-fetch",
+          "fetch" in broken_facts(data) and data["hygiene-sweep"]["check1-remote"]["as-of"] == "last-fetch",
+          f"{data.get('broken')} {data['hygiene-sweep']['check1-remote'].get('as-of')}")
+
+    # Detached HEAD, an upstream deleted on the remote, no commit yet.
+    remote = root / "broken-git-remote.git"
+    git(root, "init", "--bare", str(remote))
+    moved = init_repo(root / "broken-git-moved")
+    git(moved, "remote", "add", "origin", str(remote))
+    git(moved, "tag", "v1")
+    git(moved, "push", "-u", "origin", "main", "v1")
+    git(moved, "checkout", "-b", "short-lived")
+    git(moved, "push", "-u", "origin", "short-lived")
+    git(moved, "push", "origin", "--delete", "short-lived")
+    data = json.loads(run_script(str(moved), "--json", no_session_env=True).stdout)
+    check("broken git: a deleted upstream is not broken", data.get("broken") == [], str(data.get("broken")))
+    # Someone moves v1 on the remote. Every later fetch --tags exits 1.
+    (moved / "n.txt").write_text("n\n", encoding="utf-8")
+    git(moved, "add", "-A")
+    git(moved, "commit", "-m", "next")
+    git(moved, "push", "origin", "+HEAD:refs/tags/v1")
+    git(moved, "checkout", "--detach")
+    data = json.loads(run_script(str(moved), "--json", "--fetch", no_session_env=True).stdout)
+    check("broken git: a moved tag on the remote, and a detached HEAD, are not broken",
+          data.get("broken") == [] and data["fetch"]["ok"] is False
+          and data["hygiene-sweep"]["check1-remote"]["as-of"] == "this-run-fetch",
+          f"{data.get('broken')} {data['fetch']}")
+    unborn = root / "broken-git-unborn"
+    unborn.mkdir()
+    git(unborn, "init", "-b", "main")
+    data = json.loads(run_script(str(unborn), "--json", no_session_env=True).stdout)
+    check("broken git: a repository with no commit yet is not broken", data.get("broken") == [], str(data.get("broken")))
+
+    # main() can run more than once in a process, so one run's failures must
+    # not leak into the next.
+    module = load_module("dlf_broken_git_reset")
+    original = module.run_git
+    module.run_git = lambda args, cwd, timeout=10: (124, "", "timed out") if args[0] == "status" else original(args, cwd, timeout)
+    run_in_process(module, [*argv, "--json"])
+    module.run_git = original
+    check("broken git: a later healthy run starts clean",
+          run_in_process(module, [*argv, "--json"]).get("broken") == [])
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         root = Path(tmp)
@@ -1222,6 +1454,7 @@ def main() -> int:
               str(data["hygiene-sweep"]["check4-doc-drift"]))
 
         w07_cases(root)
+        broken_git_cases(root)
 
     failed =[name for name, ok, _ in results if not ok]
     print()
