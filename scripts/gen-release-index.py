@@ -62,6 +62,10 @@ EFFORT_DIR_RE = re.compile(r"^[A-Za-z]+-\d+_.+$")
 FRONTMATTER_LINE_RE = re.compile(r"^([A-Za-z0-9_-]+):\s?(.*)$")
 
 UNASSIGNED_DIR_NAME = "_unassigned"
+
+# What a table cell shows for an optional field that a spec leaves out.
+NOT_GIVEN = "-"
+
 PLAN_STATUS_NOT_WRITTEN = "(no implementation plan yet)"
 
 TRUE_VALUES = frozenset(["true", "yes", "y", "1"])
@@ -174,6 +178,11 @@ def require_field(fields, key, source_path):
         raise IndexBuildError(
             "%s has an empty value for required frontmatter field %r" % (source_path, key))
     return value
+
+
+def optional_field(fields, key, source_path):
+    """Return fields[key], or None when the key is absent. A key with an empty value still fails loud through require_field: leaving an optional field out is allowed by plab-spec's schema, and writing it with nothing in it is a mistake."""
+    return require_field(fields, key, source_path) if key in fields else None
 
 
 def parse_bool_field(raw_value, key, source_path):
@@ -311,9 +320,9 @@ def build_effort(release, effort_dir_name):
     letter = series_letter(effort_id)
     meaning = series_meaning(letter)  # raises UnknownSeriesLetterError, uncaught here on purpose
 
-    requires_review_raw = require_field(
+    requires_review_raw = optional_field(
         spec_fields, "requires-human-review", spec_path)
-    requires_review = parse_bool_field(
+    requires_review = None if requires_review_raw is None else parse_bool_field(
         requires_review_raw, "requires-human-review", spec_path)
 
     if os.path.isfile(plan_path):
@@ -329,12 +338,17 @@ def build_effort(release, effort_dir_name):
         "series_meaning": meaning,
         "spec_status": require_field(spec_fields, "status", spec_path),
         "plan_status": plan_status,
-        "priority": require_field(spec_fields, "priority", spec_path),
+        "priority": optional_field(spec_fields, "priority", spec_path) or NOT_GIVEN,
         "requires_review": requires_review,
         "release_dir_name": release["dir_name"],
         "target_version": release["target_version"],
         "spec_rel_path": _posix_join(release["dir_name"], effort_dir_name, "spec.md"),
     }
+
+
+def _review_cell(requires_review):
+    """Yes, No, or NOT_GIVEN when the spec does not say. An absent flag is not the same as No."""
+    return NOT_GIVEN if requires_review is None else ("Yes" if requires_review else "No")
 
 
 def _posix_join(*parts):
@@ -466,7 +480,7 @@ def render_index(releases, efforts, unassigned_group):
         for effort in unassigned_group["efforts"]:
             id_link = "[%s](%s)" % (effort["id"], effort["spec_rel_path"])
             series_cell = "%s (%s)" % (effort["series_letter"], effort["series_meaning"])
-            review_cell = "Yes" if effort["requires_review"] else "No"
+            review_cell = _review_cell(effort["requires_review"])
             lines.append("| %s | %s | %s | %s | %s | %s | %s |" % (
                 id_link,
                 effort["handle"],
@@ -496,7 +510,7 @@ def render_index(releases, efforts, unassigned_group):
         id_link = "[%s](%s)" % (effort["id"], effort["spec_rel_path"])
         series_cell = "%s (%s)" % (effort["series_letter"], effort["series_meaning"])
         release_cell = _release_cell(effort["release_dir_name"])
-        review_cell = "Yes" if effort["requires_review"] else "No"
+        review_cell = _review_cell(effort["requires_review"])
         target_version_cell = effort["target_version"] if effort["target_version"] else "-"
         lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
             id_link,
@@ -699,6 +713,36 @@ def _self_test_requires_review_normalization():
                 "  requires-human-review: yes was not normalised to True "
                 "through build_model()")
 
+    return failures
+
+
+def _self_test_optional_fields():
+    """`priority` and `requires-human-review` are optional in plab-spec's schema. A spec without them is listed with `-`; one that has the key with no value is still an error."""
+    failures = []
+    for key in ("priority", "requires-human-review"):
+        for replacement, accepted in (("", True), ("%s:\n" % key, False)):
+            with tempfile.TemporaryDirectory() as base_dir:
+                release_plans_dir = _build_valid_fixture_tree(base_dir)
+                spec_path = os.path.join(
+                    release_plans_dir, "plan_01_fixture-theme", "D-01_known-good-defect", "spec.md")
+                with open(spec_path, encoding="utf-8") as fh:
+                    text = fh.read()
+                changed = re.sub(r"(?m)^%s:.*\n" % re.escape(key), replacement, text)
+                if changed == text:
+                    failures.append("  the fixture has no %r line to take out" % key)
+                _write(spec_path, changed)
+                label = "%s %s" % (key, "left out" if accepted else "present but empty")
+                try:
+                    row = next(line for line in generate(release_plans_dir).splitlines()
+                               if line.startswith("| [D-01]"))
+                except IndexBuildError as exc:
+                    if accepted:
+                        failures.append("  %s was rejected: %s" % (label, exc))
+                    continue
+                if not accepted:
+                    failures.append("  %s was accepted" % label)
+                elif row.split(" | ").count("-") + row.endswith("| - |") != 1:
+                    failures.append("  %s is not shown as one '-': %s" % (label, row))
     return failures
 
 
@@ -1085,6 +1129,7 @@ def self_test():
     failures += _self_test_series_map()
     failures += _self_test_require_field_nonempty()
     failures += _self_test_requires_review_normalization()
+    failures += _self_test_optional_fields()
     failures += _self_test_effort_dir_discovery()
     failures += _self_test_release_dir_fail_loud()
     failures += _self_test_optional_implementation_plan()
